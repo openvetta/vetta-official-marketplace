@@ -1,7 +1,8 @@
 import { extractHtmlPage, looksLikeHtml, markdownToPlainText, truncateText } from "../domain/html-extract";
 import type { FetchOutcome } from "../domain/search-types";
-import { JINA_SECRET_KEY, type WebAccessSettings } from "../domain/settings";
+import { DEEPSEEK_SECRET_KEY, JINA_SECRET_KEY, type WebAccessSettings } from "../domain/settings";
 import { parseHttpUrl, privateHostReason } from "../domain/url-guard";
+import { deepseekFetch } from "./deepseek-client";
 import { exaMcpFetch } from "./exa-mcp-client";
 import { expectOk, type NetworkRequest } from "./network";
 
@@ -124,9 +125,55 @@ async function jinaFetch(deps: FetchDependencies, url: string, maxChars: number)
   };
 }
 
+async function deepseekRead(deps: FetchDependencies, url: string, maxChars: number): Promise<FetchOutcome> {
+  const key = (await deps.secret(DEEPSEEK_SECRET_KEY))?.trim();
+  if (!key) {
+    throw new Error(
+      "DeepSeek needs an API key. Add it under Settings → More options → Web Access, or switch the reader back to Automatic."
+    );
+  }
+  const page = await deepseekFetch(deps.call, key, url);
+  if (!page.content) throw new Error("DeepSeek returned no readable content.");
+  const { content } = truncateText(page.content, maxChars);
+  return {
+    url,
+    finalUrl: url,
+    title: page.title || new URL(url).hostname,
+    reader: "deepseek",
+    content,
+    truncated: content.length < page.content.length,
+    chars: content.length
+  };
+}
+
+interface HostedReader {
+  label: string;
+  run(): Promise<FetchOutcome>;
+}
+
+/**
+ * Readers that send the URL off this machine. Automatic mode uses the free Exa
+ * reader and Jina only as a fallback; the paid DeepSeek reader runs only when
+ * the user picked it.
+ */
+function hostedReaders(deps: FetchDependencies, target: string, maxChars: number): HostedReader[] {
+  const jina: HostedReader = { label: "Jina Reader", run: () => jinaFetch(deps, target, maxChars) };
+  switch (deps.settings.fetchMode) {
+    case "deepseek":
+      return [{ label: "DeepSeek", run: () => deepseekRead(deps, target, maxChars) }];
+    case "jina":
+      return [jina];
+    case "auto":
+      return deps.settings.remoteFallback ? [{ label: "Exa reader", run: () => exaFetch(deps, target, maxChars) }, jina] : [];
+    case "direct":
+      return [];
+  }
+}
+
 /**
  * Reading order: the page itself, then Exa's free reader, then Jina. Every step
  * after the first leaves the machine, which is why `remoteFallback` can be off.
+ * The Jina and DeepSeek modes skip the direct read and use only that reader.
  */
 export async function fetchPage(
   deps: FetchDependencies,
@@ -146,7 +193,7 @@ export async function fetchPage(
   const failures: string[] = [];
   const mode = deps.settings.fetchMode;
 
-  if (mode !== "jina") {
+  if (mode === "auto" || mode === "direct") {
     try {
       const direct = await directFetch(deps, target, maxChars);
       return applyFormat(direct.outcome, options.format);
@@ -156,21 +203,14 @@ export async function fetchPage(
     }
   }
 
-  if (mode === "jina" || deps.settings.remoteFallback) {
-    const steps: Array<{ label: string; run: () => Promise<FetchOutcome> }> = [];
-    if (mode === "auto") steps.push({ label: "Exa reader", run: () => exaFetch(deps, target, maxChars) });
-    steps.push({ label: "Jina Reader", run: () => jinaFetch(deps, target, maxChars) });
-
-    for (const step of steps) {
-      try {
-        return applyFormat(await step.run(), options.format);
-      } catch (error) {
-        failures.push(`${step.label}: ${error instanceof Error ? error.message : String(error)}`);
-      }
+  for (const reader of hostedReaders(deps, target, maxChars)) {
+    try {
+      return applyFormat(await reader.run(), options.format);
+    } catch (error) {
+      failures.push(`${reader.label}: ${error instanceof Error ? error.message : String(error)}`);
     }
-  } else if (!deps.settings.remoteFallback && mode === "auto") {
-    failures.push("remote fallback is turned off");
   }
+  if (mode === "auto" && !deps.settings.remoteFallback) failures.push("remote fallback is turned off");
 
   throw new Error(`Could not read ${target}. ${failures.join("; ")}`);
 }

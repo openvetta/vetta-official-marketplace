@@ -1,4 +1,5 @@
 import type { PluginAgentHandlerContext, PluginAgentToolRegistration } from "@vetta-org/plugin-sdk";
+import type { FetchOutcome } from "../domain/search-types";
 import type { NetworkRequest } from "../services/network";
 import { fetchPage, type FetchFormat } from "../services/fetch-page";
 import type { WebAccessStore } from "../services/settings-store";
@@ -56,11 +57,15 @@ export function createWebFetchTool(store: WebAccessStore, call: NetworkRequest):
         truncated: outcome.truncated,
         chars: outcome.chars,
         content: outcome.content,
-        note:
-          outcome.reader === "direct"
-            ? "Read from the page itself."
-            : `Read through ${outcome.reader === "exa" ? "Exa's free reader" : "Jina Reader"} because the page could not be read directly.`
+        note: READER_NOTES[outcome.reader]
       };
     }
   };
 }
+
+const READER_NOTES: Record<FetchOutcome["reader"], string> = {
+  direct: "Read from the page itself.",
+  exa: "Read through Exa's free reader because the page could not be read directly.",
+  jina: "Read through Jina Reader because the page could not be read directly.",
+  deepseek: "Read through DeepSeek, the reader chosen in Web Access settings."
+};

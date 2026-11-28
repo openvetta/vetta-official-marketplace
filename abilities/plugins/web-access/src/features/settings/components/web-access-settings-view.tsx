@@ -3,6 +3,7 @@ import { MotionSelect, SettingRow, SettingSection } from "@vetta-org/theme-ui/pl
 import { Input, Stepper, Switch } from "@vetta-org/ui";
 import { useEffect } from "react";
 import {
+  DEEPSEEK_SECRET_KEY,
   DEFAULT_SETTINGS,
   JINA_SECRET_KEY,
   MAX_CHARS,
@@ -85,6 +86,12 @@ export function WebAccessSettingsView({ store, call, notify }: WebAccessSettings
       label: t("provider.bocha"),
       badge: t("settings.badge.key"),
       description: t("settings.search.bocha.desc")
+    },
+    {
+      value: "deepseek",
+      label: t("provider.deepseek"),
+      badge: t("settings.badge.key"),
+      description: t("settings.search.deepseek.desc")
     },
     {
       value: "searxng",
@@ -189,7 +196,8 @@ export function WebAccessSettingsView({ store, call, notify }: WebAccessSettings
               options={[
                 { value: "auto", label: t("settings.fetch.mode.auto") },
                 { value: "direct", label: t("settings.fetch.mode.direct") },
-                { value: "jina", label: t("settings.fetch.mode.jina") }
+                { value: "jina", label: t("settings.fetch.mode.jina") },
+                { value: "deepseek", label: t("settings.fetch.mode.deepseek") }
               ]}
             />
           </SettingRow>
@@ -250,6 +258,14 @@ export function WebAccessSettingsView({ store, call, notify }: WebAccessSettings
             hint={t("settings.key.hint.bocha")}
             secretKey="bochaApiKey"
             state={form.keys.bochaApiKey}
+            onSave={form.saveKey}
+            onClear={form.clearKey}
+          />
+          <KeyRow
+            label={t("provider.deepseek")}
+            hint={t("settings.key.hint.deepseek")}
+            secretKey={DEEPSEEK_SECRET_KEY}
+            state={form.keys[DEEPSEEK_SECRET_KEY]}
             onSave={form.saveKey}
             onClear={form.clearKey}
           />

@@ -87,6 +87,54 @@ describe("search routing", () => {
     ).rejects.toThrow(/Brave Search needs an API key/u);
   });
 
+  it("searches DeepSeek with the saved key and returns its results", async () => {
+    const { call, calls } = makeCall(() =>
+      ok(
+        JSON.stringify({
+          results: [
+            {
+              title: "DeepSeek API Docs",
+              url: "https://api-docs.deepseek.com/",
+              snippet: "short",
+              summary: "Search and fetch for agents.",
+              date: null
+            }
+          ]
+        })
+      )
+    );
+
+    const outcome = await searchWeb(
+      {
+        call,
+        settings: { ...settings, searchProvider: "deepseek" },
+        secret: async (key) => (key === "deepseekApiKey" ? " ds-key " : undefined)
+      },
+      { query: "deepseek search", count: 4 }
+    );
+
+    expect(outcome.provider).toBe("deepseek");
+    expect(outcome.results).toEqual([
+      { title: "DeepSeek API Docs", url: "https://api-docs.deepseek.com/", snippet: "Search and fetch for agents.", published: undefined }
+    ]);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({
+      url: "https://api.deepseek.com/v1/tools/search",
+      method: "POST",
+      headers: { Authorization: "Bearer ds-key" },
+      json: { query: "deepseek search", count: 4 }
+    });
+  });
+
+  it("adds DeepSeek to the automatic chain once its key is saved", async () => {
+    const order = await resolveAutoOrder({
+      call: async () => ok(""),
+      settings,
+      secret: async (key) => (key === "deepseekApiKey" || key === "bochaApiKey" ? "key" : undefined)
+    });
+    expect(order).toEqual(["bocha", "deepseek", "exa-mcp"]);
+  });
+
   it("reports every provider's reason when nothing answers", async () => {
     const { call } = makeCall((request) => {
       if ((request.json as { method?: string })?.method === "initialize") return ok(sse({ result: {} }), { "mcp-session-id": "s" });

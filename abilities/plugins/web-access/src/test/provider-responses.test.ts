@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   parseBochaResults,
   parseBraveResults,
+  parseDeepSeekPage,
+  parseDeepSeekResults,
   parseExaMcpText,
   parseExaResults,
   parseSearxngResults,
@@ -86,5 +88,42 @@ describe("provider responses", () => {
     expect(parseBraveResults({ web: "nope" })).toEqual([]);
     expect(parseTavilyResults(null)).toEqual([]);
     expect(parseBochaResults({ data: null })).toEqual([]);
+    expect(parseDeepSeekResults({ results: "nope" })).toEqual([]);
+    expect(parseDeepSeekPage(null)).toEqual({ title: "", content: "" });
+  });
+
+  it("reads DeepSeek results, preferring the longer summary", () => {
+    const hits = parseDeepSeekResults({
+      results: [
+        {
+          rerank_score: 2.4,
+          title: "DeepSeek V4 模型发布",
+          url: "https://example.com/deepseek-v4",
+          snippet: "短摘要",
+          summary: "长摘要，适合模型阅读。",
+          content: "",
+          site_name: null,
+          date: "2026-06-01T00:00:00+00:00",
+          authority: 3
+        },
+        { title: "No summary", url: "https://example.com/plain", snippet: "Only the short one", summary: null, date: null }
+      ]
+    });
+    expect(hits).toEqual([
+      {
+        title: "DeepSeek V4 模型发布",
+        url: "https://example.com/deepseek-v4",
+        snippet: "长摘要，适合模型阅读。",
+        published: "2026-06-01T00:00:00+00:00"
+      },
+      { title: "No summary", url: "https://example.com/plain", snippet: "Only the short one", published: undefined }
+    ]);
+  });
+
+  it("reads a DeepSeek page", () => {
+    expect(parseDeepSeekPage({ title: " Example ", content: "# Example\n\nBody\n" })).toEqual({
+      title: "Example",
+      content: "# Example\n\nBody"
+    });
   });
 });

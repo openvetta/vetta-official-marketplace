@@ -1,9 +1,12 @@
 import { z } from "zod";
 import type { FetchMode, SearchProviderChoice, SearchProviderId } from "./search-types";
 
-export const SEARCH_PROVIDER_IDS = ["exa-mcp", "exa", "brave", "tavily", "bocha", "searxng"] as const;
+export const SEARCH_PROVIDER_IDS = ["exa-mcp", "exa", "brave", "tavily", "bocha", "deepseek", "searxng"] as const;
 
-export const FETCH_MODES: readonly FetchMode[] = ["auto", "direct", "jina"];
+export const FETCH_MODES: readonly FetchMode[] = ["auto", "direct", "jina", "deepseek"];
+
+/** One DeepSeek API key authenticates both its search and its page reader. */
+export const DEEPSEEK_SECRET_KEY = "deepseekApiKey";
 
 /** Secrets are keyed by the provider they authenticate. `exa-mcp` is keyless. */
 export const PROVIDER_SECRET_KEYS: Record<SearchProviderId, string | null> = {
@@ -12,6 +15,7 @@ export const PROVIDER_SECRET_KEYS: Record<SearchProviderId, string | null> = {
   brave: "braveApiKey",
   tavily: "tavilyApiKey",
   bocha: "bochaApiKey",
+  deepseek: DEEPSEEK_SECRET_KEY,
   searxng: null
 };
 
@@ -45,7 +49,7 @@ export const MAX_CHARS = 50_000;
 const settingsSchema = z.object({
   searchProvider: z.enum(["auto", ...SEARCH_PROVIDER_IDS]).catch(DEFAULT_SETTINGS.searchProvider),
   resultCount: z.coerce.number().int().min(MIN_RESULT_COUNT).max(MAX_RESULT_COUNT).catch(DEFAULT_SETTINGS.resultCount),
-  fetchMode: z.enum(["auto", "direct", "jina"]).catch(DEFAULT_SETTINGS.fetchMode),
+  fetchMode: z.enum(["auto", "direct", "jina", "deepseek"]).catch(DEFAULT_SETTINGS.fetchMode),
   maxChars: z.coerce.number().int().min(MIN_CHARS).max(MAX_CHARS).catch(DEFAULT_SETTINGS.maxChars),
   searxngUrl: z.string().catch(DEFAULT_SETTINGS.searxngUrl),
   allowPrivateHosts: z.boolean().catch(DEFAULT_SETTINGS.allowPrivateHosts),
