@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "在 Vetta 里处理 GitHub",
+      "title": "GitHub 上等你处理的事，一页看清，一键交给 AI",
+      "description": "等你 review 的 PR、你自己 CI 失败或被要求修改的 PR、@你 的讨论，以及没人回复的社区贡献，都在一个页面里。点一条，AI 就在对应仓库的本地目录里开工，PR、CI 和 review 的上下文已经替你写好。",
+      "badges": [
+        "使用你的 gh 登录",
+        "审查 · 修 CI · 分诊",
+        "确认后才写入"
+      ]
+    },
+    {
+      "type": "showcase",
+      "showcase": {
+        "template": "chat-thread",
+        "user_prompt": "请审查 PR acme/web#128「新增离线模式」。\n\n- 作者：@lin（首次贡献）\n- 分支：feat/offline → main\n- 改动：6 个文件，+214 / -18\n- CI：FAILURE（e2e）\n\n只给草稿，不要发表评论，等我确认。",
+        "assistant_reply": "已切到这个 PR。e2e 失败是因为新加的 service worker 缓存了登录页。\n\n**阻塞**\n1. `src/sw.ts:31` 缓存了 `/login`，退出登录的用户会看到旧页面。\n\n**建议**\n2. 使用缓存数据时给出提示条。\n3. 为缓存版本升级补一个测试。\n\n下面是可以直接发布的 review 草稿……"
+      }
+    },
+    {
+      "type": "feature-grid",
+      "title": "能做什么",
+      "items": [
+        {
+          "icon": "solar:inbox-linear",
+          "title": "待办清单，不是信息流",
+          "description": "请求你 review 的、你被卡住或可以合并的 PR、@你 和分配给你的内容，每条标明为什么需要你。侧边栏角标显示数量。"
+        },
+        {
+          "icon": "solar:magic-stick-3-linear",
+          "title": "带着上下文交接",
+          "description": "交给 AI 审查、修 CI、处理 review、分诊或起草回复：在该仓库的本地克隆里开新会话，任务说明已经写好。"
+        },
+        {
+          "icon": "solar:users-group-rounded-linear",
+          "title": "社区队列",
+          "description": "外部贡献者的 PR 和 Issue，首次贡献单独标出；超过一周没人动的也会列出来。"
+        },
+        {
+          "icon": "solar:code-square-linear",
+          "title": "侧栏看当前仓库",
+          "description": "在克隆目录里对话时，GitHub 标签页显示当前分支的 PR 和检查结果，一键让 AI 修 CI 或起草 PR。"
+        },
+        {
+          "icon": "solar:shield-check-linear",
+          "title": "每次写入都由你确认",
+          "description": "在详情里评论、批准、合并、打标签或关闭，每个操作都先显示将执行的命令，确认后才执行。"
+        },
+        {
+          "icon": "solar:alarm-linear",
+          "title": "每日早报",
+          "description": "随时问 AI「GitHub 上有什么要我处理」，也可以在设置里创建每天定时运行的早报。"
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "title": "开始使用",
+      "items": [
+        {
+          "title": "安装并登录 GitHub CLI",
+          "description": "安装 gh（例如用 Homebrew），在终端里运行一次 gh auth login。工作台直接使用这个登录，不保存任何凭据。"
+        },
+        {
+          "title": "从侧边栏打开 GitHub",
+          "description": "待办会立即加载。在设置里添加你维护的组织或仓库，以及存放克隆的代码目录。"
+        },
+        {
+          "title": "选一条，交给 AI",
+          "description": "某个仓库第一次交接时如果还不知道本地克隆在哪，选一次目录即可，之后会记住。"
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "content": "需要先安装并登录 GitHub CLI（gh）。AI 不会自行发表评论、批准或合并：交接时的任务说明只要求出草稿；在工作台里的写入操作都需要你确认。"
+    }
+  ]
+}
