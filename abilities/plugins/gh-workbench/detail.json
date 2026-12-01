@@ -41,8 +41,8 @@
         },
         {
           "icon": "solar:code-square-linear",
-          "title": "Current repo in the side panel",
-          "description": "In a conversation inside a clone, the GitHub tab shows this branch's PR, its checks, and one-click prompts to fix CI or open a PR."
+          "title": "Browse any repository",
+          "description": "The side panel and the Repository tab show every issue and PR of a repository, open, closed or merged, whether or not they involve you. Filter by label, assignee (including nobody), author or text, and load older items page by page. Inside a clone it also shows this branch's PR and checks."
         },
         {
           "icon": "solar:shield-check-linear",

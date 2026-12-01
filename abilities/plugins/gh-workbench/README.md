@@ -11,8 +11,8 @@ A Vetta plugin that turns GitHub into a to-do list and hands any item to the AI 
 
 | Surface | What it does |
 | --- | --- |
-| **GitHub** page (sidebar) | *Needs me* (review requests, my PRs with failing CI / requested changes / approval, mentions, assignments), *Repositories* board with filters, *Community* queue (outside contributors, stale items). Detail pane with checks, reviews, files and comments. Sidebar badge = number of items that need you. |
-| **GitHub** activity tab | Shown in conversations whose folder is a GitHub clone: repository stats (stars, forks, watchers, open issues / PRs, discussions, language, license, latest release, last push), the current branch's PR with its checks, prompts to fix CI / address review / draft a PR (inserted into the input, not sent), and the repository's open items. Clicking an item opens a large preview dialog with Markdown-rendered description and comments, AI prompts for this conversation and *Open in workbench*. |
+| **GitHub** page (sidebar) | *Needs me* (review requests, my PRs with failing CI / requested changes / approval, mentions, assignments), *Board* of the configured scope with filters, *Repository* view that browses any repository's issues and PRs (open / closed / merged, label / assignee / author / text filters, paged), *Community* queue (outside contributors, stale items). Detail pane with checks, reviews, files and comments. Sidebar badge = number of items that need you. |
+| **GitHub** activity tab | Shown in conversations whose folder is a GitHub clone: repository stats (stars, forks, watchers, open issues / PRs, discussions, language, license, latest release, last push), the current branch's PR with its checks, prompts to fix CI / address review / draft a PR (inserted into the input, not sent), and every issue and PR of the repository: open, closed or all, with search, a filter popover (type, label, assignee incl. *nobody*, sort, opened by me) and *Load more*. Clicking an item opens a large preview dialog with Markdown-rendered description and comments, AI prompts for this conversation and *Open in workbench*. |
 | `github_inbox` Agent tool | Returns the same to-do summary to the AI, e.g. for "what needs me on GitHub?" or a scheduled morning digest. |
 
 ## Hand-offs
@@ -27,11 +27,13 @@ Descriptions and comments are rendered as GitHub-flavoured Markdown (tables, tas
 
 ## Write actions
 
-Comment, approve, request changes, mark ready, merge, add labels and close run a single `gh` command after the user confirms a dialog showing that exact command. Options appear according to your repository permission (`viewerPermission`).
+Comment, approve, request changes, mark ready, merge, add labels, close and reopen run a single `gh` command after the user confirms a dialog showing that exact command. Options appear according to your repository permission (`viewerPermission`).
 
 ## Data and refresh
 
 - One inbox refresh is a single GraphQL query (about 5 rate-limit points).
+- Repository lists load 25 items per page, only when shown. Typing is debounced, results are cached in memory for a minute and shared between the side panel and the workbench, and only the default *Open* list is refreshed in the background (while visible). Closed and filtered lists never poll. GitHub search returns at most 1,000 results per query; the list says so and suggests narrowing the filters.
+- Failures are sorted into offline, timeout, rate limit, not found, no access and not signed in, each with its own explanation, a retry button and the raw message under *Technical details*. A failed refresh keeps the previous result on screen with a notice.
 - Background refresh defaults to every 5 minutes (Settings → *Updates*, can be turned off); new items needing you raise a toast.
 - Settings and the last result are kept in the plugin's private storage (`~/.vetta/plugin-data/gh-workbench/`).
 
