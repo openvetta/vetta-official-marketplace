@@ -37,6 +37,13 @@ export interface ItemDetail {
     url: string;
     body: string;
     state: string;
+    /** When and by whom it was closed or merged; `null` while open. */
+    closedAt: string | null;
+    closedBy: string | null;
+    mergedAt: string | null;
+    mergedBy: string | null;
+    /** Issues only: COMPLETED, NOT_PLANNED or DUPLICATE. */
+    stateReason: string | null;
     viewerPermission: string | null;
     isDraft: boolean;
     mergeable: string | null;
@@ -110,6 +117,7 @@ export async function fetchItemDetail(gh: GhClient, repo: string, number: number
     if (!node.__typename) throw new Error(`${repo}#${number} was not found`);
     const isPr = node.__typename === "PullRequest";
     const commit = asObject(asObject(nodes(node.commits)[0]).commit);
+    const closedEvent = nodes(node.closedEvents)[0] ?? {};
     return {
         kind: isPr ? "pr" : "issue",
         repo,
@@ -118,6 +126,11 @@ export async function fetchItemDetail(gh: GhClient, repo: string, number: number
         url: asString(node.url) ?? "",
         body: asString(node.body) ?? "",
         state: asString(node.state) ?? "OPEN",
+        closedAt: asString(node.closedAt),
+        closedBy: asString(asObject(closedEvent.actor).login),
+        mergedAt: asString(node.mergedAt),
+        mergedBy: asString(asObject(node.mergedBy).login),
+        stateReason: asString(node.stateReason),
         viewerPermission: asString(repository.viewerPermission),
         isDraft: node.isDraft === true,
         mergeable: asString(node.mergeable),

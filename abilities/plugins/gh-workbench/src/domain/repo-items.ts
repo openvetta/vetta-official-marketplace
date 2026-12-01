@@ -1,6 +1,6 @@
 import type { GhClient } from "./gh-client";
-import { REPO_QUERY } from "./github-queries";
-import { toWorkItem, type WorkItem } from "./github-types";
+import { REPO_OVERVIEW_QUERY } from "./github-queries";
+import { toWorkItem, type Label, type WorkItem } from "./github-types";
 import { splitRepo } from "./item-detail";
 
 /** Headline numbers and facts about a repository. */
@@ -12,7 +12,10 @@ export interface RepoStats {
     forks: number;
     watchers: number;
     openIssues: number;
+    closedIssues: number;
     openPullRequests: number;
+    mergedPullRequests: number;
+    closedPullRequests: number;
     discussions: number;
     defaultBranch: string | null;
     language: { name: string; color: string | null } | null;
@@ -24,11 +27,14 @@ export interface RepoStats {
     viewerHasStarred: boolean;
 }
 
-export interface RepoItems {
+/** What the side panel and the repository view show above the item list. */
+export interface RepoOverview {
     repo: string;
     stats: RepoStats | null;
-    items: WorkItem[];
-    total: number;
+    /** The repository's labels, for the label filter. */
+    labels: Label[];
+    /** Open PR whose head is the folder's current branch, if any. */
+    branchPr: WorkItem | null;
     fetchedAt: number;
 }
 
@@ -52,7 +58,10 @@ export function parseRepoStats(raw: unknown): RepoStats | null {
         forks: num(repo.forkCount),
         watchers: count(repo.watchers),
         openIssues: count(repo.openIssues),
+        closedIssues: count(repo.closedIssues),
         openPullRequests: count(repo.openPullRequests),
+        mergedPullRequests: count(repo.mergedPullRequests),
+        closedPullRequests: count(repo.closedPullRequests),
         discussions: count(repo.discussions),
         defaultBranch: str(obj(repo.defaultBranchRef).name),
         language: str(language.name) ? { name: String(language.name), color: str(language.color) } : null,
@@ -66,22 +75,21 @@ export function parseRepoStats(raw: unknown): RepoStats | null {
     };
 }
 
-/** Repository stats plus its open PRs and issues, most recently updated first. */
-export async function fetchRepoItems(gh: GhClient, repo: string, now = Date.now()): Promise<RepoItems> {
+/**
+ * Stats, labels and the current branch's open PR in one request (a few rate-limit points).
+ * `branch` is the folder's checked-out branch; `null` skips the PR lookup.
+ */
+export async function fetchRepoOverview(gh: GhClient, repo: string, branch: string | null, now = Date.now()): Promise<RepoOverview> {
     const { owner, name } = splitRepo(repo);
-    const data = await gh.graphql<{ repository: unknown; search: { issueCount: number; nodes: unknown[] } }>(REPO_QUERY, {
-        q: `repo:${repo} is:open archived:false sort:updated-desc`,
-        owner,
-        name,
-    });
-    const items = data.search.nodes.map(toWorkItem).filter((item): item is WorkItem => item !== null);
-    return { repo, stats: parseRepoStats(data.repository), items, total: data.search.issueCount, fetchedAt: now };
-}
-
-/** The PR whose head branch is the folder's current branch, if any. */
-export function branchPullRequest(items: readonly WorkItem[], branch: string | null): WorkItem | null {
-    if (!branch) return null;
-    return items.find((item) => item.kind === "pr" && item.headRef === branch) ?? null;
+    const data = await gh.graphql<{ repository: unknown }>(REPO_OVERVIEW_QUERY, { owner, name, head: branch ?? "" });
+    const repository = obj(data.repository);
+    if (!data.repository) throw new Error(`Could not resolve to a Repository with the name '${repo}'.`);
+    const labels = (Array.isArray(obj(repository.labels).nodes) ? (obj(repository.labels).nodes as unknown[]) : [])
+        .map(obj)
+        .filter((label) => typeof label.name === "string")
+        .map((label) => ({ name: String(label.name), color: str(label.color) ?? "" }));
+    const branchPr = branch ? (((obj(repository.branchPr).nodes as unknown[] | undefined) ?? []).map(toWorkItem).find((item) => item !== null) ?? null) : null;
+    return { repo, stats: parseRepoStats(repository), labels, branchPr, fetchedAt: now };
 }
 
 /** 1234 → "1.2k", 1_250_000 → "1.3m"; exact below a thousand. */

@@ -16,6 +16,8 @@ const zh = (locale: string) => locale.toLowerCase().startsWith("zh");
 
 /** Which hand-offs make sense for an item, most useful first. */
 export function handoffKinds(item: WorkItem, viewer: string | null): HandoffKind[] {
+    // Finished items only need a reply (e.g. answering a question after the fact).
+    if (item.state !== "open") return ["draft-reply"];
     if (item.kind === "issue") return ["triage", "draft-reply"];
     const mine = viewer !== null && item.author === viewer;
     const kinds: HandoffKind[] = [];
@@ -41,6 +43,10 @@ function contextLines(input: HandoffInput): string[] {
         const failing = failingChecks(detail);
         if (item.ci) lines.push(`- CI: ${item.ci}${failing.length ? ` (${failing.join(", ")})` : ""}`);
         if (item.reviewDecision) lines.push(`- Review: ${item.reviewDecision}`);
+    }
+    if (item.state !== "open") {
+        const state = item.state === "merged" ? (cn ? "已合并" : "merged") : cn ? "已关闭" : "closed";
+        lines.push(`- ${cn ? "状态" : "State"}: ${state}${item.closedAt ? ` (${item.closedAt.slice(0, 10)})` : ""}`);
     }
     if (item.labels.length) lines.push(`- ${cn ? "标签" : "Labels"}: ${item.labels.map((label) => label.name).join(", ")}`);
     return lines;

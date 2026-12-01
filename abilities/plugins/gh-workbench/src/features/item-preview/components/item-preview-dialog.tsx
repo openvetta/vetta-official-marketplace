@@ -21,7 +21,18 @@ export function ItemPreviewDialog({ deps, request, viewer }: { deps: WorkbenchDe
     const { detail, error, loading, reload } = useItemDetail(store, item, (reason) => notify({ message: t("detail.loadFailed"), error: reason }));
     const close = () => store.openPreview(null);
 
-    const icon = item.kind === "issue" ? "issue" : item.isDraft ? "pr-draft" : "pr";
+    const icon =
+        item.kind === "issue"
+            ? item.state === "open"
+                ? "issue"
+                : "issue-closed"
+            : item.state === "merged"
+              ? "merge"
+              : item.state === "closed"
+                ? "pr-closed"
+                : item.isDraft
+                  ? "pr-draft"
+                  : "pr";
     const kinds = handoffKinds(item, viewer);
 
     return (
@@ -75,7 +86,7 @@ export function ItemPreviewDialog({ deps, request, viewer }: { deps: WorkbenchDe
                 </div>
             }
         >
-            <ItemDetailBody detail={detail} error={error} onOpenLink={openExternal} layout="split" />
+            <ItemDetailBody detail={detail} error={error} onOpenLink={openExternal} onRetry={reload} retrying={loading} layout="split" />
         </ModalDialog>
     );
 }

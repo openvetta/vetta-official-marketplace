@@ -12,6 +12,8 @@ export function prNode(overrides: Partial<Node> & { number: number; repo?: strin
         title: `PR ${number}`,
         url: `https://github.com/${repo}/pull/${number}`,
         isDraft: false,
+        state: "OPEN",
+        closedAt: null,
         createdAt: "2026-11-01T00:00:00Z",
         updatedAt: "2026-11-30T00:00:00Z",
         authorAssociation: "MEMBER",
@@ -37,6 +39,9 @@ export function issueNode(overrides: Partial<Node> & { number: number; repo?: st
         number,
         title: `Issue ${number}`,
         url: `https://github.com/${repo}/issues/${number}`,
+        state: "OPEN",
+        stateReason: null,
+        closedAt: null,
         createdAt: "2026-11-01T00:00:00Z",
         updatedAt: "2026-11-30T00:00:00Z",
         authorAssociation: "NONE",
@@ -59,6 +64,34 @@ export interface FakeGithub {
     detailBody: string;
     /** `git status --porcelain=v2 --branch` output for every clone. */
     gitStatus: string;
+    /** Every issue / PR of the browsed repositories; repository searches filter and page these. */
+    repoItems: Node[];
+    /** Makes repository searches (not the overview) fail with this stderr. */
+    searchFail?: string;
+    /** Repositories that do not exist. */
+    missingRepos: Set<string>;
+    /** The `q` of every repository search, in order. */
+    searches: string[];
+}
+
+/** Applies the qualifiers the plugin sends to the fake's repository items. */
+function matches(node: Node, query: string): boolean {
+    const repo = (node.repository as { nameWithOwner: string }).nameWithOwner;
+    const labels = ((node.labels as { nodes: Array<{ name: string }> }).nodes ?? []).map((label) => label.name);
+    const tokens = query.match(/(?:[^\s"]+:"[^"]*"|[^\s"]+)+/g) ?? [];
+    const words: string[] = [];
+    for (const token of tokens) {
+        const [key, ...rest] = token.split(":");
+        const value = rest.join(":").replace(/^"|"$/g, "");
+        if (key === "repo" && value.toLowerCase() !== repo.toLowerCase()) return false;
+        else if (key === "is" && value === "open" && node.state !== "OPEN") return false;
+        else if (key === "is" && value === "closed" && node.state === "OPEN") return false;
+        else if (key === "is" && value === "pr" && node.__typename !== "PullRequest") return false;
+        else if (key === "is" && value === "issue" && node.__typename !== "Issue") return false;
+        else if (key === "label" && !labels.includes(value)) return false;
+        else if (!rest.length) words.push(token.toLowerCase());
+    }
+    return words.every((word) => String(node.title).toLowerCase().includes(word));
 }
 
 /** A scripted `gh` / `git` / `find` that answers the plugin's queries from in-memory data. */
@@ -70,6 +103,9 @@ export function createFakeGithub(): FakeGithub {
         directories: new Set(),
         detailBody: "Body text",
         gitStatus: "# branch.oid abc\n# branch.head main\n# branch.upstream origin/main\n# branch.ab +0 -0\n",
+        repoItems: [],
+        missingRepos: new Set(),
+        searches: [],
         run: async (file, args, options) => {
             fake.calls.push({ file, args, cwd: options?.cwd });
             const ok = (stdout: string) => ({ stdout, stderr: "", exitCode: 0 });
@@ -117,36 +153,64 @@ export function createFakeGithub(): FakeGithub {
                         }),
                     );
                 }
-                if (query.includes("query RepoItems")) {
+                const variable = (name: string) => args.find((arg) => arg.startsWith(`${name}=`))?.slice(name.length + 1);
+                if (query.includes("query RepoOverview")) {
+                    const repo = `${variable("owner")}/${variable("name")}`;
+                    if (fake.missingRepos.has(repo)) {
+                        return { stdout: "", stderr: `GraphQL: Could not resolve to a Repository with the name '${repo}'. (repository)`, exitCode: 1 };
+                    }
+                    const head = variable("head");
+                    const own = fake.repoItems.filter((node) => (node.repository as { nameWithOwner: string }).nameWithOwner === repo);
+                    const count = (test: (node: Node) => boolean) => ({ totalCount: own.filter(test).length });
+                    const isPr = (node: Node) => node.__typename === "PullRequest";
                     return ok(
                         JSON.stringify({
                             data: {
                                 repository: {
                                     description: "A test repository",
-                                    url: "https://github.com/acme/app",
+                                    url: `https://github.com/${repo}`,
                                     stargazerCount: 1234,
                                     forkCount: 56,
                                     watchers: { totalCount: 7 },
-                                    openIssues: { totalCount: 3 },
-                                    openPullRequests: { totalCount: 2 },
+                                    openIssues: count((node) => !isPr(node) && node.state === "OPEN"),
+                                    closedIssues: count((node) => !isPr(node) && node.state === "CLOSED"),
+                                    openPullRequests: count((node) => isPr(node) && node.state === "OPEN"),
+                                    mergedPullRequests: count((node) => isPr(node) && node.state === "MERGED"),
+                                    closedPullRequests: count((node) => isPr(node) && node.state === "CLOSED"),
                                     discussions: { totalCount: 0 },
                                     defaultBranchRef: { name: "main" },
                                     primaryLanguage: { name: "TypeScript", color: "#3178c6" },
                                     licenseInfo: { spdxId: "MIT", name: "MIT License" },
-                                    latestRelease: { tagName: "v1.2.0", publishedAt: "2026-11-20T00:00:00Z", url: "https://github.com/acme/app/releases/tag/v1.2.0" },
+                                    latestRelease: { tagName: "v1.2.0", publishedAt: "2026-11-20T00:00:00Z", url: `https://github.com/${repo}/releases/tag/v1.2.0` },
                                     pushedAt: "2026-11-30T00:00:00Z",
                                     isPrivate: false,
                                     isFork: false,
                                     viewerHasStarred: true,
+                                    labels: { nodes: [{ name: "bug", color: "d73a4a" }, { name: "good first issue", color: "7057ff" }] },
+                                    branchPr: { nodes: own.filter((node) => isPr(node) && node.state === "OPEN" && head && node.headRefName === head).slice(0, 1) },
                                 },
-                                search: { issueCount: fake.inbox.board.length, nodes: fake.inbox.board },
                             },
+                        }),
+                    );
+                }
+                if (query.includes("query RepoSearch")) {
+                    const q = variable("q") ?? "";
+                    fake.searches.push(q);
+                    if (fake.searchFail) return { stdout: "", stderr: fake.searchFail, exitCode: 1 };
+                    const first = Number(variable("first") ?? 25);
+                    const start = Number(variable("after") ?? 0);
+                    const hits = fake.repoItems.filter((node) => matches(node, q));
+                    const page = hits.slice(start, start + first);
+                    const end = start + page.length;
+                    return ok(
+                        JSON.stringify({
+                            data: { search: { issueCount: hits.length, pageInfo: { hasNextPage: end < hits.length, endCursor: String(end) }, nodes: page } },
                         }),
                     );
                 }
                 if (query.includes("query Detail")) {
                     const number = Number(args.find((arg) => arg.startsWith("number="))?.slice(7));
-                    const all = Object.values(fake.inbox).flat();
+                    const all = [...Object.values(fake.inbox).flat(), ...fake.repoItems];
                     const node = all.find((entry) => entry.number === number) ?? {};
                     return ok(
                         JSON.stringify({
@@ -156,7 +220,7 @@ export function createFakeGithub(): FakeGithub {
                                     issueOrPullRequest: {
                                         ...node,
                                         body: fake.detailBody,
-                                        state: "OPEN",
+                                        state: node.state ?? "OPEN",
                                         mergeable: "MERGEABLE",
                                         files: { totalCount: 1, nodes: [{ path: "src/a.ts", additions: 10, deletions: 2 }] },
                                         latestReviews: { nodes: [] },

@@ -1,11 +1,15 @@
 import { useTranslation } from "@vetta-org/plugin-sdk";
-import { Button, Spin, cn } from "@vetta-org/ui";
+import { Button, cn } from "@vetta-org/ui";
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import type { WorkItem } from "../../../domain/github-types";
 import { allItems, attentionItems, communityBuckets } from "../../../domain/inbox";
+import { RepoView } from "../../repo-browser/components/repo-view";
 import { FolderDialog } from "../../handoff/components/folder-dialog";
 import { RepoLocationDialog } from "../../handoff/components/repo-location-dialog";
 import { useHandoff } from "../../handoff/hooks/use-handoff";
+import { FailureMessage } from "../../../shared/components/failure-message";
+import { InlineNotice } from "../../../shared/components/inline-notice";
+import { ItemListSkeleton } from "../../../shared/components/item-list-skeleton";
 import { Octicon } from "../../../shared/components/octicon";
 import { TabBar, type TabItem } from "../../../shared/components/tab-bar";
 import { relativeTime } from "../../../shared/formatters/relative-time";
@@ -18,7 +22,7 @@ import { DetailPane } from "./detail-pane";
 import { InboxPanel } from "./inbox-panel";
 import { SettingsDialog } from "./settings-dialog";
 
-type TabId = "inbox" | "board" | "community";
+type TabId = "inbox" | "board" | "repo" | "community";
 
 /** Cached data younger than this is shown without an automatic refresh on open. */
 const FRESH_ON_OPEN_MS = 60_000;
@@ -32,6 +36,7 @@ export function WorkbenchView({ deps }: { deps: WorkbenchDeps }): ReactElement {
     const [tab, setTab] = useState<TabId>("inbox");
     const [selected, setSelected] = useState<WorkItem | null>(null);
     const [settingsOpen, setSettingsOpen] = useState(false);
+    const [browseRepo, setBrowseRepo] = useState<string | null>(null);
     const [, setTick] = useState(0);
 
     useEffect(() => {
@@ -51,7 +56,28 @@ export function WorkbenchView({ deps }: { deps: WorkbenchDeps }): ReactElement {
         store.focus(null);
     }, [state.focusItem, store]);
 
+    // The side panel can ask for a repository ("browse in workbench").
+    useEffect(() => {
+        if (!state.focusRepo) return;
+        setBrowseRepo(state.focusRepo);
+        setTab("repo");
+        setSelected(null);
+        store.openRepo(null);
+    }, [state.focusRepo, store]);
+
     const snapshot = state.snapshot;
+    const { recentRepos, scopes } = state.settings;
+    const shownRepo = browseRepo ?? recentRepos[0] ?? scopes.find((scope) => scope.includes("/")) ?? null;
+    const repoSuggestions = useMemo(() => {
+        const seen = new Map<string, string>();
+        const add = (repo: string) => {
+            if (!seen.has(repo.toLowerCase())) seen.set(repo.toLowerCase(), repo);
+        };
+        recentRepos.forEach(add);
+        scopes.filter((scope) => scope.includes("/")).forEach(add);
+        if (snapshot) for (const item of allItems(snapshot).values()) add(item.repo);
+        return [...seen.values()];
+    }, [recentRepos, scopes, snapshot]);
     const attention = useMemo(() => (snapshot ? attentionItems(snapshot) : []), [snapshot]);
     const community = useMemo(() => (snapshot ? communityBuckets(snapshot, state.settings.staleDays) : { contributions: [], stale: [] }), [snapshot, state.settings.staleDays]);
 
@@ -87,6 +113,7 @@ export function WorkbenchView({ deps }: { deps: WorkbenchDeps }): ReactElement {
     const tabs: TabItem<TabId>[] = [
         { id: "inbox", label: t("tab.inbox"), count: attention.length },
         { id: "board", label: t("tab.board"), count: snapshot?.board.length },
+        { id: "repo", label: t("tab.repo") },
         { id: "community", label: t("tab.community"), count: community.contributions.length },
     ];
     const selectedKey = selected?.key ?? null;
@@ -97,17 +124,16 @@ export function WorkbenchView({ deps }: { deps: WorkbenchDeps }): ReactElement {
     } else if (!snapshot) {
         body =
             state.connection.kind === "error" ? (
-                <div className="flex flex-col items-center gap-3 py-16 text-center">
-                    <p role="alert" className="m-0 max-w-md text-xs text-destructive">
-                        {state.connection.message}
-                    </p>
-                    <Button variant="secondary" size="sm" onClick={() => void store.refresh()}>
-                        {t("connect.retry")}
-                    </Button>
+                <div className="flex flex-1 items-center justify-center">
+                    <FailureMessage error={new Error(state.connection.message)} onRetry={() => void store.refresh()} retrying={state.refreshing} />
                 </div>
             ) : (
-                <div className="flex justify-center py-16">
-                    <Spin className="text-muted-foreground" label={t("common.loading")} />
+                <div className="mx-auto w-full max-w-3xl px-6 pt-8">
+                    <div className="mb-5 flex flex-col gap-2" aria-hidden>
+                        <div className="h-5 w-40 animate-pulse rounded-full bg-muted" />
+                        <div className="h-3 w-56 animate-pulse rounded-full bg-muted/70" />
+                    </div>
+                    <ItemListSkeleton rows={7} />
                 </div>
             );
     } else {
@@ -124,9 +150,13 @@ export function WorkbenchView({ deps }: { deps: WorkbenchDeps }): ReactElement {
                         <TabBar tabs={tabs} active={tab} onChange={setTab} label={t("view.title")} />
                     </div>
                     {state.connection.kind === "error" ? (
-                        <p role="alert" className="m-0 px-6 pt-1 text-[11px] text-destructive">
-                            {t("view.refreshFailed", { message: state.connection.message })}
-                        </p>
+                        <InlineNotice
+                            className="mx-6 mt-1"
+                            error={new Error(state.connection.message)}
+                            message={t("view.refreshFailedShort")}
+                            onRetry={() => void store.refresh()}
+                            retrying={state.refreshing}
+                        />
                     ) : null}
                     <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-8">
                         {tab === "inbox" ? (
@@ -137,6 +167,18 @@ export function WorkbenchView({ deps }: { deps: WorkbenchDeps }): ReactElement {
                                 total={snapshot.boardTotal}
                                 hasScopes={state.settings.scopes.length > 0}
                                 selectedKey={selectedKey}
+                                onSelect={setSelected}
+                            />
+                        ) : tab === "repo" ? (
+                            <RepoView
+                                deps={deps}
+                                repo={shownRepo}
+                                suggestions={repoSuggestions}
+                                selectedKey={selectedKey}
+                                onPickRepo={(repo) => {
+                                    setBrowseRepo(repo);
+                                    setSelected(null);
+                                }}
                                 onSelect={setSelected}
                             />
                         ) : (

@@ -6,6 +6,7 @@ import en from "../../locales/en.json";
 import { GhClient } from "../domain/gh-client";
 import { WorkbenchStore } from "../domain/workbench-store";
 import { RepoProbeCache } from "../features/current-repo/services/repo-probe-cache";
+import { RepoDataCache } from "../features/repo-browser/services/repo-data-cache";
 import { createHandoffService } from "../features/handoff/services/handoff-service";
 import { WorkbenchView } from "../features/workbench/components/workbench-view";
 import type { WorkbenchDeps } from "../shared/state/workbench-deps";
@@ -48,6 +49,7 @@ function setup(configure: (fake: FakeGithub) => void) {
     const deps: WorkbenchDeps = {
         store,
         probes: new RepoProbeCache(gh),
+        repoCache: new RepoDataCache(),
         handoff: createHandoffService(store, conversation, () => "en"),
         notify,
         openExternal: vi.fn(),
@@ -126,7 +128,7 @@ describe("GitHub Workbench page", () => {
         const { user } = setup((fake) => {
             fake.inbox.board = [prNode({ number: 1, title: "Fast path" }), issueNode({ number: 2, title: "Slow startup" })];
         });
-        await user.click(await screen.findByRole("tab", { name: new RegExp(en["tab.board"]) }));
+        await user.click(await screen.findByRole("tab", { name: new RegExp(`^${en["tab.board"]}`) }));
         await user.type(screen.getByLabelText(en["board.search"]), "slow");
         expect(screen.getByRole("button", { name: /Slow startup/ })).toBeTruthy();
         expect(screen.queryByRole("button", { name: /Fast path/ })).toBeNull();

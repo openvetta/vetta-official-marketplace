@@ -1,8 +1,8 @@
 import { GhError, type GhClient } from "./gh-client";
-import type { WorkItem } from "./github-types";
+import { normalizeWorkItem, type WorkItem } from "./github-types";
 import { attentionItems, fetchInbox, type AttentionItem, type InboxSnapshot } from "./inbox";
 import { cloneTarget, normalizeRepo, pathMatchesRepo, scanCodeRoots } from "./repo-locator";
-import { DEFAULT_SETTINGS, parseSettings, type WorkbenchSettings } from "./workbench-settings";
+import { DEFAULT_SETTINGS, RECENT_REPO_LIMIT, parseSettings, type WorkbenchSettings } from "./workbench-settings";
 
 /** The slice of `ctx.storage` the store uses. */
 export interface TextStorage {
@@ -27,6 +27,8 @@ export interface StoreState {
     scanning: boolean;
     /** Item another surface (activity tab) asked the page to open. */
     focusItem: WorkItem | null;
+    /** Repository another surface asked the page's repository view to show. */
+    focusRepo: string | null;
     /** Item shown in the global preview dialog (opened from the side panel). */
     preview: PreviewRequest | null;
 }
@@ -58,6 +60,7 @@ export class WorkbenchStore {
         refreshing: false,
         scanning: false,
         focusItem: null,
+        focusRepo: null,
         preview: null,
     };
     private readonly listeners = new Set<() => void>();
@@ -94,7 +97,7 @@ export class WorkbenchStore {
                     this.storage.readFile(SEEN_FILE, "utf8"),
                 ]);
                 const settings = parseSettings(settingsText ? JSON.parse(settingsText) : {});
-                const snapshot = snapshotText ? (JSON.parse(snapshotText) as InboxSnapshot) : null;
+                const snapshot = snapshotText ? normalizeSnapshot(JSON.parse(snapshotText) as InboxSnapshot) : null;
                 this.seen = seenText ? new Set(JSON.parse(seenText) as string[]) : null;
                 this.set({ loaded: true, settings, snapshot });
                 if (snapshot) this.events.onAttentionCount?.(attentionItems(snapshot).length);
@@ -230,9 +233,28 @@ export class WorkbenchStore {
         }
     }
 
+    /** Moves `repo` to the front of the repository view's recent list. */
+    async rememberRepo(repo: string): Promise<void> {
+        await this.load();
+        const key = normalizeRepo(repo);
+        const recent = this.state.settings.recentRepos;
+        if (recent[0] && normalizeRepo(recent[0]) === key) return;
+        const next = [repo, ...recent.filter((entry) => normalizeRepo(entry) !== key)].slice(0, RECENT_REPO_LIMIT);
+        try {
+            await this.updateSettings({ recentRepos: next });
+        } catch (error) {
+            this.events.onError?.("Could not save recent repositories", error);
+        }
+    }
+
     /** Opens (or closes, with `null`) the global preview dialog. */
     openPreview(request: PreviewRequest | null): void {
         this.set({ preview: request });
+    }
+
+    /** Asks the workbench page to show a repository in its repository view (`null` clears it). */
+    openRepo(repo: string | null): void {
+        this.set({ focusRepo: repo });
     }
 
     /** Asks the workbench page to select an item. */
@@ -253,6 +275,19 @@ export class WorkbenchStore {
         if (this.timer) clearInterval(this.timer);
         this.timer = null;
     }
+}
+
+/** Snapshots cached by an older version lack newer item fields. */
+function normalizeSnapshot(snapshot: InboxSnapshot): InboxSnapshot {
+    const fix = (list: WorkItem[] | undefined) => (list ?? []).map(normalizeWorkItem);
+    return {
+        ...snapshot,
+        review: fix(snapshot.review),
+        mine: fix(snapshot.mine),
+        mentions: fix(snapshot.mentions),
+        assigned: fix(snapshot.assigned),
+        board: fix(snapshot.board),
+    };
 }
 
 export function connectionFromError(error: unknown): ConnectionState {

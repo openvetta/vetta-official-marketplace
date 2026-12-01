@@ -2,11 +2,13 @@ import { useTranslation } from "@vetta-org/plugin-sdk";
 import { Spin } from "@vetta-org/ui";
 import type { ReactElement } from "react";
 import type { ItemDetail } from "../../../domain/item-detail";
+import { FailureMessage } from "../../../shared/components/failure-message";
 import { MarkdownBody } from "../../../shared/components/markdown-body";
 import { SectionHeading } from "../../../shared/components/section-heading";
 import { ChecksList } from "./checks-list";
 import { CommentList } from "./comment-list";
 import { FileList } from "./file-list";
+import { ItemStateBanner } from "./item-state-banner";
 import { ReviewList } from "./review-list";
 
 /** Description (Markdown), checks, reviews, files and comments of one PR or issue. */
@@ -14,21 +16,21 @@ export function ItemDetailBody({
     detail,
     error,
     onOpenLink,
+    onRetry,
+    retrying = false,
     layout = "stack",
 }: {
     detail: ItemDetail | null;
     error: string | null;
     onOpenLink: (url: string) => void;
+    onRetry?: () => void;
+    retrying?: boolean;
     /** `split` puts checks / reviews / files in a side column (wide dialogs). */
     layout?: "stack" | "split";
 }): ReactElement {
     const { t } = useTranslation();
     if (error && !detail) {
-        return (
-            <p role="alert" className="m-0 px-2 text-xs text-destructive">
-                {error}
-            </p>
-        );
+        return <FailureMessage compact error={new Error(error)} onRetry={onRetry} retrying={retrying} />;
     }
     if (!detail) {
         return (
@@ -40,6 +42,7 @@ export function ItemDetailBody({
     const isPr = detail.kind === "pr";
     const description = (
         <section aria-label={t("detail.description")}>
+            <ItemStateBanner detail={detail} />
             <SectionHeading title={t("detail.description")} />
             <div className="px-2">
                 {detail.body.trim() ? (

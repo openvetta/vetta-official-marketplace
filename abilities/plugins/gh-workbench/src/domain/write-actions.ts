@@ -10,6 +10,7 @@ export type WriteAction =
     | { type: "merge"; method: MergeMethod; deleteBranch: boolean }
     | { type: "add-labels"; labels: string[] }
     | { type: "close" }
+    | { type: "reopen" }
     | { type: "ready" };
 
 export interface WriteTarget {
@@ -35,6 +36,8 @@ export function writeActionArgs(target: WriteTarget, action: WriteAction): strin
             return [noun, "edit", ...ref, "--add-label", action.labels.join(",")];
         case "close":
             return [noun, "close", ...ref];
+        case "reopen":
+            return [noun, "reopen", ...ref];
         case "ready":
             return ["pr", "ready", ...ref];
     }

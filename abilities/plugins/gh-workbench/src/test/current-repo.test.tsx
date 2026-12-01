@@ -6,6 +6,7 @@ import { GhClient } from "../domain/gh-client";
 import { WorkbenchStore } from "../domain/workbench-store";
 import { CurrentRepoPanel } from "../features/current-repo/components/current-repo-panel";
 import { RepoProbeCache } from "../features/current-repo/services/repo-probe-cache";
+import { RepoDataCache } from "../features/repo-browser/services/repo-data-cache";
 import { createHandoffService } from "../features/handoff/services/handoff-service";
 import { ItemPreviewHost } from "../features/item-preview/components/item-preview-host";
 import { MarkdownBody } from "../shared/components/markdown-body";
@@ -37,13 +38,14 @@ function setup(gitStatus?: string) {
     const fake = createFakeGithub();
     if (gitStatus) fake.gitStatus = gitStatus;
     fake.clones["/code/app"] = "acme/app";
-    fake.inbox.board = [prNode({ number: 41, title: "Speed up startup" }), issueNode({ number: 42, title: "Crash on resume" })];
+    fake.repoItems = [prNode({ number: 41, title: "Speed up startup" }), issueNode({ number: 42, title: "Crash on resume" })];
     fake.detailBody = "## Summary\n\n- [x] Cache the index\n\n<script>alert(1)</script>\n\nSee [the docs](https://example.com/docs).";
     const gh = new GhClient(fake.run);
     const store = new WorkbenchStore(gh, new FakeStorage());
     const deps: WorkbenchDeps = {
         store,
         probes: new RepoProbeCache(gh),
+        repoCache: new RepoDataCache(),
         handoff: createHandoffService(store, { createSession: vi.fn(), sendPrompt: vi.fn(async () => ({ status: "sent" })) }, () => "en"),
         notify: vi.fn(),
         openExternal: vi.fn(),

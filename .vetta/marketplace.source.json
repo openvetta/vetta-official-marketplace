@@ -677,7 +677,7 @@
       "slug": "gh-workbench",
       "name": "GitHub Workbench",
       "description": "See every PR and issue waiting on you across your GitHub repos, then hand one to the AI with full context in one click: review, fix CI, triage or draft a reply.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "configVersion": 1,
       "license": "MIT",
       "author": "Vetta",

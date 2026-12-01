@@ -4,7 +4,7 @@ const ITEM_FRAGMENT = `
 fragment Item on Node {
   __typename
   ... on PullRequest {
-    number title url isDraft createdAt updatedAt authorAssociation
+    number title url state closedAt isDraft createdAt updatedAt authorAssociation
     author { login avatarUrl } repository { nameWithOwner }
     labels(first: 8) { nodes { name color } }
     comments { totalCount }
@@ -12,7 +12,7 @@ fragment Item on Node {
     commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
   }
   ... on Issue {
-    number title url createdAt updatedAt authorAssociation
+    number title url state stateReason closedAt createdAt updatedAt authorAssociation
     author { login avatarUrl } repository { nameWithOwner }
     labels(first: 8) { nodes { name color } }
     comments { totalCount }
@@ -30,20 +30,39 @@ query Inbox($review: String!, $mine: String!, $mentions: String!, $assigned: Str
 }
 ${ITEM_FRAGMENT}`;
 
-export const REPO_QUERY = `
-query RepoItems($q: String!, $owner: String!, $name: String!) {
+/**
+ * Repository facts for the side panel and the repository view, its labels (for filters) and the
+ * open PR of the folder's current branch. Lists come from REPO_SEARCH_QUERY, page by page.
+ */
+export const REPO_OVERVIEW_QUERY = `
+query RepoOverview($owner: String!, $name: String!, $head: String!) {
   repository(owner: $owner, name: $name) {
     description url homepageUrl stargazerCount forkCount pushedAt isPrivate isFork viewerHasStarred
     watchers { totalCount }
     openIssues: issues(states: OPEN) { totalCount }
+    closedIssues: issues(states: CLOSED) { totalCount }
     openPullRequests: pullRequests(states: OPEN) { totalCount }
+    mergedPullRequests: pullRequests(states: MERGED) { totalCount }
+    closedPullRequests: pullRequests(states: CLOSED) { totalCount }
     discussions { totalCount }
     defaultBranchRef { name }
     primaryLanguage { name color }
     licenseInfo { spdxId name }
     latestRelease { tagName publishedAt url }
+    labels(first: 100, orderBy: { field: NAME, direction: ASC }) { nodes { name color } }
+    branchPr: pullRequests(headRefName: $head, states: OPEN, first: 1) { nodes { ...Item } }
   }
-  search(query: $q, type: ISSUE, first: 40) { issueCount nodes { ...Item } }
+}
+${ITEM_FRAGMENT}`;
+
+/** One page of a repository search; `$after` is the previous page's end cursor. */
+export const REPO_SEARCH_QUERY = `
+query RepoSearch($q: String!, $first: Int!, $after: String) {
+  search(query: $q, type: ISSUE, first: $first, after: $after) {
+    issueCount
+    pageInfo { hasNextPage endCursor }
+    nodes { ...Item }
+  }
 }
 ${ITEM_FRAGMENT}`;
 
@@ -54,7 +73,9 @@ query Detail($owner: String!, $name: String!, $number: Int!) {
     issueOrPullRequest(number: $number) {
       __typename
       ... on PullRequest {
-        number title url body state isDraft mergeable reviewDecision headRefName baseRefName
+        number title url body state closedAt mergedAt isDraft mergeable reviewDecision headRefName baseRefName
+        mergedBy { login }
+        closedEvents: timelineItems(itemTypes: [CLOSED_EVENT], last: 1) { nodes { ... on ClosedEvent { actor { login } createdAt } } }
         additions deletions changedFiles
         files(first: 100) { totalCount nodes { path additions deletions } }
         commits(last: 1) { nodes { commit { statusCheckRollup { state contexts(first: 60) { nodes {
@@ -66,7 +87,8 @@ query Detail($owner: String!, $name: String!, $number: Int!) {
         comments(last: 15) { totalCount nodes { author { login } body createdAt url } }
       }
       ... on Issue {
-        number title url body state
+        number title url body state stateReason closedAt
+        closedEvents: timelineItems(itemTypes: [CLOSED_EVENT], last: 1) { nodes { ... on ClosedEvent { actor { login } createdAt } } }
         assignees(first: 10) { nodes { login } }
         comments(last: 15) { totalCount nodes { author { login } body createdAt url } }
       }

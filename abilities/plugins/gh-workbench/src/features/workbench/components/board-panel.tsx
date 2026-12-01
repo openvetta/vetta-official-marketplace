@@ -110,7 +110,9 @@ export function BoardPanel({
                     />
                 ))
             ) : (
-                <EmptyState icon="search" title={t("board.empty")} />
+                <EmptyState icon="search" title={t("board.empty")}>
+                    {t("board.empty.body")}
+                </EmptyState>
             )}
         </div>
     );
