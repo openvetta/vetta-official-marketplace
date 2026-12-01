@@ -1,12 +1,26 @@
 import type { ReactElement, ReactNode } from "react";
-import { Octicon, type OcticonName } from "./octicon";
+import type { OcticonName } from "./octicon";
+import { StatusMessage, type StatusTone } from "./status-message";
 
-export function EmptyState({ icon, title, children }: { icon: OcticonName; title: string; children?: ReactNode }): ReactElement {
+/** Nothing to show (yet): a calm, neutral message with optional actions. */
+export function EmptyState({
+    icon,
+    title,
+    children,
+    actions,
+    tone = "neutral",
+    compact,
+}: {
+    icon: OcticonName;
+    title: string;
+    children?: ReactNode;
+    actions?: ReactNode;
+    tone?: StatusTone;
+    compact?: boolean;
+}): ReactElement {
     return (
-        <div className="flex flex-col items-center justify-center gap-2 px-6 py-12 text-center">
-            <Octicon name={icon} className="size-6 text-muted-foreground/60" />
-            <p className="m-0 text-sm font-medium">{title}</p>
-            {children ? <div className="max-w-sm text-xs leading-relaxed text-muted-foreground">{children}</div> : null}
-        </div>
+        <StatusMessage icon={icon} tone={tone} title={title} actions={actions} compact={compact} role="status">
+            {children}
+        </StatusMessage>
     );
 }

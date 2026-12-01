@@ -18,7 +18,7 @@ export function InboxPanel({
     const { t } = useTranslation();
     if (!attention.length) {
         return (
-            <EmptyState icon="check" title={t("inbox.empty.title")}>
+            <EmptyState icon="check-circle" tone="success" title={t("inbox.empty.title")}>
                 {t("inbox.empty.body")}
             </EmptyState>
         );

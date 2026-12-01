@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const RECENT_REPO_LIMIT = 8;
+
 export const SettingsSchema = z.object({
     /** Board scope: `owner` (user or org) or `owner/name`. Empty = everything involving me. */
     scopes: z.array(z.string()).catch([]),
@@ -13,6 +15,8 @@ export const SettingsSchema = z.object({
     staleDays: z.number().int().min(1).max(365).catch(7),
     /** Toast when new items need me. */
     notifyNew: z.boolean().catch(true),
+    /** Repositories opened in the repository view, most recent first. */
+    recentRepos: z.array(z.string()).max(RECENT_REPO_LIMIT).catch([]),
 });
 
 export type WorkbenchSettings = z.infer<typeof SettingsSchema>;
@@ -24,6 +28,7 @@ export const DEFAULT_SETTINGS: WorkbenchSettings = {
     pollMinutes: 5,
     staleDays: 7,
     notifyNew: true,
+    recentRepos: [],
 };
 
 export function parseSettings(raw: unknown): WorkbenchSettings {

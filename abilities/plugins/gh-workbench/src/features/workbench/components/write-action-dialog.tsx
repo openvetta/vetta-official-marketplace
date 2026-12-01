@@ -24,6 +24,7 @@ const ICON: Record<WriteAction["type"], OcticonName> = {
     merge: "merge",
     "add-labels": "tag",
     close: "issue-closed",
+    reopen: "issue-reopened",
     ready: "eye",
 };
 
@@ -78,6 +79,7 @@ export function WriteActionDialog({
             case "add-labels":
                 return picked.length ? { type, labels: picked } : null;
             case "close":
+            case "reopen":
             case "ready":
                 return { type };
         }

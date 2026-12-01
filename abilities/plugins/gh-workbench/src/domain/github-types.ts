@@ -22,6 +22,9 @@ const AuthorSchema = z.object({ login: z.string(), avatarUrl: z.string().optiona
 
 const ItemBase = {
     number: z.number(),
+    /** Optional so older cached snapshots and minimal fixtures still parse; missing means open. */
+    state: z.string().optional(),
+    closedAt: z.string().nullable().optional(),
     title: z.string(),
     url: z.string(),
     createdAt: z.string(),
@@ -54,13 +57,18 @@ const RawPullRequestSchema = z.object({
     }),
 });
 
-const RawIssueSchema = z.object({ __typename: z.literal("Issue"), ...ItemBase });
+const RawIssueSchema = z.object({ __typename: z.literal("Issue"), ...ItemBase, stateReason: z.string().nullable().optional() });
 
 /** A search node: PRs and issues we understand; anything else (empty nodes from deleted items) is dropped. */
 export const RawSearchNodeSchema = z.union([RawPullRequestSchema, RawIssueSchema, z.object({}).passthrough()]);
 
 export type RawPullRequest = z.infer<typeof RawPullRequestSchema>;
 export type RawIssue = z.infer<typeof RawIssueSchema>;
+
+/** Where an item stands: still open, closed, or (PRs only) merged. */
+export type ItemState = "open" | "closed" | "merged";
+/** Why an issue was closed; `null` for PRs, open issues and old data. */
+export type CloseReason = "completed" | "not-planned" | "duplicate" | null;
 
 export interface Label {
     name: string;
@@ -70,6 +78,9 @@ export interface Label {
 /** One PR or issue as shown in lists. */
 export interface WorkItem {
     kind: "pr" | "issue";
+    state: ItemState;
+    closedAt: string | null;
+    closeReason: CloseReason;
     /** `owner/name#number`, unique across repositories. */
     key: string;
     repo: string;
@@ -107,6 +118,8 @@ export function toWorkItem(node: unknown): WorkItem | null {
         return {
             ...base(raw),
             kind: "pr",
+            state: itemState(raw.state),
+            closeReason: null,
             isDraft: raw.isDraft,
             reviewDecision: raw.reviewDecision,
             ci: ciRaw && CI_STATES.has(ciRaw) ? (ciRaw as CiState) : null,
@@ -122,6 +135,8 @@ export function toWorkItem(node: unknown): WorkItem | null {
         return {
             ...base(issue.data),
             kind: "issue",
+            state: itemState(issue.data.state) === "closed" ? "closed" : "open",
+            closeReason: closeReason(issue.data.stateReason),
             isDraft: false,
             reviewDecision: null,
             ci: null,
@@ -148,9 +163,28 @@ function base(raw: RawIssue | RawPullRequest) {
         authorAssociation: raw.authorAssociation,
         createdAt: raw.createdAt,
         updatedAt: raw.updatedAt,
+        closedAt: raw.closedAt ?? null,
         labels: raw.labels.nodes,
         comments: raw.comments.totalCount,
     };
+}
+
+function itemState(raw: string | undefined): ItemState {
+    if (raw === "MERGED") return "merged";
+    if (raw === "CLOSED") return "closed";
+    return "open";
+}
+
+function closeReason(raw: string | null | undefined): CloseReason {
+    if (raw === "COMPLETED") return "completed";
+    if (raw === "NOT_PLANNED") return "not-planned";
+    if (raw === "DUPLICATE") return "duplicate";
+    return null;
+}
+
+/** Fills fields added after 0.1.0 so cached snapshots from older versions keep working. */
+export function normalizeWorkItem(item: WorkItem): WorkItem {
+    return { ...item, state: item.state ?? "open", closedAt: item.closedAt ?? null, closeReason: item.closeReason ?? null };
 }
 
 /** Outside contributors: people who are not owners, members or collaborators of the repository. */

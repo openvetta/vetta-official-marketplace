@@ -259,3 +259,72 @@ describe("windows", () => {
         expect(cloneTarget("C:\\code\\", "bent/transok")).toBe("C:\\code/transok");
     });
 });
+
+describe("repository browsing", () => {
+    it("turns filters into one GitHub search", async () => {
+        const { DEFAULT_REPO_FILTER, repoSearchQuery } = await import("../domain/repo-search");
+        expect(repoSearchQuery("acme/app", DEFAULT_REPO_FILTER)).toBe("repo:acme/app is:open sort:updated-desc");
+        expect(
+            repoSearchQuery("acme/app", { ...DEFAULT_REPO_FILTER, state: "all", kind: "issue", label: "good first issue", assignee: "none", mine: true, sort: "comments", text: " author:bob crash " }),
+        ).toBe('repo:acme/app is:issue label:"good first issue" no:assignee author:@me sort:comments-desc author:bob crash');
+    });
+
+    it("counts open, closed and all per kind", async () => {
+        const { stateCounts } = await import("../domain/repo-search");
+        const stats = { openIssues: 3, closedIssues: 10, openPullRequests: 2, mergedPullRequests: 20, closedPullRequests: 5 };
+        expect(stateCounts(stats, "all")).toEqual({ open: 5, closed: 35, all: 40 });
+        expect(stateCounts(stats, "pr")).toEqual({ open: 2, closed: 25, all: 27 });
+    });
+
+    it("reads closed, merged and not-planned items", async () => {
+        const { toWorkItem } = await import("../domain/github-types");
+        expect(toWorkItem(prNode({ number: 1, state: "MERGED", closedAt: "2026-11-02T00:00:00Z" }))).toMatchObject({ state: "merged", closedAt: "2026-11-02T00:00:00Z" });
+        expect(toWorkItem(issueNode({ number: 2, state: "CLOSED", stateReason: "NOT_PLANNED" }))).toMatchObject({ state: "closed", closeReason: "not-planned" });
+        // Data cached by 0.1.0 has no state at all.
+        const legacy = issueNode({ number: 3 });
+        delete legacy.state;
+        expect(toWorkItem(legacy)).toMatchObject({ state: "open", closeReason: null });
+    });
+
+    it("accepts owner/name or a GitHub link", async () => {
+        const { parseRepoInput } = await import("../domain/repo-input");
+        expect(parseRepoInput("openvetta/open-vetta")).toBe("openvetta/open-vetta");
+        expect(parseRepoInput("https://github.com/openvetta/open-vetta/issues")).toBe("openvetta/open-vetta");
+        expect(parseRepoInput("git@github.com:openvetta/open-vetta.git")).toBe("openvetta/open-vetta");
+        expect(parseRepoInput("open vetta")).toBeNull();
+    });
+
+    it("explains failures in a few kinds", async () => {
+        const { describeFailure } = await import("../domain/failure");
+        expect(describeFailure(new GhError("failed", "API rate limit exceeded for user")).kind).toBe("rate-limit");
+        expect(describeFailure(new GhError("failed", "dial tcp: lookup api.github.com: no such host")).kind).toBe("offline");
+        expect(describeFailure(new GhError("failed", "Could not resolve to a Repository with the name 'a/b'.")).kind).toBe("not-found");
+        expect(describeFailure(new GhError("command-disabled", "off")).kind).toBe("disabled");
+        expect(describeFailure(new Error("weird")).kind).toBe("unknown");
+    });
+
+    it("reopens with one gh command and only offers replies for finished items", async () => {
+        const { toWorkItem } = await import("../domain/github-types");
+        expect(writeActionArgs({ kind: "issue", repo: "acme/app", number: 7 }, { type: "reopen" })).toEqual(["issue", "reopen", "7", "-R", "acme/app"]);
+        const closed = toWorkItem(issueNode({ number: 7, state: "CLOSED" }));
+        expect(closed && handoffKinds(closed, VIEWER)).toEqual(["draft-reply"]);
+    });
+
+    it("keeps old cached snapshots readable", async () => {
+        const storage = new FakeStorage();
+        const legacy = { ...issueNode({ number: 9 }), kind: "issue", key: "acme/app#9", repo: "acme/app" } as Record<string, unknown>;
+        delete legacy.state;
+        storage.files.set("snapshot.json", JSON.stringify({ viewer: VIEWER, fetchedAt: 1, review: [], mine: [], mentions: [], assigned: [legacy], board: [] }));
+        const store = new WorkbenchStore(new GhClient(createFakeGithub().run), storage);
+        await store.load();
+        expect(store.getState().snapshot?.assigned[0]?.state).toBe("open");
+    });
+
+    it("remembers recently browsed repositories, newest first, without duplicates", async () => {
+        const store = new WorkbenchStore(new GhClient(createFakeGithub().run), new FakeStorage());
+        await store.rememberRepo("acme/app");
+        await store.rememberRepo("acme/web");
+        await store.rememberRepo("ACME/app");
+        expect(store.getState().settings.recentRepos).toEqual(["ACME/app", "acme/web"]);
+    });
+});

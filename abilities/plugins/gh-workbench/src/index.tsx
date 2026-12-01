@@ -5,6 +5,7 @@ import { WorkbenchStore, type TextStorage } from "./domain/workbench-store";
 import { CurrentRepoPanel } from "./features/current-repo/components/current-repo-panel";
 import { useRepoProbe } from "./features/current-repo/hooks/use-repo-probe";
 import { RepoProbeCache } from "./features/current-repo/services/repo-probe-cache";
+import { RepoDataCache } from "./features/repo-browser/services/repo-data-cache";
 import { ItemPreviewHost } from "./features/item-preview/components/item-preview-host";
 import { createHandoffService } from "./features/handoff/services/handoff-service";
 import { WorkbenchView } from "./features/workbench/components/workbench-view";
@@ -82,6 +83,7 @@ export default definePlugin({
         const deps: WorkbenchDeps = {
             store,
             probes,
+            repoCache: new RepoDataCache(),
             handoff: createHandoffService(store, ctx.conversation, () => ctx.i18n.locale),
             notify: (options) => ctx.ui.notify(options),
             openExternal: (url) => {
