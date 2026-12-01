@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "GitHub in Vetta",
+      "title": "Everything waiting on you on GitHub, one click from the AI",
+      "description": "One page lists the PRs waiting for your review, your own PRs with failing CI or requested changes, mentions, and community contributions nobody has answered. Pick one and the AI starts in the right folder with the PR, CI and review context already filled in.",
+      "badges": [
+        "Uses your gh login",
+        "Review · Fix CI · Triage",
+        "Writes only after you confirm"
+      ]
+    },
+    {
+      "type": "showcase",
+      "showcase": {
+        "template": "chat-thread",
+        "user_prompt": "Review acme/web#128 \"Add offline mode\"\n\n- Author: @lin (first-time contributor)\n- Branch: feat/offline → main\n- Changes: 6 files, +214 / -18\n- CI: FAILURE (e2e)\n\nDraft only — do not post until I confirm.",
+        "assistant_reply": "Checked out the PR. The e2e failure comes from the new service worker caching the login page.\n\n**Blocking**\n1. `src/sw.ts:31` caches `/login`, so signed-out users see a stale page.\n\n**Suggestions**\n2. Show a banner when the app falls back to cached data.\n3. Add a test for the cache version bump.\n\nHere is a review draft you can post as-is…"
+      }
+    },
+    {
+      "type": "feature-grid",
+      "title": "What you get",
+      "items": [
+        {
+          "icon": "solar:inbox-linear",
+          "title": "A to-do list, not a feed",
+          "description": "Review requests, your blocked or mergeable PRs, mentions and assignments, each tagged with why it needs you. The sidebar badge shows how many."
+        },
+        {
+          "icon": "solar:magic-stick-3-linear",
+          "title": "Hand off with context",
+          "description": "Review with AI, Fix CI, Address review, Triage or Draft a reply: a new conversation opens in that repository's local clone with a ready-made brief."
+        },
+        {
+          "icon": "solar:users-group-rounded-linear",
+          "title": "Community queue",
+          "description": "Outside contributors' PRs and issues, first-timers marked, plus anything untouched for a week."
+        },
+        {
+          "icon": "solar:code-square-linear",
+          "title": "Current repo in the side panel",
+          "description": "In a conversation inside a clone, the GitHub tab shows this branch's PR, its checks, and one-click prompts to fix CI or open a PR."
+        },
+        {
+          "icon": "solar:shield-check-linear",
+          "title": "You approve every write",
+          "description": "Comment, approve, merge, label or close from the detail pane; each shows the exact command and runs only after you confirm."
+        },
+        {
+          "icon": "solar:alarm-linear",
+          "title": "Morning digest",
+          "description": "Ask the AI \"what needs me on GitHub?\" any time, or set up a scheduled daily digest from Settings."
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "title": "Get started",
+      "items": [
+        {
+          "title": "Install and sign in to the GitHub CLI",
+          "description": "Install gh (for example with Homebrew) and run gh auth login once in a terminal. The workbench uses that login and never stores a token."
+        },
+        {
+          "title": "Open GitHub from the sidebar",
+          "description": "Your to-dos load right away. In Settings, add the organizations or repositories you maintain and the folders where you keep clones."
+        },
+        {
+          "title": "Pick an item and hand it to the AI",
+          "description": "The first time a repository has no known clone, choose its folder; it is remembered from then on."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "content": "Requires the GitHub CLI (gh) installed and signed in. The AI never posts, approves or merges on its own: hand-off prompts ask for drafts, and writes from the workbench need your confirmation."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "type": "plugin",
+  "slug": "gh-workbench",
+  "version": "0.1.0",
+  "icon": "assets/icon.png",
+  "detail": {
+    "format": "blocks",
+    "path": "detail.json",
+    "meta": [
+      {
+        "label": "Docs",
+        "value": "https://github.com/openvetta/vetta-official-marketplace/blob/main/abilities/plugins/gh-workbench/README.md"
+      }
+    ],
+    "i18n": {
+      "zh": {
+        "path": "detail.zh.json",
+        "meta": [
+          {
+            "label": "文档",
+            "value": "https://github.com/openvetta/vetta-official-marketplace/blob/main/abilities/plugins/gh-workbench/README.md"
+          }
+        ]
+      }
+    }
+  }
+}

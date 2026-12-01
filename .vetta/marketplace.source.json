@@ -674,6 +674,49 @@
     },
     {
       "type": "plugin",
+      "slug": "gh-workbench",
+      "name": "GitHub Workbench",
+      "description": "See every PR and issue waiting on you across your GitHub repos, then hand one to the AI with full context in one click: review, fix CI, triage or draft a reply.",
+      "version": "0.1.0",
+      "configVersion": 1,
+      "license": "MIT",
+      "author": "Vetta",
+      "category": "Development",
+      "categoryI18n": {
+        "zh": "开发",
+        "en": "Development"
+      },
+      "tags": [
+        "github",
+        "pull request",
+        "code review",
+        "issues",
+        "ci",
+        "triage"
+      ],
+      "detail": {
+        "i18n": {
+          "zh": {
+            "name": "GitHub 工作台",
+            "description": "一页看清所有仓库里等你处理的 PR 和 Issue，一键带着完整上下文交给 AI：审查、修 CI、分诊或起草回复。",
+            "tags": [
+              "GitHub",
+              "PR",
+              "代码审查",
+              "Issue",
+              "CI",
+              "分诊"
+            ]
+          }
+        }
+      },
+      "source": {
+        "path": "abilities/plugins/gh-workbench"
+      },
+      "minAppVersion": "0.6.32"
+    },
+    {
+      "type": "plugin",
       "slug": "rea",
       "name": "REA",
       "description": "Investigate how any app, binary, website or package works, with every finding kept on a case that cites its evidence.",
