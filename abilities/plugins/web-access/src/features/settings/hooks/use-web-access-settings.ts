@@ -18,7 +18,7 @@ export interface SettingsForm {
   clearKey(key: string): Promise<void>;
 }
 
-export const TRACKED_KEYS = ["exaApiKey", "braveApiKey", "tavilyApiKey", "bochaApiKey", "jinaApiKey"] as const;
+export const TRACKED_KEYS = ["exaApiKey", "braveApiKey", "tavilyApiKey", "bochaApiKey", "deepseekApiKey", "jinaApiKey"] as const;
 
 /**
  * Coalescing window for writes. Controls that commit in one go (select, switch,

@@ -35,7 +35,7 @@
         },
         {
           "title": "接自己的服务",
-          "description": "可以填 Exa、Brave、Tavily、博查的密钥，也可以指向你自己搭的 SearXNG 实例。",
+          "description": "可以填 Exa、Brave、Tavily、博查、DeepSeek 的密钥，也可以指向你自己搭的 SearXNG 实例。",
           "icon": "solar:key-linear"
         },
         {
@@ -75,7 +75,7 @@
     {
       "type": "callout",
       "tone": "info",
-      "content": "默认的免费搜索会把关键词发给 Exa。读页通常从你的机器直接发出；如果页面依赖 JavaScript、拦截机器人或是 PDF，地址会交给 Exa 的读取服务（配置了 Jina 时也会尝试它），除非你关闭回退。页面内容、密钥和设置都留在本机。"
+      "content": "默认的免费搜索会把关键词发给 Exa。读页通常从你的机器直接发出；如果页面依赖 JavaScript、拦截机器人或是 PDF，地址会交给 Exa 的读取服务（配置了 Jina 时也会尝试它），除非你关闭回退。如果把读取方式设为 DeepSeek，所有页面地址都会发给 DeepSeek。页面内容、密钥和设置都留在本机。"
     },
     {
       "type": "links",

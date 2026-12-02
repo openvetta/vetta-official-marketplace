@@ -1,10 +1,10 @@
 /** A search provider the plugin can talk to. */
-export type SearchProviderId = "exa-mcp" | "exa" | "brave" | "tavily" | "bocha" | "searxng";
+export type SearchProviderId = "exa-mcp" | "exa" | "brave" | "tavily" | "bocha" | "deepseek" | "searxng";
 
 /** `auto` walks the configured providers in preference order and ends at the free one. */
 export type SearchProviderChoice = SearchProviderId | "auto";
 
-export type FetchMode = "auto" | "direct" | "jina";
+export type FetchMode = "auto" | "direct" | "jina" | "deepseek";
 
 export interface SearchHit {
   title: string;
@@ -33,7 +33,7 @@ export interface FetchOutcome {
   finalUrl: string;
   title: string;
   /** Who produced the readable content. */
-  reader: "direct" | "exa" | "jina";
+  reader: "direct" | "exa" | "jina" | "deepseek";
   content: string;
   truncated: boolean;
   chars: number;

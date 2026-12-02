@@ -8,6 +8,7 @@ import {
 } from "../domain/provider-responses";
 import type { SearchHit, SearchOutcome, SearchProviderId, SearchRequest } from "../domain/search-types";
 import { PROVIDER_SECRET_KEYS, type WebAccessSettings } from "../domain/settings";
+import { deepseekSearch } from "./deepseek-client";
 import { exaMcpSearch } from "./exa-mcp-client";
 import { expectOk, parseBody, type NetworkRequest } from "./network";
 
@@ -23,6 +24,7 @@ const PROVIDER_LABELS: Record<SearchProviderId, string> = {
   brave: "Brave Search",
   tavily: "Tavily",
   bocha: "Bocha",
+  deepseek: "DeepSeek",
   searxng: "SearXNG"
 };
 
@@ -153,6 +155,8 @@ async function runProvider(
       return { hits: await searchTavily(deps, request) };
     case "bocha":
       return { hits: await searchBocha(deps, request) };
+    case "deepseek":
+      return { hits: await deepseekSearch(deps.call, await requireKey(deps, "deepseek"), request.query, request.count) };
     case "searxng":
       return { hits: await searchSearxng(deps, request) };
   }
@@ -166,7 +170,7 @@ async function runProvider(
 export async function resolveAutoOrder(deps: SearchDependencies): Promise<SearchProviderId[]> {
   const order: SearchProviderId[] = [];
   if (deps.settings.searxngUrl.trim()) order.push("searxng");
-  for (const provider of ["exa", "tavily", "brave", "bocha"] as const) {
+  for (const provider of ["exa", "tavily", "brave", "bocha", "deepseek"] as const) {
     const secretKey = PROVIDER_SECRET_KEYS[provider];
     if (secretKey && (await deps.secret(secretKey))?.trim()) order.push(provider);
   }

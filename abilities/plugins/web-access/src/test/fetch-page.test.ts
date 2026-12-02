@@ -97,3 +97,65 @@ describe("page reading", () => {
     expect(parsed.content).toBe("# Hi\n\nBody");
   });
 });
+
+describe("reading through DeepSeek", () => {
+  const deepseekSettings: WebAccessSettings = { ...settings, fetchMode: "deepseek" };
+  const withKey = async (key: string) => (key === "deepseekApiKey" ? "ds-key" : undefined);
+
+  it("sends the URL to DeepSeek only, without a direct request", async () => {
+    const { call, calls } = fake(() =>
+      ok(JSON.stringify({ title: "Annual report", content: "# Annual report\n\nRevenue grew 8%." }), {
+        "content-type": "application/json"
+      })
+    );
+
+    const page = await fetchPage({ call, settings: deepseekSettings, secret: withKey }, "https://example.com/report");
+
+    expect(page).toMatchObject({ reader: "deepseek", title: "Annual report", truncated: false });
+    expect(page.content).toContain("Revenue grew 8%");
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({
+      url: "https://api.deepseek.com/v1/tools/fetch",
+      method: "POST",
+      headers: { Authorization: "Bearer ds-key" },
+      json: { url: "https://example.com/report" }
+    });
+  });
+
+  it("asks for a key before sending anything", async () => {
+    const { call, calls } = fake(() => ok(""));
+    await expect(
+      fetchPage({ call, settings: deepseekSettings, secret: async () => undefined }, "https://example.com/report")
+    ).rejects.toThrow(/DeepSeek needs an API key/u);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("reports DeepSeek's reason when it has no content for the page", async () => {
+    const { call } = fake(() => ({
+      ok: false,
+      status: 404,
+      statusText: "Not Found",
+      headers: {},
+      body: '{"error":{"message":"no markdown content"}}'
+    }));
+    await expect(
+      fetchPage({ call, settings: deepseekSettings, secret: withKey }, "https://example.com/empty")
+    ).rejects.toThrow(/Could not read .*DeepSeek: DeepSeek returned HTTP 404/u);
+  });
+
+  it("never sends a private address to DeepSeek", async () => {
+    const { call, calls } = fake(() => ok(""));
+    await expect(fetchPage({ call, settings: deepseekSettings, secret: withKey }, "http://192.168.1.10/admin")).rejects.toThrow(
+      /private network address|Reading local or intranet addresses is disabled/u
+    );
+    expect(calls).toHaveLength(0);
+  });
+
+  it("is not used by automatic reading even when the key is saved", async () => {
+    const { call, calls } = fake(() => ({ ok: false, status: 403, statusText: "Forbidden", headers: {}, body: "blocked" }));
+    await expect(
+      fetchPage({ call, settings: { ...settings, remoteFallback: false }, secret: withKey }, "https://example.com/blocked")
+    ).rejects.toThrow(/remote fallback is turned off/u);
+    expect(calls.some((request) => request.url.startsWith("https://api.deepseek.com"))).toBe(false);
+  });
+});

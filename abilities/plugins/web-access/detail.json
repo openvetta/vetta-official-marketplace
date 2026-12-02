@@ -35,7 +35,7 @@
         },
         {
           "title": "Bring your own provider",
-          "description": "Add an Exa, Brave, Tavily or Bocha key, or point the plugin at a SearXNG instance you run yourself.",
+          "description": "Add an Exa, Brave, Tavily, Bocha or DeepSeek key, or point the plugin at a SearXNG instance you run yourself.",
           "icon": "solar:key-linear"
         },
         {
@@ -75,7 +75,7 @@
     {
       "type": "callout",
       "tone": "info",
-      "content": "The free default search sends your query to Exa. Reading a page normally goes straight from your machine; if the page is JavaScript-heavy, blocks bots, or is a PDF, the URL is sent to Exa's reader (and to Jina when you configured it) unless you turn the fallback off. Page content, keys and settings stay on this machine."
+      "content": "The free default search sends your query to Exa. Reading a page normally goes straight from your machine; if the page is JavaScript-heavy, blocks bots, or is a PDF, the URL is sent to Exa's reader (and to Jina when you configured it) unless you turn the fallback off. If you choose DeepSeek as the reader, every page URL is sent to DeepSeek. Page content, keys and settings stay on this machine."
     },
     {
       "type": "links",
