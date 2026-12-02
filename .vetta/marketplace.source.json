@@ -761,7 +761,7 @@
       "slug": "web-access",
       "name": "Web Access",
       "description": "Search the web and read pages or PDFs inside a conversation — free by default, or with your own search and reader keys.",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "configVersion": 1,
       "license": "MIT",
       "author": "Vetta",
