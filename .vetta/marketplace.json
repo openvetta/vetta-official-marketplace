@@ -1154,7 +1154,7 @@
       "slug": "web-access",
       "name": "Web Access",
       "description": "Search the web and read pages or PDFs inside a conversation — free by default, or with your own search and reader keys.",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "configVersion": 1,
       "license": "MIT",
       "author": "Vetta",
@@ -1171,6 +1171,7 @@
         "exa",
         "brave",
         "tavily",
+        "deepseek",
         "searxng"
       ],
       "detail": {
@@ -1186,6 +1187,7 @@
               "Exa",
               "Brave",
               "Tavily",
+              "DeepSeek",
               "SearXNG"
             ]
           }
@@ -1256,6 +1258,27 @@
           "artifact": {
             "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-web-access/web-access-1.0.2.vettapkg",
             "sha256": "b4a7b98ec91858e8052fc8ac85337216b5ecc93334945416e571ab9876d92106"
+          }
+        },
+        {
+          "version": "1.1.0",
+          "minAppVersion": "0.6.13",
+          "pluginApiVersion": "^2.4.0",
+          "permissions": [
+            "agent.tools.register",
+            "agent.toolHandler.execute",
+            "ui.slot.workspace-view",
+            "ui.slot.ability-detail",
+            "storage.read",
+            "storage.write",
+            "secrets.read",
+            "secrets.write",
+            "network.fetch"
+          ],
+          "commands": [],
+          "artifact": {
+            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-web-access/web-access-1.1.0.vettapkg",
+            "sha256": "566accb76c5356bd4ed50bc6cba0f9a047b878ff8a1c8f42094437e5ef28aeb6"
           }
         }
       ]
@@ -1501,5 +1524,5 @@
       ]
     }
   ],
-  "marketplaceVersion": "2026.12.01-2"
+  "marketplaceVersion": "2026.12.02-1"
 }
