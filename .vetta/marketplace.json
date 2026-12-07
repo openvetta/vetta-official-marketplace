@@ -1288,7 +1288,7 @@
       "slug": "vetta-memory",
       "name": "Memory",
       "description": "Long-term memory for the AI: preferences, facts and decisions that persist across conversations, plus a daily log and a follow-up checklist, all managed on one page.",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "configVersion": 1,
       "license": "MIT",
       "author": "Vetta",
@@ -1364,6 +1364,27 @@
           "artifact": {
             "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-vetta-memory/vetta-memory-0.1.1.vettapkg",
             "sha256": "3541245e2fbdd0ecf1999a491e21dc66d92a70a5b883cb7cf3257764eb3f09ae"
+          }
+        },
+        {
+          "version": "0.1.2",
+          "minAppVersion": "0.5.59",
+          "pluginApiVersion": "^2.0.0",
+          "permissions": [
+            "ui.slot.workspace-view",
+            "storage.read",
+            "storage.write",
+            "agent.tools.register",
+            "agent.toolHandler.execute",
+            "agent.systemPrompt.write",
+            "agent.hooks.register",
+            "agent.hookHandler.execute",
+            "ai.complete"
+          ],
+          "commands": [],
+          "artifact": {
+            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-vetta-memory/vetta-memory-0.1.2.vettapkg",
+            "sha256": "b8c1ad0220732291f876d9260e6eff9922c515bb80c1fb49bff64e51c457a556"
           }
         }
       ]
@@ -1524,5 +1545,5 @@
       ]
     }
   ],
-  "marketplaceVersion": "2026.12.02-1"
+  "marketplaceVersion": "2026.12.07-1"
 }
