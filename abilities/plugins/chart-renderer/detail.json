@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "showcase",
+      "showcase": {
+        "template": "chat-over-canvas",
+        "canvas": "design",
+        "user_prompt": "Turn this monthly dataset into a line chart and highlight unusual changes.",
+        "assistant_reply": "I’ll choose an appropriate Chart.js chart and render the visualization directly in this conversation."
+      }
+    },
+    {
+      "type": "feature-grid",
+      "title": "Render structured data instantly",
+      "items": [
+        { "title": "Common chart types", "description": "Create bar, line, pie, and other Chart.js charts.", "icon": "solar:chart-2-linear" },
+        { "title": "Inline rendering", "description": "Charts appear right below the reply instead of in another window.", "icon": "solar:chat-square-call-linear" },
+        { "title": "Chart groups", "description": "Arrange up to four charts for side-by-side comparisons.", "icon": "solar:widget-4-linear" },
+        { "title": "PNG export", "description": "Save a rendered chart as an image.", "icon": "solar:download-minimalistic-linear" }
+      ]
+    },
+    {
+      "type": "steps",
+      "title": "Get started",
+      "items": [
+        { "title": "Install and enable", "description": "Install Chart Renderer from the marketplace and allow the permissions it asks for." },
+        { "title": "Share your data", "description": "Paste numbers, a table or a file in the conversation and ask for a chart." },
+        { "title": "Review and export", "description": "The chart appears below the reply; export it as PNG when you need it elsewhere." }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "content": "This ability is available in Work mode only."
+    }
+  ]
+}
