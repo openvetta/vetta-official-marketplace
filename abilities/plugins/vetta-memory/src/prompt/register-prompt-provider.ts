@@ -1,6 +1,7 @@
 import type { Disposable, PluginContext } from "@vetta-org/plugin-sdk";
 import { collectContext } from "../domain/memory-context";
 import { MEMORY_BLOCK_PRIORITY } from "../domain/memory-prompt";
+import { isMemoryScenario } from "../domain/memory-scenarios";
 import type { MemoryServices } from "../domain/memory-services";
 
 /**
@@ -14,6 +15,8 @@ export function registerPromptProvider(ctx: PluginContext, services: MemoryServi
         timeoutMs: 3000,
         context: { conversation: "messages" },
         async handler({ plugin, session, conversation, trigger }) {
+            // Providers have no scope_use; skip scenarios where the memory tools are not registered.
+            if (!isMemoryScenario(session.scenario)) return [];
             await services.loadAll();
             const settings = services.memories.getSettings();
             if (!settings.enabled) return [];

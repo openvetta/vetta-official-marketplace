@@ -1,11 +1,12 @@
 import type { Disposable, PluginContext } from "@vetta-org/plugin-sdk";
 import { buildHandoff } from "../domain/memory-context";
+import { MEMORY_SCENARIOS } from "../domain/memory-scenarios";
 import type { MemoryServices } from "../domain/memory-services";
 import { SessionTracker } from "../domain/session-tracker";
 import { extractMemories, type AiDeps } from "./auto-extractor";
 import { summarizeSession } from "./session-summarizer";
 
-const SCOPES = ["conversation", "project"] as const;
+const SCOPES = MEMORY_SCENARIOS;
 
 /**
  * Lifecycle wiring. Every handler returns immediately: hooks time out after

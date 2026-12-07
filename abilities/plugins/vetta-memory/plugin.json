@@ -1,7 +1,7 @@
 {
   "id": "vetta-memory",
   "name": "%name%",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "pluginApiVersion": "^2.0.0",
   "entry": "dist/mf-manifest.json",
   "moduleFederation": {
