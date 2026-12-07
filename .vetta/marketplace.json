@@ -1543,7 +1543,63 @@
           }
         }
       ]
+    },
+    {
+      "type": "plugin",
+      "slug": "chart-renderer",
+      "name": "Chart Renderer",
+      "description": "Let the AI turn your data into bar, line, pie and other charts right in the conversation, with up to four charts side by side and PNG export.",
+      "version": "0.1.22",
+      "configVersion": 1,
+      "license": "MIT",
+      "author": "Vetta",
+      "category": "Productivity",
+      "categoryI18n": {
+        "zh": "效率",
+        "en": "Productivity"
+      },
+      "tags": [
+        "chart",
+        "visualization",
+        "chart.js",
+        "data"
+      ],
+      "detail": {
+        "i18n": {
+          "zh": {
+            "name": "图表渲染",
+            "description": "让 AI 把你的数据画成柱状图、折线图、饼图等图表，直接显示在对话里，可并排最多四张并导出 PNG。",
+            "tags": [
+              "图表",
+              "可视化",
+              "数据",
+              "Chart.js"
+            ]
+          }
+        }
+      },
+      "source": {
+        "path": "abilities/plugins/chart-renderer"
+      },
+      "releases": [
+        {
+          "version": "0.1.22",
+          "minAppVersion": "0.6.43",
+          "pluginApiVersion": "^2.0.0",
+          "permissions": [
+            "ui.slot.tool-call",
+            "agent.skills.control",
+            "agent.tools.register",
+            "agent.toolHandler.execute"
+          ],
+          "commands": [],
+          "artifact": {
+            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-chart-renderer/chart-renderer-0.1.22.vettapkg",
+            "sha256": "8d930d14b79c4ee0e71ca0c40efd4e311ecc962b368294e2c4f2d976cffedf38"
+          }
+        }
+      ]
     }
   ],
-  "marketplaceVersion": "2026.12.07-1"
+  "marketplaceVersion": "2026.12.07-2"
 }

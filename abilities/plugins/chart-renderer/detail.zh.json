@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "showcase",
+      "showcase": {
+        "template": "chat-over-canvas",
+        "canvas": "design",
+        "user_prompt": "把这组月度数据做成折线图，并突出异常波动。",
+        "assistant_reply": "我会选择合适的 Chart.js 图表类型，把可视化直接渲染在本次对话中。"
+      }
+    },
+    {
+      "type": "feature-grid",
+      "title": "结构化数据即时成图",
+      "items": [
+        { "title": "多种图表类型", "description": "支持柱状图、折线图、饼图等常见 Chart.js 图表。", "icon": "solar:chart-2-linear" },
+        { "title": "消息内渲染", "description": "图表直接显示在回复下方，不需要打开额外窗口。", "icon": "solar:chat-square-call-linear" },
+        { "title": "组合展示", "description": "一次最多组织四张图，适合并列比较多组数据。", "icon": "solar:widget-4-linear" },
+        { "title": "导出 PNG", "description": "将已渲染的图表保存为图片。", "icon": "solar:download-minimalistic-linear" }
+      ]
+    },
+    {
+      "type": "steps",
+      "title": "开始使用",
+      "items": [
+        { "title": "安装并启用", "description": "在市场安装「图表渲染」，按提示授予所需权限。" },
+        { "title": "给出数据", "description": "在对话里粘贴数字、表格或文件，让 Vetta 画成图表。" },
+        { "title": "查看与导出", "description": "图表出现在回复下方，需要在别处使用时可导出为 PNG。" }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "content": "此能力仅在工作模式中提供。"
+    }
+  ]
+}
