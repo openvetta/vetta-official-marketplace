@@ -1,6 +1,7 @@
+import { MEMORY_SCENARIOS } from "../domain/memory-scenarios";
 import type { MemoryRecord } from "../domain/memory-types";
 
-export const MEMORY_TOOL_SCOPES = ["conversation", "project"] as const;
+export const MEMORY_TOOL_SCOPES = MEMORY_SCENARIOS;
 
 /** Tool results are previews: capped so one call can never flood the context. */
 export const MAX_RESULT_CHARS = 4000;

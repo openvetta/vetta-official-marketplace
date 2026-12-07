@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { isMemoryScenario } from "../domain/memory-scenarios";
 import { MemoryServices } from "../domain/memory-services";
 import { createMemoryForgetTool } from "../tools/memory-forget";
 import { createMemoryReadTool } from "../tools/memory-read";
@@ -35,6 +36,17 @@ describe("memory tools", () => {
             expect(tool.scope_use?.length).toBeGreaterThan(0);
             expect(tool.name).toMatch(/^[a-z_]+$/);
         }
+    });
+
+    it("is available in automation but not in IM claw sessions", () => {
+        const t = setup();
+        for (const tool of [t.write, t.read, t.search, t.forget, t.restore, t.pad, t.status]) {
+            expect(tool.scope_use).toEqual(expect.arrayContaining(["conversation", "project", "automation"]));
+            expect(tool.scope_use).not.toContain("im-claw");
+        }
+        expect(isMemoryScenario("automation")).toBe(true);
+        expect(isMemoryScenario("im-claw")).toBe(false);
+        expect(isMemoryScenario("kb-processing")).toBe(false);
     });
 
     it("writes long-term and daily memories, merges duplicates and refuses secrets", async () => {
