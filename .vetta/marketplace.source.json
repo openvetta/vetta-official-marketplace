@@ -973,6 +973,45 @@
         "path": "abilities/plugins/generation-speed"
       },
       "minAppVersion": "0.6.32"
+    },
+    {
+      "type": "plugin",
+      "slug": "chart-renderer",
+      "name": "Chart Renderer",
+      "description": "Let the AI turn your data into bar, line, pie and other charts right in the conversation, with up to four charts side by side and PNG export.",
+      "version": "0.1.22",
+      "configVersion": 1,
+      "license": "MIT",
+      "author": "Vetta",
+      "category": "Productivity",
+      "categoryI18n": {
+        "zh": "效率",
+        "en": "Productivity"
+      },
+      "tags": [
+        "chart",
+        "visualization",
+        "chart.js",
+        "data"
+      ],
+      "detail": {
+        "i18n": {
+          "zh": {
+            "name": "图表渲染",
+            "description": "让 AI 把你的数据画成柱状图、折线图、饼图等图表，直接显示在对话里，可并排最多四张并导出 PNG。",
+            "tags": [
+              "图表",
+              "可视化",
+              "数据",
+              "Chart.js"
+            ]
+          }
+        }
+      },
+      "source": {
+        "path": "abilities/plugins/chart-renderer"
+      },
+      "minAppVersion": "0.6.43"
     }
   ]
 }
