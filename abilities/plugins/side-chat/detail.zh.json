@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "旁路提问",
+      "title": "想问就问，不打断正在干活的 Agent",
+      "description": "侧聊放在对话旁边的活动面板里。随时问 Agent 在做什么、为什么这么做、还剩哪些步骤，几秒拿到回答，主对话照常推进。",
+      "layout": "stacked",
+      "badges": [
+        "不打断",
+        "不调用工具",
+        "用你自己的模型"
+      ]
+    },
+    {
+      "type": "showcase",
+      "showcase": {
+        "template": "workbench",
+        "canvas": "code",
+        "user_prompt": "它为什么改用流式解析？",
+        "assistant_reply": "按 Agent 刚才的说明：旧解析器会把整个文件读进内存，所以改成逐行读取。大文件测试它还没跑。"
+      }
+    },
+    {
+      "type": "comparison",
+      "title": "任务进行中想问一句，两种做法",
+      "left": {
+        "title": "直接问主对话",
+        "tone": "neutral",
+        "items": [
+          "要么中断，要么排队等它做完",
+          "插话留在主对话记录里",
+          "Agent 得重新接上思路"
+        ]
+      },
+      "right": {
+        "title": "在侧聊里问",
+        "tone": "accent",
+        "items": [
+          "Agent 继续干活",
+          "问答单独成线，不掺进主对话",
+          "需要时再一键放进主对话输入框"
+        ]
+      }
+    },
+    {
+      "type": "feature-grid",
+      "title": "你会得到",
+      "items": [
+        {
+          "title": "读懂当前对话",
+          "description": "读取对话的文字内容和 Agent 用过的工具名，回答不跑题。",
+          "icon": "solar:document-text-linear"
+        },
+        {
+          "title": "边写边显示",
+          "description": "回答实时出现，Markdown 排版整洁，代码带高亮。",
+          "icon": "solar:chat-round-dots-linear"
+        },
+        {
+          "title": "一键带回主对话",
+          "description": "把回答放进主对话输入框，改一改再发。",
+          "icon": "solar:square-share-line-linear"
+        },
+        {
+          "title": "模型和深度你定",
+          "description": "选任意已配置的模型；读取最近 3、10、30 轮或整个对话。",
+          "icon": "solar:tuning-2-linear"
+        },
+        {
+          "title": "每个对话一条侧聊",
+          "description": "侧聊按对话分开保存，重启 Vetta 也还在。",
+          "icon": "solar:history-linear"
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "title": "开始使用",
+      "items": [
+        {
+          "title": "安装并启用",
+          "description": "安装侧聊，按提示授予所需权限。"
+        },
+        {
+          "title": "打开面板",
+          "description": "在对话里，从活动面板的「+」添加侧聊，或点页面顶栏里的侧聊按钮。"
+        },
+        {
+          "title": "直接提问",
+          "description": "输入问题或点一个推荐问题，主对话的 Agent 照常工作。"
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "使用前须知",
+      "content": "侧聊能看到对话里说过的话，看不到工具结果、文件内容和命令输出，也不会调用任何工具；需要这些信息才能回答时，它会直接说明。每次提问都会向你选的模型发起一次请求，消耗该模型的额度。"
+    }
+  ]
+}

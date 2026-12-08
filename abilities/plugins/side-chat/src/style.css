@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@import "streamdown/styles.css";
+@import "./styles/code-block.css";
+@import "./styles/confirm-bubble.css";
+@plugin "@iconify/tailwind4";
+
+/* Streamdown renders replies with Tailwind classes; let Tailwind see them. */
+@source "../node_modules/streamdown/dist/*.js";
+@source "../node_modules/@streamdown/code/dist/*.js";
+@source "../node_modules/@streamdown/cjk/dist/*.js";
+
+/* Follow the host theme switch, not the OS preference. */
+@custom-variant dark (&:is([data-mode="dark"] *));

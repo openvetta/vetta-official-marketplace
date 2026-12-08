@@ -1,0 +1,29 @@
+{
+	"id": "side-chat",
+	"name": "%plugin.name%",
+	"version": "0.1.0",
+	"pluginApiVersion": "^2.16.0",
+	"entry": "dist/mf-manifest.json",
+	"moduleFederation": {
+		"remoteName": "side_chat",
+		"expose": "./plugin"
+	},
+	"styles": [
+		"dist/style.css"
+	],
+	"permissions": [
+		"ui.slot.activity-tab",
+		"ui.slot.header-action",
+		"agent.session.read",
+		"agent.session.write",
+		"ai.complete",
+		"storage.read",
+		"storage.write",
+		"shell.openExternal"
+	],
+	"description": "%plugin.description%",
+	"author": "Vetta",
+	"icon": "assets/icon.png",
+	"guidingWords": [],
+	"defaultLocale": "en"
+}

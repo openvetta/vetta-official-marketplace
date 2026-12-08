@@ -1,0 +1,12 @@
+/*
+ * The clear confirmation uses the host bubble, whose glass surface lets the reply text behind
+ * it show through. Keep the glass look but make the surface nearly solid so the prompt reads
+ * cleanly. Unlayered on purpose, so it wins over the bubble's own utility classes.
+ */
+[data-side-chat-confirm] [data-slot="bubble-surface"] {
+	background-color: rgb(255 255 255 / 0.97);
+}
+
+[data-side-chat-confirm] [data-slot="bubble-surface"]:is([data-mode="dark"] *) {
+	background-color: color-mix(in srgb, var(--popover) 96%, transparent);
+}

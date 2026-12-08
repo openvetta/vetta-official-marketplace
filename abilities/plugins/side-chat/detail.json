@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "ASK ON THE SIDE",
+      "title": "Ask about the work without stopping it",
+      "description": "Side Chat sits in the activity panel next to your conversation. Ask what the agent is doing, why it chose an approach or what is left, and get a quick answer while the agent keeps working.",
+      "layout": "stacked",
+      "badges": [
+        "Never interrupts",
+        "No tools",
+        "Your own models"
+      ]
+    },
+    {
+      "type": "showcase",
+      "showcase": {
+        "template": "workbench",
+        "canvas": "code",
+        "user_prompt": "Why did it switch to a streaming parser?",
+        "assistant_reply": "From what the agent said: the old parser loaded the whole file into memory, so it moved to reading line by line. It hasn't run the large-file test yet."
+      }
+    },
+    {
+      "type": "comparison",
+      "title": "A question mid-task, two ways",
+      "left": {
+        "title": "Ask the main agent",
+        "tone": "neutral",
+        "items": [
+          "Stop the run or wait in the queue",
+          "The detour stays in the main transcript",
+          "The agent has to pick the thread back up"
+        ]
+      },
+      "right": {
+        "title": "Ask in Side Chat",
+        "tone": "accent",
+        "items": [
+          "The agent keeps working",
+          "Answers stay in their own thread",
+          "Send an answer to the main input box only when you want to"
+        ]
+      }
+    },
+    {
+      "type": "feature-grid",
+      "title": "What you get",
+      "items": [
+        {
+          "title": "Reads the conversation",
+          "description": "Uses the text of the current conversation, including which tools the agent used, so answers stay on topic.",
+          "icon": "solar:document-text-linear"
+        },
+        {
+          "title": "Answers as they stream",
+          "description": "Replies appear as they are written, with tidy Markdown and highlighted code.",
+          "icon": "solar:chat-round-dots-linear"
+        },
+        {
+          "title": "Back to the main chat",
+          "description": "One click puts an answer in the main input box for you to edit and send.",
+          "icon": "solar:square-share-line-linear"
+        },
+        {
+          "title": "Your model, your depth",
+          "description": "Pick any model you have set up, and read the last 3, 10 or 30 turns or the whole conversation.",
+          "icon": "solar:tuning-2-linear"
+        },
+        {
+          "title": "One thread per conversation",
+          "description": "Side questions are kept per conversation and are still there after a restart.",
+          "icon": "solar:history-linear"
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "title": "Get started",
+      "items": [
+        {
+          "title": "Install and enable",
+          "description": "Install Side Chat and allow the permissions it asks for."
+        },
+        {
+          "title": "Open the panel",
+          "description": "In a conversation, add Side Chat from the + in the activity panel, or use its button in the page header."
+        },
+        {
+          "title": "Ask away",
+          "description": "Type a question or pick a suggestion. The main agent carries on."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "Good to know",
+      "content": "Side Chat sees what was said in the conversation, not tool results, file contents or command output, and it does not run tools. If an answer depends on something it can't see, it says so. Each question is a request to the model you chose and uses that model's quota."
+    }
+  ]
+}
