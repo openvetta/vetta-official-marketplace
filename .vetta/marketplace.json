@@ -1599,7 +1599,69 @@
           }
         }
       ]
+    },
+    {
+      "type": "plugin",
+      "slug": "side-chat",
+      "name": "Side Chat",
+      "description": "Ask quick questions about the current conversation in a side panel while the agent keeps working — no interruptions, no tools, your own models.",
+      "version": "0.1.0",
+      "configVersion": 1,
+      "license": "MIT",
+      "author": "Vetta",
+      "category": "Productivity",
+      "categoryI18n": {
+        "zh": "效率",
+        "en": "Productivity"
+      },
+      "tags": [
+        "side chat",
+        "btw",
+        "questions",
+        "context",
+        "conversation"
+      ],
+      "detail": {
+        "i18n": {
+          "zh": {
+            "name": "侧聊",
+            "description": "在侧边面板里就当前对话快速提问，Agent 照常工作——不打断、不调用工具、用你自己的模型。",
+            "tags": [
+              "侧聊",
+              "旁路提问",
+              "问答",
+              "上下文",
+              "对话"
+            ]
+          }
+        }
+      },
+      "source": {
+        "path": "abilities/plugins/side-chat"
+      },
+      "releases": [
+        {
+          "version": "0.1.0",
+          "minAppVersion": "0.6.43",
+          "pluginApiVersion": "^2.16.0",
+          "permissions": [
+            "ui.slot.activity-tab",
+            "ui.slot.header-action",
+            "agent.session.read",
+            "agent.session.write",
+            "ai.complete",
+            "storage.read",
+            "storage.write",
+            "shell.openExternal"
+          ],
+          "commands": [],
+          "artifact": {
+            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-side-chat/side-chat-0.1.0.vettapkg",
+            "sha256": "ff829c3ffe6ef6dd552b3d2e15e7b69aa6e6e1d72c69674b548266d40b394926"
+          }
+        }
+      ]
     }
   ],
-  "marketplaceVersion": "2026.12.07-2"
+  "marketplaceVersion": "2026.12.08-1"
 }
