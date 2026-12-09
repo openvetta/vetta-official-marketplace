@@ -1605,7 +1605,7 @@
       "slug": "side-chat",
       "name": "Side Chat",
       "description": "Ask quick questions about the current conversation in a side panel while the agent keeps working — no interruptions, no tools, your own models.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "configVersion": 1,
       "license": "MIT",
       "author": "Vetta",
@@ -1659,9 +1659,28 @@
             "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-side-chat/side-chat-0.1.0.vettapkg",
             "sha256": "ff829c3ffe6ef6dd552b3d2e15e7b69aa6e6e1d72c69674b548266d40b394926"
           }
+        },
+        {
+          "version": "0.2.0",
+          "minAppVersion": "0.6.46",
+          "pluginApiVersion": "^2.17.0",
+          "permissions": [
+            "ui.slot.activity-tab",
+            "ui.slot.header-action",
+            "agent.session.read",
+            "agent.session.write",
+            "ai.complete",
+            "storage.read",
+            "storage.write"
+          ],
+          "commands": [],
+          "artifact": {
+            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-side-chat/side-chat-0.2.0.vettapkg",
+            "sha256": "327b3c1d479c07abaf8063c467f02b558080a91fad2f960f0ab17b056d45f998"
+          }
         }
       ]
     }
   ],
-  "marketplaceVersion": "2026.12.08-1"
+  "marketplaceVersion": "2026.12.09-1"
 }
