@@ -10,6 +10,8 @@ export default defineConfig({
 			entry: "./src/index.tsx",
 			// Host design-system primitives (@vetta-org/ui) come from the app singleton.
 			hostUi: true,
+			// Host-built components (@vetta-org/theme-ui/plugin-ui), e.g. the chat Markdown renderer.
+			hostThemeUi: true,
 		}),
 	],
 	esbuild: { jsx: "automatic", jsxImportSource: "react" },

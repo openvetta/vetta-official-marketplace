@@ -1,8 +1,8 @@
 {
 	"id": "side-chat",
 	"name": "%plugin.name%",
-	"version": "0.1.0",
-	"pluginApiVersion": "^2.16.0",
+	"version": "0.2.0",
+	"pluginApiVersion": "^2.17.0",
 	"entry": "dist/mf-manifest.json",
 	"moduleFederation": {
 		"remoteName": "side_chat",
@@ -18,8 +18,7 @@
 		"agent.session.write",
 		"ai.complete",
 		"storage.read",
-		"storage.write",
-		"shell.openExternal"
+		"storage.write"
 	],
 	"description": "%plugin.description%",
 	"author": "Vetta",

@@ -23,6 +23,15 @@ vi.mock("@vetta-org/plugin-sdk", () => ({
 	ModelPicker: ({ ariaLabel }: { ariaLabel?: string }) => <button type="button" aria-label={ariaLabel} />,
 }));
 
+// Stands in for the host's chat renderer; records what the panel hands it.
+vi.mock("@vetta-org/theme-ui/plugin-ui", () => ({
+	Markdown: ({ text, isStreamingTail }: { text: string; isStreamingTail?: boolean }) => (
+		<div data-testid="host-markdown" data-streaming={isStreamingTail ? "true" : "false"}>
+			{text}
+		</div>
+	),
+}));
+
 beforeAll(() => {
 	Element.prototype.scrollIntoView ??= () => {};
 	Element.prototype.hasPointerCapture ??= () => false;
@@ -61,7 +70,7 @@ async function setup(stream: StreamImpl, mainMessages: ConversationMessage[] = [
 	} satisfies SideChatHost;
 	const store = new SideChatStore(host);
 	await store.load();
-	const deps: SideChatDeps = { store, openExternal: vi.fn(), copy: vi.fn(async () => true) };
+	const deps: SideChatDeps = { store, copy: vi.fn(async () => true) };
 	render(<SideChatPanel deps={deps} />);
 	return { host, store, files, user: userEvent.setup() };
 }
@@ -88,7 +97,8 @@ describe("SideChatPanel", () => {
 
 		expect(screen.getByText(en["suggest.status"])).toBeTruthy();
 		// Streamdown wraps streamed words in their own spans, so match on the thread text.
-		await waitFor(() => expect(screen.getByRole("log").textContent).toContain("It is"));
+		await waitFor(() => expect(screen.getByTestId("host-markdown").textContent).toBe("It is"));
+		expect(screen.getByTestId("host-markdown").dataset.streaming).toBe("true");
 		expect(screen.getByRole("button", { name: en["composer.stop"] })).toBeTruthy();
 
 		const request = host.stream.mock.calls[0]?.[0];
@@ -97,7 +107,8 @@ describe("SideChatPanel", () => {
 		expect(request?.maxTokens).toBeGreaterThan(0);
 
 		await act(async () => release());
-		await waitFor(() => expect(screen.getByRole("log").textContent).toContain("It is refactoring the parser."));
+		await waitFor(() => expect(screen.getByTestId("host-markdown").textContent).toBe("It is **refactoring** the parser."));
+		expect(screen.getByTestId("host-markdown").dataset.streaming).toBe("false");
 		expect(screen.getByRole("button", { name: en["composer.send"] })).toBeTruthy();
 
 		await user.click(screen.getByRole("button", { name: en["reply.toMain"] }));

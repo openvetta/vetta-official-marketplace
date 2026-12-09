@@ -35,7 +35,7 @@ export function AssistantMessage({
 		<div className="group/reply flex flex-col gap-2" aria-busy={streaming}>
 			<ReplyBadge streaming={streaming} />
 			{hasText ? (
-				<MarkdownText source={message.text} streaming={streaming} onOpenLink={deps.openExternal} />
+				<MarkdownText source={message.text} streaming={streaming} />
 			) : streaming ? (
 				<p className="text-[12px] text-muted-foreground">{t("reply.thinking")}</p>
 			) : null}

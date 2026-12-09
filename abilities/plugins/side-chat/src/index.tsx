@@ -19,7 +19,6 @@ const DECLARED = [
 	"ai.complete",
 	"storage.read",
 	"storage.write",
-	"shell.openExternal",
 ] as const;
 
 /** Keeps history for this run only, used when storage was not granted. */
@@ -57,9 +56,6 @@ export default definePlugin({
 
 		const deps: SideChatDeps = {
 			store,
-			openExternal: (url) => {
-				void ctx.ui.openExternal(url).catch((error: unknown) => ctx.ui.notify({ message: t("error.openLink"), error }));
-			},
 			copy: async (text) => {
 				try {
 					await navigator.clipboard.writeText(text);
