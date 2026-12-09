@@ -39,7 +39,6 @@
   "error.save": "无法保存侧聊记录",
   "error.load": "无法读取侧聊记录",
   "error.copy": "无法复制到剪贴板",
-  "error.openLink": "无法打开链接",
   "permissions.missing": "侧聊缺少权限：{{list}}。请在插件设置中授权；授权前侧聊记录只在本次运行期间保留。",
   "trait.reads": "读取本对话",
   "trait.noTools": "不调用工具",

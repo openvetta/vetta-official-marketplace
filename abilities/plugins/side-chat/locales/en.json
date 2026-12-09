@@ -39,7 +39,6 @@
   "error.save": "Could not save Side Chat history",
   "error.load": "Could not load Side Chat history",
   "error.copy": "Could not copy to the clipboard",
-  "error.openLink": "Could not open the link",
   "permissions.missing": "Side Chat is missing permissions: {{list}}. Grant them in the plugin settings; until then, history is kept only for this session.",
   "trait.reads": "Reads this chat",
   "trait.noTools": "No tools",

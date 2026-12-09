@@ -1018,7 +1018,7 @@
       "slug": "side-chat",
       "name": "Side Chat",
       "description": "Ask quick questions about the current conversation in a side panel while the agent keeps working — no interruptions, no tools, your own models.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "configVersion": 1,
       "license": "MIT",
       "author": "Vetta",
@@ -1052,7 +1052,7 @@
       "source": {
         "path": "abilities/plugins/side-chat"
       },
-      "minAppVersion": "0.6.43"
+      "minAppVersion": "0.6.46"
     }
   ]
 }
