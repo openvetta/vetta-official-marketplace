@@ -159,3 +159,64 @@ describe("reading through DeepSeek", () => {
     expect(calls.some((request) => request.url.startsWith("https://api.deepseek.com"))).toBe(false);
   });
 });
+
+describe("reading through Keenable", () => {
+  const keenableSettings: WebAccessSettings = { ...settings, fetchMode: "keenable" };
+  const json = (payload: unknown) => ok(JSON.stringify(payload), { "content-type": "application/json" });
+
+  it("sends the URL to Keenable's public reader without a key and without a direct request", async () => {
+    const { call, calls } = fake(() =>
+      json({ results: [{ url: "https://example.com/report", title: "Annual report", content: "# Annual report\n\nRevenue grew 8%." }] })
+    );
+
+    const page = await fetchPage({ call, settings: keenableSettings, secret: async () => undefined }, "https://example.com/report");
+
+    expect(page).toMatchObject({ reader: "keenable", title: "Annual report", truncated: false });
+    expect(page.content).toContain("Revenue grew 8%");
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({
+      url: "https://api.keenable.ai/v1/fetch/public",
+      method: "POST",
+      headers: { "X-Keenable-Title": "Vetta" },
+      json: { urls: ["https://example.com/report"] }
+    });
+    expect(calls[0].headers).not.toHaveProperty("X-API-Key");
+  });
+
+  it("uses the keyed reader when a key is saved", async () => {
+    const { call, calls } = fake(() => json({ results: [{ title: "Doc", content: "Body text" }] }));
+    await fetchPage(
+      { call, settings: keenableSettings, secret: async (key) => (key === "keenableApiKey" ? "kn-key" : undefined) },
+      "https://example.com/doc"
+    );
+    expect(calls[0]).toMatchObject({ url: "https://api.keenable.ai/v1/fetch", headers: { "X-API-Key": "kn-key" } });
+  });
+
+  it("reports Keenable's reason when it could not read the page", async () => {
+    const { call } = fake(() =>
+      json({ results: [{ url: "https://example.com/gone", status: "failed", error: { status: 502, message: "The target page could not be reached." } }] })
+    );
+    await expect(
+      fetchPage({ call, settings: keenableSettings, secret: async () => undefined }, "https://example.com/gone")
+    ).rejects.toThrow(/Keenable: Keenable could not read the page: The target page could not be reached\./u);
+  });
+
+  it("never sends a private address to Keenable", async () => {
+    const { call, calls } = fake(() => ok(""));
+    await expect(
+      fetchPage({ call, settings: keenableSettings, secret: async () => undefined }, "http://192.168.1.10/admin")
+    ).rejects.toThrow(/private network address|Reading local or intranet addresses is disabled/u);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("is not used by automatic reading even when the key is saved", async () => {
+    const { call, calls } = fake(() => ({ ok: false, status: 403, statusText: "Forbidden", headers: {}, body: "blocked" }));
+    await expect(
+      fetchPage(
+        { call, settings: { ...settings, remoteFallback: false }, secret: async (key) => (key === "keenableApiKey" ? "kn-key" : undefined) },
+        "https://example.com/blocked"
+      )
+    ).rejects.toThrow(/remote fallback is turned off/u);
+    expect(calls.some((request) => request.url.startsWith("https://api.keenable.ai"))).toBe(false);
+  });
+});

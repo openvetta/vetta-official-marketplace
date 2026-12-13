@@ -43,4 +43,11 @@ describe("settings", () => {
       fetchMode: "deepseek"
     });
   });
+
+  it("keeps Keenable as both the search provider and the reader", () => {
+    expect(normalizeSettings({ searchProvider: "keenable", fetchMode: "keenable" })).toMatchObject({
+      searchProvider: "keenable",
+      fetchMode: "keenable"
+    });
+  });
 });
