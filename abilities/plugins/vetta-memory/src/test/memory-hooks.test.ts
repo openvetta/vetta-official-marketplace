@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseExtraction } from "../domain/memory-extraction";
 import { MemoryServices } from "../domain/memory-services";
 import { parseSummary } from "../domain/session-summary";
@@ -6,6 +6,10 @@ import { SessionTracker } from "../domain/session-tracker";
 import { extractMemories } from "../hooks/auto-extractor";
 import { summarizeSession } from "../hooks/session-summarizer";
 import { FakeStorage } from "./fake-storage";
+
+afterEach(() => {
+    vi.useRealTimers();
+});
 
 function deps(reply: string, services = new MemoryServices(new FakeStorage())) {
     const complete = vi.fn(async () => ({ text: reply }));
@@ -86,6 +90,31 @@ describe("session summary", () => {
         const entries = await d.services.daily.readDay(date);
         expect(entries[0]).toMatchObject({ kind: "summary", cwd: "/work/api" });
         expect(entries[0].text).toContain("Migrated the billing table");
+    });
+
+    it("still writes the summary, once, when the model answers after a long wait", async () => {
+        vi.useFakeTimers();
+        const d = deps("");
+        const complete = vi.fn(
+            () => new Promise<{ text: string }>((resolve) => setTimeout(() => resolve({ text: "- Migrated the billing table" }), 90_000)),
+        );
+        const summary = summarizeSession({ ...d.ai, complete }, "/work/api", exchanges);
+        await vi.advanceTimersByTimeAsync(90_000);
+
+        expect(await summary).toBe(true);
+        expect(d.onError).not.toHaveBeenCalled();
+        const [date] = await d.services.daily.listDates();
+        expect(await d.services.daily.readDay(date)).toHaveLength(1);
+    });
+
+    it("says the summary was not saved when the model call fails", async () => {
+        const d = deps("");
+        const error = new Error("model down");
+        const complete = vi.fn(async () => { throw error; });
+
+        expect(await summarizeSession({ ...d.ai, complete }, "/work/api", exchanges)).toBe(false);
+        expect(d.onError).toHaveBeenCalledExactlyOnceWith("Session summary was not saved", error);
+        expect(await d.services.daily.listDates()).toEqual([]);
     });
 
     it("skips short sessions, a disabled setting, NONE and secrets", async () => {
