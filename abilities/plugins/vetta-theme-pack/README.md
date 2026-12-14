@@ -10,6 +10,9 @@ Included palettes:
 | `github` | GitHub | light + dark |
 | `nord` | Nord | light + dark |
 | `ayu` | Ayu | light + dark |
+| `tokyo-night` | Tokyo Night | light + dark |
+| `dracula` | Dracula | light + dark |
+| `one-dark-pro` | One Dark Pro | light + dark |
 
 ## Layout
 

@@ -21,6 +21,21 @@
       "id": "ayu",
       "label": "%theme.ayu%",
       "path": "themes/ayu.json"
+    },
+    {
+      "id": "tokyo-night",
+      "label": "%theme.tokyoNight%",
+      "path": "themes/tokyo-night.json"
+    },
+    {
+      "id": "dracula",
+      "label": "%theme.dracula%",
+      "path": "themes/dracula.json"
+    },
+    {
+      "id": "one-dark-pro",
+      "label": "%theme.oneDarkPro%",
+      "path": "themes/one-dark-pro.json"
     }
   ]
 }

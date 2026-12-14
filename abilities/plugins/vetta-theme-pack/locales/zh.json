@@ -1,7 +1,10 @@
 {
   "plugin.name": "Vetta 主题包扩展",
-  "plugin.description": "GitHub、Nord 与 Ayu 三组经典配色，四套浅色与深色方案。",
+  "plugin.description": "GitHub、Nord、Ayu、Tokyo Night、德古拉与 One Dark Pro 六组经典配色，每套都带浅色与深色。",
   "theme.github": "GitHub",
   "theme.nord": "Nord",
-  "theme.ayu": "Ayu"
+  "theme.ayu": "Ayu",
+  "theme.tokyoNight": "Tokyo Night",
+  "theme.dracula": "德古拉",
+  "theme.oneDarkPro": "One Dark Pro"
 }

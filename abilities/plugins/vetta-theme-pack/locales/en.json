@@ -1,7 +1,10 @@
 {
   "plugin.name": "Vetta Theme Pack",
-  "plugin.description": "GitHub, Nord and Ayu color themes for Vetta: four palettes covering light, dark and both.",
+  "plugin.description": "Six classic palettes for Vetta — GitHub, Nord, Ayu, Tokyo Night, Dracula and One Dark Pro — each with a light and a dark side.",
   "theme.github": "GitHub",
   "theme.nord": "Nord",
-  "theme.ayu": "Ayu"
+  "theme.ayu": "Ayu",
+  "theme.tokyoNight": "Tokyo Night",
+  "theme.dracula": "Dracula",
+  "theme.oneDarkPro": "One Dark Pro"
 }

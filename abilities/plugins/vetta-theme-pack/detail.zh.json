@@ -4,10 +4,10 @@
     {
       "type": "hero",
       "eyebrow": "外观",
-      "title": "三组经典配色，就在配色主题列表里",
-      "description": "GitHub、Nord 与 Ayu 已按 Vetta 自己的设计令牌移植好。在「设置 → 外观 → 配色主题」里与内置主题并排挑选，不需要代码、不需要权限，也没有额外配置。",
+      "title": "六组经典配色，就在配色主题列表里",
+      "description": "GitHub、Nord、Ayu、Tokyo Night、德古拉与 One Dark Pro 已按 Vetta 自己的设计令牌移植好。在「设置 → 外观 → 配色主题」里与内置主题并排挑选，不需要代码、不需要权限，也没有额外配置。",
       "badges": [
-        "三套主题",
+        "六套主题",
         "浅色与深色",
         "零配置"
       ]
@@ -29,6 +29,21 @@
           "title": "Ayu",
           "description": "一套里含浅色与深色：暖白画布配橙色强调，以及 #0b0e14 的夜色画布配低饱和琥珀。随明暗模式切换。",
           "icon": "solar:sun-2-linear"
+        },
+        {
+          "title": "Tokyo Night",
+          "description": "enkia 那套 VS Code 经典配色：夜色的 #1a1b26 画布配霓虹蓝紫，外加 Light 变体的柔灰画布，随明暗模式切换。",
+          "icon": "solar:moon-stars-linear"
+        },
+        {
+          "title": "德古拉",
+          "description": "经典德古拉：紫、粉、青压在 #282a36 上；浅色一侧是官方配套的 Alucard，暖米色 #fffbeb 打底。",
+          "icon": "solar:ghost-bold"
+        },
+        {
+          "title": "One Dark Pro",
+          "description": "VS Code 用户熟悉的 Atom One Dark，配同门的 One Light：同样的 #282c34 与 #fafafa 画布、#61afef 蓝色强调与六种语法色。",
+          "icon": "solar:atom-linear"
         },
         {
           "title": "只换颜色",
@@ -54,11 +69,11 @@
         },
         {
           "title": "在「外观」里挑一套",
-          "description": "设置 → 外观 → 配色主题，列表里会有 GitHub、Nord 与 Ayu，并注明来自这个插件。"
+          "description": "设置 → 外观 → 配色主题，列表里会有 GitHub、Nord、Ayu、Tokyo Night、德古拉与 One Dark Pro，并注明来自这个插件。"
         },
         {
           "title": "留在你想用的明暗上",
-          "description": "三套都带浅色与深色两侧，跟随你的明暗模式：切模式仍用同一套配色，不会回落默认主题。"
+          "description": "六套都带浅色与深色两侧，跟随你的明暗模式：切模式仍用同一套配色，不会回落默认主题。"
         }
       ]
     },
@@ -66,6 +81,27 @@
       "type": "callout",
       "tone": "info",
       "content": "主题只改颜色、圆角与阴影。字体、终端 16 色、代码高亮与页面背景仍由 Vetta 自身设置决定；主题不能注入 CSS，也不能替换界面组件。"
+    },
+    {
+      "type": "links",
+      "items": [
+        {
+          "label": "Tokyo Night 原主题",
+          "href": "https://github.com/enkia/tokyo-night-vscode-theme"
+        },
+        {
+          "label": "德古拉原主题",
+          "href": "https://github.com/dracula/dracula-theme"
+        },
+        {
+          "label": "One Dark Pro 原主题",
+          "href": "https://github.com/Binaryify/OneDark-Pro"
+        },
+        {
+          "label": "One Light 原主题",
+          "href": "https://github.com/akamud/vscode-theme-onelight"
+        }
+      ]
     }
   ]
 }

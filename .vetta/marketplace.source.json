@@ -1099,7 +1099,7 @@
       "type": "plugin",
       "slug": "vetta-theme-pack",
       "name": "Vetta Theme Pack",
-      "description": "GitHub, Nord and Ayu color themes for Vetta: three classics, light and dark, no setup.",
+      "description": "Six classic palettes for Vetta — GitHub, Nord, Ayu, Tokyo Night, Dracula and One Dark Pro — each with a light and a dark side.",
       "version": "1.0.0",
       "configVersion": 1,
       "license": "MIT",
@@ -1115,20 +1115,26 @@
         "appearance",
         "github",
         "nord",
-        "ayu"
+        "ayu",
+        "tokyo night",
+        "dracula",
+        "one dark pro"
       ],
       "detail": {
         "i18n": {
           "zh": {
             "name": "Vetta 主题包扩展",
-            "description": "GitHub、Nord 与 Ayu 三组经典配色，浅色与深色都齐，装上即用。",
+            "description": "GitHub、Nord、Ayu、Tokyo Night、德古拉与 One Dark Pro 六组经典配色，浅色与深色都齐，装上即用。",
             "tags": [
               "主题",
               "配色",
               "外观",
               "GitHub",
               "Nord",
-              "Ayu"
+              "Ayu",
+              "Tokyo Night",
+              "德古拉",
+              "One Dark Pro"
             ]
           }
         }
