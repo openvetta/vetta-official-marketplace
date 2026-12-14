@@ -14,6 +14,7 @@ Included palettes:
 | `dracula` | Dracula | light + dark |
 | `one-dark-pro` | One Dark Pro | light + dark |
 | `monokai` | Monokai | light + dark |
+| `gruvbox` | Gruvbox | light + dark |
 
 ## Layout
 

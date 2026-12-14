@@ -4,10 +4,10 @@
     {
       "type": "hero",
       "eyebrow": "Appearance",
-      "title": "Seven classics on the Color theme list",
-      "description": "GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro and Monokai, ported to Vetta's own design tokens. Pick one in Settings → Appearance → Color theme, next to the built-in themes — no code, no permission, nothing to configure.",
+      "title": "Eight classics on the Color theme list",
+      "description": "GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro, Monokai and Gruvbox, ported to Vetta's own design tokens. Pick one in Settings → Appearance → Color theme, next to the built-in themes — no code, no permission, nothing to configure.",
       "badges": [
-        "Seven themes",
+        "Eight themes",
         "Light and dark",
         "No setup"
       ]
@@ -51,6 +51,11 @@
           "icon": "solar:magic-stick-3-bold"
         },
         {
+          "title": "Gruvbox",
+          "description": "Retro warm palette: #282828 canvas with red #fb4934 as the primary, and the cream #fbf1c7 light side with deep red #9d0006.",
+          "icon": "solar:sunset-bold"
+        },
+        {
           "title": "Only the colors move",
           "description": "Your layout, fonts, terminal colors and sidebar stay exactly as they are. A theme that leaves a token out keeps Vetta's default for it.",
           "icon": "solar:palette-linear"
@@ -74,11 +79,11 @@
         },
         {
           "title": "Pick a palette in Appearance",
-          "description": "Settings → Appearance → Color theme lists all seven palettes with the plugin name next to them."
+          "description": "Settings → Appearance → Color theme lists all eight palettes with the plugin name next to them."
         },
         {
           "title": "Keep the side you want",
-          "description": "All seven ship a light and a dark side and follow your light/dark mode, so switching modes keeps the palette instead of falling back to the default theme."
+          "description": "All eight ship a light and a dark side and follow your light/dark mode, so switching modes keeps the palette instead of falling back to the default theme."
         }
       ]
     },
@@ -109,6 +114,14 @@
         {
           "label": "Monokai (VS Code built-in)",
           "href": "https://github.com/microsoft/vscode/tree/main/extensions/theme-monokai"
+        },
+        {
+          "label": "Gruvbox original theme",
+          "href": "https://github.com/morhetz/gruvbox"
+        },
+        {
+          "label": "Gruvbox for VS Code",
+          "href": "https://github.com/jdinhify/vscode-theme-gruvbox"
         }
       ]
     }

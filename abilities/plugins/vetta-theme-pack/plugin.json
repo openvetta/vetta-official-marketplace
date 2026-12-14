@@ -41,6 +41,11 @@
       "id": "monokai",
       "label": "%theme.monokai%",
       "path": "themes/monokai.json"
+    },
+    {
+      "id": "gruvbox",
+      "label": "%theme.gruvbox%",
+      "path": "themes/gruvbox.json"
     }
   ]
 }

@@ -1099,7 +1099,7 @@
       "type": "plugin",
       "slug": "vetta-theme-pack",
       "name": "Vetta Theme Pack",
-      "description": "Seven classic palettes for Vetta — GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro and Monokai — each with a light and a dark side.",
+      "description": "Eight classic palettes for Vetta — GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro, Monokai and Gruvbox — each with a light and a dark side.",
       "version": "1.0.0",
       "configVersion": 1,
       "license": "MIT",
@@ -1119,13 +1119,14 @@
         "tokyo night",
         "dracula",
         "one dark pro",
-        "monokai"
+        "monokai",
+        "gruvbox"
       ],
       "detail": {
         "i18n": {
           "zh": {
             "name": "Vetta 主题包扩展",
-            "description": "GitHub、Nord、Ayu、Tokyo Night、德古拉、One Dark Pro 与 Monokai 七组经典配色，浅色与深色都齐，装上即用。",
+            "description": "GitHub、Nord、Ayu、Tokyo Night、德古拉、One Dark Pro、Monokai 与 Gruvbox 八组经典配色，浅色与深色都齐，装上即用。",
             "tags": [
               "主题",
               "配色",
@@ -1136,7 +1137,8 @@
               "Tokyo Night",
               "德古拉",
               "One Dark Pro",
-              "Monokai"
+              "Monokai",
+              "Gruvbox"
             ]
           }
         }
