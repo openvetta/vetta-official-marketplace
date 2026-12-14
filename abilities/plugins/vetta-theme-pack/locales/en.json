@@ -1,0 +1,7 @@
+{
+  "plugin.name": "Vetta Theme Pack",
+  "plugin.description": "GitHub, Nord and Ayu color themes for Vetta: four palettes covering light, dark and both.",
+  "theme.github": "GitHub",
+  "theme.nord": "Nord",
+  "theme.ayu": "Ayu"
+}

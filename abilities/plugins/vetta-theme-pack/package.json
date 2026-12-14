@@ -1,0 +1,17 @@
+{
+  "name": "@vetta-marketplace/vetta-theme-pack",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "vetta-plugin validate",
+    "check": "vetta-plugin validate",
+    "validate": "vetta-plugin validate",
+    "pack": "vetta-plugin pack",
+    "install:vetta": "vetta-plugin pack && vetta-plugin-cli add ."
+  },
+  "devDependencies": {
+    "@vetta-org/plugin-cli": "^0.1.11",
+    "@vetta-org/plugin-sdk": "^0.3.24",
+    "@vetta-org/plugin-vite": "^0.2.5"
+  }
+}

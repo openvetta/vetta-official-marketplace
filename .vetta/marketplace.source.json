@@ -1094,6 +1094,49 @@
         "path": "abilities/plugins/side-chat"
       },
       "minAppVersion": "0.6.46"
+    },
+    {
+      "type": "plugin",
+      "slug": "vetta-theme-pack",
+      "name": "Vetta Theme Pack",
+      "description": "GitHub, Nord and Ayu color themes for Vetta: three classics, light and dark, no setup.",
+      "version": "1.0.0",
+      "configVersion": 1,
+      "license": "MIT",
+      "author": "Vetta",
+      "category": "Appearance",
+      "categoryI18n": {
+        "zh": "外观",
+        "en": "Appearance"
+      },
+      "tags": [
+        "theme",
+        "color",
+        "appearance",
+        "github",
+        "nord",
+        "ayu"
+      ],
+      "detail": {
+        "i18n": {
+          "zh": {
+            "name": "Vetta 主题包扩展",
+            "description": "GitHub、Nord 与 Ayu 三组经典配色，浅色与深色都齐，装上即用。",
+            "tags": [
+              "主题",
+              "配色",
+              "外观",
+              "GitHub",
+              "Nord",
+              "Ayu"
+            ]
+          }
+        }
+      },
+      "source": {
+        "path": "abilities/plugins/vetta-theme-pack"
+      },
+      "minAppVersion": "0.6.50"
     }
   ]
 }

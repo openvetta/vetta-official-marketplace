@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "外观",
+      "title": "三组经典配色，就在配色主题列表里",
+      "description": "GitHub、Nord 与 Ayu 已按 Vetta 自己的设计令牌移植好。在「设置 → 外观 → 配色主题」里与内置主题并排挑选，不需要代码、不需要权限，也没有额外配置。",
+      "badges": [
+        "三套主题",
+        "浅色与深色",
+        "零配置"
+      ]
+    },
+    {
+      "type": "feature-grid",
+      "items": [
+        {
+          "title": "GitHub",
+          "description": "Primer 的浅色与深色表面：白色画布、#f6f8fa 面板、GitHub 的绿色主色与 6px 圆角，随明暗模式切换。",
+          "icon": "solar:code-square-linear"
+        },
+        {
+          "title": "Nord",
+          "description": "极夜蓝配 Frost 冷色强调，深浅两侧都齐：Nord 标志性的 #2e3440 深色画布，外加雪色的浅色画布。",
+          "icon": "solar:snowflake-linear"
+        },
+        {
+          "title": "Ayu",
+          "description": "一套里含浅色与深色：暖白画布配橙色强调，以及 #0b0e14 的夜色画布配低饱和琥珀。随明暗模式切换。",
+          "icon": "solar:sun-2-linear"
+        },
+        {
+          "title": "只换颜色",
+          "description": "布局、字体、终端配色与侧边栏都保持原样；主题没写的令牌一律沿用 Vetta 默认主题的值。",
+          "icon": "solar:palette-linear"
+        }
+      ]
+    },
+    {
+      "type": "showcase",
+      "showcase": {
+        "template": "chat-thread",
+        "user_prompt": "换成 Nord 主题，再告诉我这三套里哪套对比最低。",
+        "assistant_reply": "已经切到 Nord，Vetta 也进入了深色模式。三套里最柔和的是 Ayu 的浅色一侧：正文 #5c6773 压在 #fafafa 上，对比约 5.5:1；GitHub 浅色则接近 16:1。"
+      }
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "安装插件",
+          "description": "装完就能在配色主题里看到，不用重启，也没有单独的设置页。"
+        },
+        {
+          "title": "在「外观」里挑一套",
+          "description": "设置 → 外观 → 配色主题，列表里会有 GitHub、Nord 与 Ayu，并注明来自这个插件。"
+        },
+        {
+          "title": "留在你想用的明暗上",
+          "description": "三套都带浅色与深色两侧，跟随你的明暗模式：切模式仍用同一套配色，不会回落默认主题。"
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "content": "主题只改颜色、圆角与阴影。字体、终端 16 色、代码高亮与页面背景仍由 Vetta 自身设置决定；主题不能注入 CSS，也不能替换界面组件。"
+    }
+  ]
+}

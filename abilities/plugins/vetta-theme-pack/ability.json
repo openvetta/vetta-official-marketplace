@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "type": "plugin",
+  "slug": "vetta-theme-pack",
+  "version": "1.0.0",
+  "icon": "solar:palette-bold",
+  "detail": {
+    "format": "blocks",
+    "path": "detail.json",
+    "fallback": "README.md",
+    "meta": [
+      {
+        "label": "Docs",
+        "value": "https://github.com/openvetta/vetta-official-marketplace/tree/main/abilities/plugins/vetta-theme-pack"
+      }
+    ],
+    "i18n": {
+      "zh": {
+        "path": "detail.zh.json",
+        "meta": [
+          {
+            "label": "文档",
+            "value": "https://github.com/openvetta/vetta-official-marketplace/tree/main/abilities/plugins/vetta-theme-pack"
+          }
+        ]
+      }
+    }
+  }
+}

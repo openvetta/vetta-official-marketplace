@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "Appearance",
+      "title": "Three classics on the Color theme list",
+      "description": "GitHub, Nord and Ayu, ported to Vetta's own design tokens. Pick one in Settings → Appearance → Color theme, next to the built-in themes — no code, no permission, nothing to configure.",
+      "badges": [
+        "Three themes",
+        "Light and dark",
+        "No setup"
+      ]
+    },
+    {
+      "type": "feature-grid",
+      "items": [
+        {
+          "title": "GitHub",
+          "description": "Primer's light and dark surfaces: white canvas, #f6f8fa panels, GitHub's green primary and 6px corners. Follows your light/dark mode.",
+          "icon": "solar:code-square-linear"
+        },
+        {
+          "title": "Nord",
+          "description": "Polar Night with Frost accents on both sides: the deep #2e3440 canvas Nord is known for, plus a Snow Storm light canvas for daytime.",
+          "icon": "solar:snowflake-linear"
+        },
+        {
+          "title": "Ayu",
+          "description": "Light and dark in one entry: Ayu's warm off-white canvas with orange accents, and the deep #0b0e14 night canvas with muted amber. Follows your light/dark mode.",
+          "icon": "solar:sun-2-linear"
+        },
+        {
+          "title": "Only the colors move",
+          "description": "Your layout, fonts, terminal colors and sidebar stay exactly as they are. A theme that leaves a token out keeps Vetta's default for it.",
+          "icon": "solar:palette-linear"
+        }
+      ]
+    },
+    {
+      "type": "showcase",
+      "showcase": {
+        "template": "chat-thread",
+        "user_prompt": "Switch to the Nord theme and tell me which one is the lowest contrast.",
+        "assistant_reply": "Done — Nord is selected and Vetta is in dark mode. Among the three, Ayu's light side is the softest: body text sits at #5c6773 on a #fafafa canvas, about 5.5:1, where GitHub Light is closer to 16:1."
+      }
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Install the plugin",
+          "description": "The themes appear under Color theme immediately; no restart and no settings page of their own."
+        },
+        {
+          "title": "Pick a palette in Appearance",
+          "description": "Settings → Appearance → Color theme lists GitHub, Nord and Ayu with the plugin name next to them."
+        },
+        {
+          "title": "Keep the side you want",
+          "description": "All three ship a light and a dark side and follow your light/dark mode, so switching modes keeps the palette instead of falling back to the default theme."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "content": "Themes change colors, corner radius and shadows only. Fonts, terminal 16 colors, syntax highlighting and page backgrounds stay with Vetta's own settings, and a theme cannot inject CSS or replace interface components."
+    }
+  ]
+}

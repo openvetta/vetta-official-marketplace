@@ -1,0 +1,7 @@
+{
+  "plugin.name": "Vetta 主题包扩展",
+  "plugin.description": "GitHub、Nord 与 Ayu 三组经典配色，四套浅色与深色方案。",
+  "theme.github": "GitHub",
+  "theme.nord": "Nord",
+  "theme.ayu": "Ayu"
+}

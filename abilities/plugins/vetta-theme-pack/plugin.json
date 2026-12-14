@@ -1,0 +1,26 @@
+{
+  "id": "vetta-theme-pack",
+  "name": "%plugin.name%",
+  "version": "1.0.0",
+  "pluginApiVersion": "^2.20.0",
+  "description": "%plugin.description%",
+  "author": "Vetta",
+  "defaultLocale": "en",
+  "themes": [
+    {
+      "id": "github",
+      "label": "%theme.github%",
+      "path": "themes/github.json"
+    },
+    {
+      "id": "nord",
+      "label": "%theme.nord%",
+      "path": "themes/nord.json"
+    },
+    {
+      "id": "ayu",
+      "label": "%theme.ayu%",
+      "path": "themes/ayu.json"
+    }
+  ]
+}
