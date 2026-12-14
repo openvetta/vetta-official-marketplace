@@ -5,8 +5,8 @@
       "type": "hero",
       "eyebrow": "长会话上下文压缩",
       "title": "让长对话始终待在模型的上下文窗口里",
-      "description": "Billion Context 在你的电脑上运行一个压缩代理，并让你自己的模型经它转发。会话变长时，代理会在请求抵达模型前把较早的对话折叠起来，而 Vetta 里的每条消息都原样保留。",
-      "badges": ["本地运行", "使用你自己的 API Key", "固定版本"]
+      "description": "Billion Context 在你的电脑上运行一个压缩服务。为你在 Vetta 里已经在用的模型服务商打开它，会话变长时，较早的对话会在请求抵达模型前被折叠起来，而 Vetta 里的每条消息都原样保留。",
+      "badges": ["本地运行", "沿用已配置的服务商", "固定版本"]
     },
     {
       "type": "callout",
@@ -19,22 +19,22 @@
         {
           "icon": "solar:minimize-square-bold",
           "title": "长会话自动压缩",
-          "description": "代理让模型把较早的对话折叠成简短笔记，需要细节时再展开。对这些模型，Vetta 自带的自动压缩会关闭，两者不会互相冲突。"
+          "description": "服务让模型把较早的对话折叠成简短笔记，需要细节时再展开。它接管某个服务商期间，Vetta 自带的自动压缩会让开，两者不会互相冲突。"
         },
         {
           "icon": "solar:key-bold",
-          "title": "你的模型，经 Billion Context 使用",
-          "description": "填写你在用的模型服务商的 API 地址、协议和密钥，它会以「<名称> · Billion Context」出现在模型选择器里，与原模型并列。"
+          "title": "每个服务商一个开关",
+          "description": "这里列出你在 Vetta 里配置好的服务商。打开一个，照常选原来的模型即可，模型选择器里不会多出新条目。API Key 仍由 Vetta 保管。"
         },
         {
           "icon": "solar:server-minimalistic-bold",
           "title": "本地运行，不自动更新",
-          "description": "代理运行在 Vetta 分配的本机回环端口上。市场固定了它的确切文件，自更新、公告与更新说明检查均已关闭。"
+          "description": "服务运行在 Vetta 分配的本机回环端口上。市场固定了它的确切文件，自更新、公告与更新说明检查均已关闭。服务停止时，请求直接发给服务商。"
         },
         {
           "icon": "solar:chart-square-bold",
-          "title": "需要时打开仪表盘",
-          "description": "在设置页打开代理自带的仪表盘，查看它压缩了什么、每个会话省下多少。"
+          "title": "看得到省了多少",
+          "description": "侧边栏里的 Billion Context 页面显示已发送和已节省的 Token、最近的对话，也能打开服务自带的完整面板。"
         }
       ]
     },
@@ -42,27 +42,27 @@
       "type": "steps",
       "items": [
         {
-          "title": "安装并启动",
-          "description": "打开本页并添加第一个服务商，Vetta 会安装随插件附带的代理并启动它，无需下载。"
+          "title": "先在 Vetta 里添加服务商",
+          "description": "任何用 API Key 接入、走 OpenAI Chat Completions、OpenAI Responses 或 Anthropic Messages 协议的服务商都可以。订阅账号登录和 Google Gemini 暂不支持。"
         },
         {
-          "title": "添加服务商",
-          "description": "填写名称、接口协议、接口地址和 API Key，再列出模型。服务商提供模型列表时，可以用「获取模型列表」。"
+          "title": "打开 Billion Context",
+          "description": "从侧边栏打开，或从本页打开。"
         },
         {
-          "title": "设置每个模型的上下文窗口",
-          "description": "代理无法从它不认识的网关读取窗口大小。请为每个模型填写上下文窗口，它才能在合适的时机压缩。"
+          "title": "打开服务商的开关",
+          "description": "第一次打开时 Vetta 会请你确认。随插件附带的服务会被安装并启动，无需下载。"
         },
         {
-          "title": "选择 Billion Context 版本的模型",
-          "description": "在模型选择器里选「<名称> · Billion Context」，照常使用即可。"
+          "title": "照常使用",
+          "description": "继续用原来的模型。服务运行期间，长对话会被压缩。"
         }
       ]
     },
     {
       "type": "callout",
       "tone": "warning",
-      "content": "这些模型的请求会先经过你电脑上的代理，代理会改写发给服务商的对话内容。你需要自己的 API 权限，费用仍由服务商照常计算。代理会读取 models.dev 的公开模型价格表；打开它的仪表盘时，还会从 GitHub 加载项目的更新日志与博客。不会下载任何更新。"
+      "content": "开启的服务商的请求会先经过你电脑上的服务，它会改写发给服务商的对话内容，你的 API Key 也会经它转交给服务商。费用仍由服务商照常计算。服务启动时会读取 models.dev 的公开模型目录；打开它的完整面板时，还会从 GitHub 加载项目的更新日志与博客。不会下载任何更新。"
     },
     {
       "type": "links",

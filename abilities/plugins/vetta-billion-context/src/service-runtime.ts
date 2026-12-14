@@ -2,12 +2,13 @@ import type { PluginContext, PluginServiceStatus } from "@vetta-org/plugin-sdk";
 import manifest from "../plugin.json";
 import { SERVICE_ID } from "./constants";
 import { buildProxyConfig, PROXY_CONFIG_PATH, serializeProxyConfig } from "./domain/proxy-config";
-import type { Upstream } from "./domain/upstream";
+import type { PluginGatewayProvider } from "./gateway-contract";
 import { bundledArchiveUrl, bundleUrl } from "./package-location";
 
 const SERVICE = manifest.providers.services[0]!;
 const PLATFORMS: Record<string, { artifacts: ReadonlyArray<{ sha256: string; destination: string }> }> =
   SERVICE.runtime.platforms;
+const CONFIG_RELOAD_PATH = "/__bili/config/reload";
 
 function platformArtifact(tag: string): { sha256: string; destination: string } {
   const artifact = PLATFORMS[tag]?.artifacts[0];
@@ -41,13 +42,33 @@ async function readBundledArchive(expectedSha256: string): Promise<string> {
   return toBase64(bytes);
 }
 
-/** Writes the proxy config into the service data directory; true when the file changed. */
-export async function writeProxyConfig(context: PluginContext, upstreams: readonly Upstream[]): Promise<boolean> {
-  const next = serializeProxyConfig(buildProxyConfig(upstreams));
+async function writeProxyConfig(context: PluginContext, config: string): Promise<void> {
   const current = await context.services.readDataFile(SERVICE_ID, PROXY_CONFIG_PATH, "utf8");
-  if (current === next) return false;
-  await context.services.writeDataFile(SERVICE_ID, PROXY_CONFIG_PATH, next, "utf8");
-  return true;
+  if (current !== config) await context.services.writeDataFile(SERVICE_ID, PROXY_CONFIG_PATH, config, "utf8");
+}
+
+/**
+ * Keeps the proxy's model windows equal to the providers Vetta can route.
+ *
+ * The proxy reads its config when it starts, and re-reads it in place on
+ * `POST /__bili/config/reload`: same process, same port, requests in flight are
+ * untouched. So a running proxy is never restarted for a config change. The
+ * returned function remembers the text the running proxy last loaded, which
+ * makes it free to call when nothing changed and makes a failed reload retry.
+ */
+export function createProxyConfigSync(context: PluginContext): (providers: readonly PluginGatewayProvider[]) => Promise<void> {
+  let loaded: string | undefined;
+  return async (providers) => {
+    const config = serializeProxyConfig(buildProxyConfig(providers));
+    if (config === loaded) return;
+    const status = await context.services.getStatus(SERVICE_ID);
+    if (!status.installed) return;
+    await writeProxyConfig(context, config);
+    if (status.phase !== "ready") return;
+    const response = await context.services.request(SERVICE_ID, { path: CONFIG_RELOAD_PATH, method: "POST", responseType: "text" });
+    if (!response.ok) throw new Error(`The service did not reload its settings: HTTP ${response.status}`);
+    loaded = config;
+  };
 }
 
 async function install(context: PluginContext): Promise<PluginServiceStatus> {
@@ -62,13 +83,13 @@ async function install(context: PluginContext): Promise<PluginServiceStatus> {
 let starting: Promise<PluginServiceStatus> | undefined;
 
 /** Installs when missing, writes the current proxy config, then starts. Concurrent callers share one run. */
-export function ensureServiceStarted(context: PluginContext, upstreams: readonly Upstream[]): Promise<PluginServiceStatus> {
+export function ensureServiceStarted(context: PluginContext, providers: readonly PluginGatewayProvider[]): Promise<PluginServiceStatus> {
   if (starting) return starting;
   starting = (async () => {
     let status = await context.services.getStatus(SERVICE_ID);
     if (status.phase === "ready" || status.phase === "starting") return status;
     if (!status.installed) status = await install(context);
-    await writeProxyConfig(context, upstreams);
+    await writeProxyConfig(context, serializeProxyConfig(buildProxyConfig(providers)));
     return context.services.start(SERVICE_ID);
   })().finally(() => {
     starting = undefined;

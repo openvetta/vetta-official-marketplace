@@ -1,7 +1,7 @@
 {
   "id": "vetta-billion-context",
   "name": "%name%",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "icon": "assets/icon.png",
   "pluginApiVersion": "^2.19.0",
   "entry": "dist/mf-manifest.json",
@@ -14,11 +14,10 @@
   },
   "permissions": [
     "ui.slot.ability-detail",
+    "ui.slot.workspace-view",
+    "models.gateway",
     "storage.read",
     "storage.write",
-    "secrets.read",
-    "secrets.write",
-    "models.manage",
     "shell.openExternal"
   ],
   "providers": {

@@ -5,6 +5,7 @@ import { toDisplayErrorMessage } from "../../../error-message";
 
 const STATUS_POLL_MS = 1_500;
 
+/** The service's live status, and a runner for the actions that change it. */
 export function useServiceStatus(billionContext: BillionContext) {
   const [status, setStatus] = useState<PluginServiceStatus>();
   const [busy, setBusy] = useState(false);
@@ -21,22 +22,19 @@ export function useServiceStatus(billionContext: BillionContext) {
     return () => { active = false; clearInterval(timer); subscription.dispose(); };
   }, [billionContext]);
 
-  const run = useCallback(async (failureKey: string, task: () => Promise<void>): Promise<string | undefined> => {
+  const run = useCallback(async (failureKey: string, task: () => Promise<void>): Promise<void> => {
     setBusy(true);
     setError(undefined);
     try {
       await task();
       setStatus(await billionContext.getServiceStatus());
-      return undefined;
     } catch (reason: unknown) {
-      const details = toDisplayErrorMessage(reason);
       billionContext.reportError(failureKey, reason);
-      setError(details);
-      return details;
+      setError(toDisplayErrorMessage(reason));
     } finally {
       setBusy(false);
     }
   }, [billionContext]);
 
-  return { status, busy, error, run, clearError: () => setError(undefined) };
+  return { status, busy, error, run };
 }

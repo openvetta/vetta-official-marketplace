@@ -1,12 +1,16 @@
 import { type ButtonHTMLAttributes, type ReactElement } from "react";
 
-/** Shared primitives so the detail slot and the workspace view stay visually identical. */
+const TONE = {
+  quiet: "bg-muted/60 text-foreground hover:bg-muted",
+  primary: "bg-primary/10 text-primary hover:bg-primary/15"
+} as const;
 
-export function Button({ className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement>): ReactElement {
+/** A flat, borderless button; `primary` marks the one action a section is waiting for. */
+export function Button({ tone = "quiet", className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: keyof typeof TONE }): ReactElement {
   return (
     <button
       type="button"
-      className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-border/60 bg-background px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${TONE[tone]} ${className}`}
       {...props}
     />
   );

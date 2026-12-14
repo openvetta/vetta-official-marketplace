@@ -10,14 +10,14 @@ afterEach(() => { vi.unstubAllGlobals(); });
 
 describe("installing the bundled proxy", () => {
   it("reads the archive from the plugin's own package, verifies it, and hands it to the host", async () => {
-    const f = fixture({ phase: "stopped", installed: false });
+    const f = fixture({ status: { phase: "stopped", installed: false } });
     const bundled = readFileSync(resolve(process.cwd(), "service/billion-context-service.zip"));
     const fetchMock = vi.fn(async (_url: string) => new Response(bundled));
     vi.stubGlobal("fetch", fetchMock);
 
     await ensureServiceStarted(f.context, []);
 
-    expect(fetchMock).toHaveBeenCalledWith("vetta-plugin://vetta-billion-context/versions/0.1.0/service/billion-context-service.zip");
+    expect(fetchMock).toHaveBeenCalledWith("vetta-plugin://vetta-billion-context/versions/0.2.0/service/billion-context-service.zip");
     expect(f.services.install).toHaveBeenCalledWith("proxy", [{ destination: "service", data: bundled.toString("base64") }]);
     expect(f.services.start).toHaveBeenCalledWith("proxy");
   });
@@ -31,7 +31,7 @@ describe("installing the bundled proxy", () => {
   });
 
   it("refuses an archive whose digest differs from plugin.json, before the host install API is called", async () => {
-    const f = fixture({ phase: "stopped", installed: false });
+    const f = fixture({ status: { phase: "stopped", installed: false } });
     vi.stubGlobal("fetch", vi.fn(async () => new Response(new Uint8Array([1, 2, 3]))));
 
     await expect(ensureServiceStarted(f.context, [])).rejects.toThrow("checksum mismatch");
@@ -40,7 +40,7 @@ describe("installing the bundled proxy", () => {
   });
 
   it("starts an already installed proxy without fetching anything", async () => {
-    const f = fixture({ phase: "stopped", installed: true });
+    const f = fixture({ status: { phase: "stopped", installed: true } });
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
 

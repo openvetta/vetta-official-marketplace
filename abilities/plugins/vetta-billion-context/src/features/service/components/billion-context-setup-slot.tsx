@@ -1,35 +1,35 @@
 import { useTranslation } from "@vetta-org/plugin-sdk";
 import { type ReactElement } from "react";
 import type { BillionContext } from "../../../billion-context";
-import { UpstreamList } from "../../upstreams/components/upstream-list";
+import { countSwitchedOn } from "../../../domain/provider-routing";
+import { Button } from "../../../shared/components/button";
+import { StatusDot } from "../../../shared/components/status-dot";
+import { countKey } from "../../../shared/formatters/count-key";
+import { useGatewayProviders } from "../../providers/hooks/use-gateway-providers";
 import { useServiceStatus } from "../hooks/use-service-status";
-import { AttributionNotice } from "./attribution-notice";
-import { ServiceCard } from "./service-card";
+import { isInTransition, phaseTone } from "../service-phase";
 
-/** The ability page's settings surface: service state, the upstream list and the attribution. */
+/** The ability page's slot: one line saying what is happening now, and the way into the plugin's own page. */
 export function BillionContextSetupSlot({ billionContext }: { billionContext: BillionContext }): ReactElement {
   const { t } = useTranslation();
-  const { status, busy, error, run } = useServiceStatus(billionContext);
-
+  const { status } = useServiceStatus(billionContext);
+  const { providers } = useGatewayProviders(billionContext);
+  const switchedOn = countSwitchedOn(providers ?? []);
+  const summary = switchedOn === 0
+    ? t("setup.summary.none")
+    : t(countKey(status?.phase === "ready" ? "setup.summary.compressing" : "setup.summary.direct", switchedOn), { count: switchedOn });
   return (
-    <section className="space-y-4" aria-live="polite">
-      <ServiceCard
-        status={status}
-        busy={busy}
-        onStart={() => void run("error.start", () => billionContext.startService())}
-        onStop={() => void run("error.stop", () => billionContext.stopService())}
-        onRestart={() => void run("error.restart", () => billionContext.restartService())}
-        onOpenDashboard={() => void run("error.dashboard", () => billionContext.openDashboard())}
-      />
-      {error ? <p className="rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">{t("service.actionFailed", { details: error })}</p> : null}
-      <UpstreamList billionContext={billionContext} serviceReady={status?.phase === "ready"} />
-      {status?.recentOutput ? (
-        <details className="rounded-lg border border-border/40 bg-card/15 px-3 py-2 text-xs text-muted-foreground">
-          <summary className="cursor-pointer select-none">{t("service.diagnostics")}</summary>
-          <pre className="mt-2 max-h-32 overflow-auto whitespace-pre-wrap rounded-lg bg-muted/60 p-2 font-mono text-[11px]">{status.recentOutput}</pre>
-        </details>
-      ) : null}
-      <AttributionNotice onOpen={(url) => void billionContext.openLink(url)} />
+    <section className="flex flex-wrap items-center gap-x-4 gap-y-3">
+      <p className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs leading-relaxed text-muted-foreground" role="status">
+        {status ? (
+          <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+            <StatusDot tone={phaseTone(status.phase)} working={isInTransition(status.phase)} />
+            {t(`service.phase.${status.phase}`)}
+          </span>
+        ) : null}
+        {providers ? <span>{summary}</span> : null}
+      </p>
+      <Button tone="primary" onClick={() => billionContext.openWorkspace()}>{t("setup.open")}</Button>
     </section>
   );
 }

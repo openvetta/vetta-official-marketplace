@@ -616,7 +616,14 @@ test("Billion Context runs a pinned, self-contained proxy and credits its author
   const plugin = readJson(packageFile(directory, "plugin.json"));
   assert.equal(plugin.id, "vetta-billion-context");
   assert.equal(plugin.version, ability.version);
+  assert.equal(ability.version, "0.2.0");
+  for (const file of ["package.json", "ability.json"]) assert.equal(readJson(packageFile(directory, file)).version, ability.version, file);
+  assert.equal(readJson(packageFile(directory, "package-lock.json")).packages[""].version, ability.version);
   assert.equal(plugin.pluginApiVersion, "^2.19.0");
+  // Routes providers the user already configured; no provider of its own, no API keys in plugin hands.
+  assert.deepEqual([...plugin.permissions].sort(), [
+    "models.gateway", "shell.openExternal", "storage.read", "storage.write", "ui.slot.ability-detail", "ui.slot.workspace-view"
+  ]);
   assert.equal("network" in plugin, false);
   assert.equal("agent" in plugin, false);
   const [service] = plugin.providers.services;

@@ -1,8 +1,8 @@
 // @vitest-environment node
 import AdmZip from "adm-zip";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import manifest from "../plugin.json";
 import { buildProxyConfig } from "../src/domain/proxy-config";
@@ -10,6 +10,11 @@ import en from "../locales/en.json";
 import zh from "../locales/zh.json";
 
 const root = process.cwd();
+
+function sourceFiles(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? sourceFiles(join(directory, entry.name)) : /\.tsx?$/u.test(entry.name) ? [join(directory, entry.name)] : []);
+}
 const archive = readFileSync(resolve(root, "service/billion-context-service.zip"));
 const service = manifest.providers.services[0]!;
 
@@ -75,7 +80,9 @@ describe("how the host starts it", () => {
 
   it("declares the permissions the plugin uses and the host contract it needs", () => {
     expect(manifest.pluginApiVersion).toBe("^2.19.0");
-    expect([...manifest.permissions].sort()).toEqual(["models.manage", "secrets.read", "secrets.write", "shell.openExternal", "storage.read", "storage.write", "ui.slot.ability-detail"]);
+    expect([...manifest.permissions].sort()).toEqual([
+      "models.gateway", "shell.openExternal", "storage.read", "storage.write", "ui.slot.ability-detail", "ui.slot.workspace-view"
+    ]);
     expect(manifest).not.toHaveProperty("network");
     expect(manifest).not.toHaveProperty("agent");
   });
@@ -84,6 +91,25 @@ describe("how the host starts it", () => {
 describe("user-visible text", () => {
   it("has the same keys in English and Simplified Chinese", () => {
     expect(Object.keys(zh).sort()).toEqual(Object.keys(en).sort());
+  });
+
+  it("has a translation for every key the plugin asks for, and none it no longer uses", () => {
+    const source = sourceFiles(resolve(root, "src")).map((file) => readFileSync(file, "utf8")).join("\n");
+    const literals = new Set([...source.matchAll(/["%]((?:view|service|provider|activity|setup|attribution|error)\.[\w.]+)["%]/gu)].map((match) => match[1]!));
+    // plugin.json's %name% and %description%, and the keys the source composes from a template literal.
+    const composed = [
+      "name", "description",
+      ...["installing", "starting", "ready", "stopping", "stopped", "failed", "disabled"].map((phase) => `service.phase.${phase}`),
+      ...["compressing", "direct", "off"].map((routing) => `provider.state.${routing}`),
+      ...["sessions", "requests", "compressions", "sent", "saved"].map((total) => `activity.total.${total}`)
+    ];
+    const counted = [...source.matchAll(/countKey\(\s*"([\w.]+)"|"(setup\.summary\.(?:compressing|direct))"/gu)].map((match) => (match[1] ?? match[2])!);
+    const expected = new Set([
+      ...[...literals].filter((key) => !counted.includes(key)),
+      ...composed,
+      ...counted.flatMap((key) => [`${key}.one`, `${key}.other`])
+    ]);
+    expect(Object.keys(en).sort()).toEqual([...expected].sort());
   });
 
   it("credits billion-context with a link in the settings text and the shipped license", () => {

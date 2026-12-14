@@ -1,9 +1,9 @@
 # Billion Context for Vetta
 
 This plugin runs the open-source [billion-context](https://github.com/ranxianglei/billion-context) compression proxy
-as a Vetta-managed local service. For every upstream you add, it publishes a model provider that routes through the
-proxy, so you can pick "your model, via Billion Context" in the model picker and get context compression on long
-sessions.
+as a Vetta-managed local service. It lists the model providers you already set up in Vetta, each with a switch. While a
+provider's switch is on, its requests go through the proxy, which compresses long sessions before they reach the model.
+Nothing is added to the model picker, and there is nothing to type in.
 
 > **Attribution.** Context compression is provided by
 > [billion-context](https://github.com/ranxianglei/billion-context) and
@@ -16,22 +16,34 @@ sessions.
 - **Service.** `plugin.json` declares one `host-node` service (`proxy`). Vetta runs the bundled entry
   `service/node_modules/billion-context/dist/index.js` with its own managed Node, on a loopback port it assigns at
   every start. The proxy uses the built-in `node:sqlite`; there are no native dependencies.
-- **Routing.** An upstream with base URL `https://api.example.com/v1` is published as the provider base URL
-  `http://127.0.0.1:<port>/bili/https://api.example.com/v1`. The API key passes through untouched. Supported wire
-  protocols: OpenAI Chat Completions, OpenAI Responses, Anthropic Messages and Google Gemini.
+- **Providers and switches.** `ctx.models.listGatewayProviders()` (permission `models.gateway`) returns the providers
+  Vetta can route: API-key providers on OpenAI Chat Completions, OpenAI Responses or Anthropic Messages. Google Gemini
+  and subscription logins are not listed. Switching one on calls
+  `setProviderGateway(id, { service: "proxy", path: "/bili/{baseUrl}", contextManagement: "external" })`. Vetta asks the
+  user to confirm the first time per provider, persists the switch, and replaces `{baseUrl}` with each model's base URL,
+  so a request to `https://api.example.com/v1` goes to `http://127.0.0.1:<port>/bili/https://api.example.com/v1`.
+- **API keys.** Vetta keeps them. Plugin code never reads a key; the key travels as a request header through the local
+  proxy to the provider, unchanged.
+- **When the service is down.** Vetta routes a switched-on provider through the proxy only while the service is
+  `ready`. Otherwise requests go straight to the provider and Vetta's own compaction resumes. The workspace view shows
+  this as "on, but the service is stopped".
 - **Pure proxy mode.** The proxy adds its own tools (`compress`, `decompress`, `search_context`, ...) and handles the
   model's calls to them itself. This plugin registers no agent tools and sends no `x-bili-plugin` header. Vetta keeps
-  every message of the conversation; only the request that reaches the upstream is shortened.
-- **Providers.** Each upstream becomes one owned provider (`vetta-billion-context.<id>`) named
-  `<name> · Billion Context` with `contextManagement: "external"` (Plugin API 2.19.0), so Vetta skips its own
-  automatic compaction for it. The full owned set is rebuilt on activation, after every edit, and whenever the service
-  becomes ready or its address changes.
-- **Context windows.** A gateway's model names are opaque to the proxy, so the windows and output limits you enter are
-  written into the proxy's config under `providers.<base URL>.models.<id>.{context,output}`. The service restarts
-  when that file changes.
-- **Storage.** API keys live in the host credential vault (`ctx.secrets`). Everything else is plugin storage
-  (`upstreams.json`, `settings.json`). The proxy's config, data, state and cache all live under the service's own data
-  and cache directories; nothing is written to your home directory.
+  every message of the conversation; only the request that reaches the provider is shortened.
+- **Context windows.** A provider's model names are opaque to the proxy, so the window and output limit Vetta reports
+  for every listed model, switched on or not, are written into the proxy's config under
+  `providers.<base URL without trailing slash>.models.<id>.{context,output}`. The plugin re-reads the provider list every
+  few seconds while the service runs or a plugin page is open, and when the config text changes it rewrites the file and
+  calls `POST /__bili/config/reload`; the proxy picks the change up without a restart.
+- **Starting and stopping.** Switching a provider on installs and starts the service if needed. When Vetta starts the
+  plugin, the service starts again if any provider is switched on, unless the user pressed Stop; Start, or switching a
+  provider on, clears that. The flag is the only thing in plugin storage (`settings.json`). The proxy's config, data,
+  state and cache all live under the service's own data and cache directories; nothing is written to your home
+  directory.
+- **Surfaces.** A workspace view (sidebar entry "Billion Context") holds the service controls, the provider switches and
+  the activity: totals and the eight most recent sessions from `GET /__bili/overview`, refreshed every few seconds only
+  while the view is on screen, plus a link to the proxy's full dashboard. The ability page shows one status line and a
+  button that opens the view.
 
 ## The service archive
 

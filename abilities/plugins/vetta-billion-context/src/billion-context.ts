@@ -1,95 +1,135 @@
-import type { Disposable, PluginContext, PluginServiceStatus } from "@vetta-org/plugin-sdk";
-import { SERVICE_ID } from "./constants";
-import { newUpstreamId, type Upstream, type UpstreamModel } from "./domain/upstream";
-import { parseUpstreamDraft, type UpstreamDraft, type UpstreamDraftErrors } from "./domain/upstream-draft";
-import { fetchUpstreamModels } from "./model-discovery";
-import { maintainProviders } from "./provider-sync";
-import { ensureServiceStarted, writeProxyConfig } from "./service-runtime";
-import { deleteKey, keySecretName, loadAutoStart, loadKeys, loadUpstreams, saveAutoStart, saveKey, saveUpstreams } from "./upstream-store";
+import type { Disposable, PluginContext, PluginServiceStatus, PluginWorkspaceViewHeader } from "@vetta-org/plugin-sdk";
+import { loadAutoStart, saveAutoStart } from "./auto-start-preference";
+import { SERVICE_ID, WORKSPACE_VIEW_ID } from "./constants";
+import { parseProxyOverview, PROXY_OVERVIEW_PATH, type ProxyActivity } from "./domain/proxy-activity";
+import { countSwitchedOn } from "./domain/provider-routing";
+import { toDisplayErrorMessage } from "./error-message";
+import { gatewayModels, PROXY_GATEWAY, type PluginGatewayProvider } from "./gateway-contract";
+import { createProxyConfigSync, ensureServiceStarted } from "./service-runtime";
 
-export type SaveResult = { ok: true } | { ok: false; errors: UpstreamDraftErrors };
+const PROVIDER_POLL_MS = 5_000;
+/** With no page open the list is read once a minute: enough for a model added in Vetta to get its window. */
+const BACKGROUND_POLL_TICKS = 12;
+const ACTIVITY_TIMEOUT_MS = 10_000;
 
 export type BillionContext = {
-  listUpstreams(): Promise<Upstream[]>;
-  hasStoredKey(upstreamId: string): Promise<boolean>;
-  saveUpstream(draft: UpstreamDraft): Promise<SaveResult>;
-  removeUpstream(upstreamId: string): Promise<void>;
-  fetchModels(draft: Pick<UpstreamDraft, "protocol" | "baseUrl" | "apiKey" | "id">): Promise<UpstreamModel[]>;
+  /** The providers Vetta can route, as last read from it; undefined before the first read. */
+  readonly providers: readonly PluginGatewayProvider[] | undefined;
+  /** Reads the provider list from Vetta again. */
+  refreshProviders(): Promise<readonly PluginGatewayProvider[]>;
+  /** Switches compression for one provider; resolves to whether it is on afterwards. */
+  setProviderEnabled(providerId: string, enabled: boolean): Promise<boolean>;
   getServiceStatus(): Promise<PluginServiceStatus>;
   startService(): Promise<void>;
   stopService(): Promise<void>;
   restartService(): Promise<void>;
+  /** What the running proxy reports about the conversations that went through it. */
+  readActivity(): Promise<ProxyActivity>;
   openDashboard(): Promise<void>;
   openLink(url: string): Promise<void>;
-  syncProviders(): Promise<void>;
+  openWorkspace(): void;
+  setWorkspaceHeader(header: PluginWorkspaceViewHeader | null): void;
   /** Surfaces a failure as a host toast with the original error attached. */
   reportError(messageKey: string, error: unknown): void;
-  readonly publishedCount: number | undefined;
-  readonly syncError: unknown;
-  onChange(listener: () => void): Disposable;
+  onProvidersChange(listener: () => void): Disposable;
   onServiceStatus(listener: (status: PluginServiceStatus) => void): Disposable;
+  /** On activation: bring the service back when a provider is switched on and the user did not stop it. */
+  resume(): Promise<void>;
   dispose(): Promise<void>;
 };
 
 /**
- * The plugin's one application surface: UI and activation both go through it, so
- * an edit always ends the same way (storage, proxy config, owned providers).
+ * The plugin's one application surface: activation and both UI surfaces go
+ * through it. Vetta owns the provider list and the switches; this keeps the
+ * service and the proxy's model windows in step with them.
  */
 export function createBillionContext(context: PluginContext): BillionContext {
-  const sync = maintainProviders(context);
-  let mutations: Promise<unknown> = Promise.resolve();
+  const models = gatewayModels(context);
+  const syncConfig = createProxyConfigSync(context);
+  const listeners = new Set<() => void>();
+  let providers: PluginGatewayProvider[] | undefined;
+  let snapshot: string | undefined;
+  let serviceReady = false;
+  let active = true;
+  let upkeepQueued = false;
+  let upkeepFailure: string | undefined;
+  let queue: Promise<unknown> = Promise.resolve();
+
   const serialized = <T,>(task: () => Promise<T>): Promise<T> => {
-    const run = mutations.then(task);
-    mutations = run.catch(() => undefined);
+    const run = queue.then(task);
+    queue = run.catch(() => undefined);
     return run;
   };
 
-  /** Brings the service, its config and the published providers in line with storage. */
-  async function apply(upstreams: readonly Upstream[], options: { start: boolean }): Promise<void> {
-    if (options.start && upstreams.length > 0 && (await loadAutoStart(context))) {
-      await ensureServiceStarted(context, upstreams);
+  async function readProviders(): Promise<PluginGatewayProvider[]> {
+    const next = await models.listGatewayProviders();
+    const serializedList = JSON.stringify(next);
+    if (serializedList !== snapshot) {
+      snapshot = serializedList;
+      providers = next;
+      for (const listener of listeners) listener();
     }
-    const status = await context.services.getStatus(SERVICE_ID);
-    if (status.installed && (await writeProxyConfig(context, upstreams)) && status.phase === "ready") {
-      // The proxy reads its model windows at start; the port changes with the restart.
-      await context.services.restart(SERVICE_ID);
-    }
-    await sync.reconcile();
+    return next;
+  }
+
+  /**
+   * Background upkeep: Vetta has no change event for the provider list, so it is
+   * read again and the proxy's model windows follow. A failure is reported once,
+   * not on every poll.
+   */
+  function keepInSync(): void {
+    if (!active || upkeepQueued) return;
+    upkeepQueued = true;
+    void serialized(async () => syncConfig(await readProviders()))
+      .then(
+        () => { upkeepFailure = undefined; },
+        (error: unknown) => {
+          const failure = toDisplayErrorMessage(error);
+          if (!active || failure === upkeepFailure) return;
+          upkeepFailure = failure;
+          context.ui.notify({ message: context.i18n.t("error.sync"), error, variant: "error" });
+        }
+      )
+      .finally(() => { upkeepQueued = false; });
+  }
+
+  const subscription = context.services.onStatusChange((status) => {
+    serviceReady = status.phase === "ready";
+    if (serviceReady) keepInSync();
+  });
+  // Nothing to keep in step while the proxy is down and nobody is looking.
+  let tick = 0;
+  const timer = setInterval(() => {
+    tick += 1;
+    if (listeners.size > 0 || (serviceReady && tick % BACKGROUND_POLL_TICKS === 0)) keepInSync();
+  }, PROVIDER_POLL_MS);
+
+  async function start(list: readonly PluginGatewayProvider[]): Promise<void> {
+    const status = await ensureServiceStarted(context, list);
+    if (status.phase !== "ready" && status.phase !== "starting") throw new Error(status.message ?? "The service did not start");
+    await syncConfig(list);
   }
 
   return {
-    listUpstreams: () => loadUpstreams(context),
-    async hasStoredKey(upstreamId) {
-      return Boolean(await context.secrets.get(keySecretName(upstreamId)));
-    },
-    saveUpstream: (draft) => serialized(async () => {
-      const upstreams = await loadUpstreams(context);
-      const stored = draft.id ? (await loadKeys(context, upstreams)).has(draft.id) : false;
-      const parsed = parseUpstreamDraft(draft, stored);
-      if (!parsed.ok) return parsed;
-      const id = draft.id ?? newUpstreamId();
-      const next: Upstream = { id, ...parsed.upstream };
-      const existing = upstreams.some((item) => item.id === id);
-      const updated = existing ? upstreams.map((item) => (item.id === id ? next : item)) : [...upstreams, next];
-      if (parsed.apiKey) await saveKey(context, id, parsed.apiKey);
-      await saveUpstreams(context, updated);
-      await apply(updated, { start: true });
-      return { ok: true };
+    get providers() { return providers; },
+    refreshProviders: () => readProviders(),
+    setProviderEnabled: (providerId, enabled) => serialized(async () => {
+      if (!enabled) {
+        await models.setProviderGateway(providerId, null);
+        await readProviders();
+        return false;
+      }
+      await start(await readProviders());
+      const on = await models.setProviderGateway(providerId, PROXY_GATEWAY);
+      // Asking for compression is asking for the service: an earlier Stop no longer holds.
+      if (on) await saveAutoStart(context, true);
+      await readProviders();
+      return on;
     }),
-    removeUpstream: (upstreamId) => serialized(async () => {
-      const remaining = (await loadUpstreams(context)).filter((item) => item.id !== upstreamId);
-      await saveUpstreams(context, remaining);
-      await deleteKey(context, upstreamId);
-      await apply(remaining, { start: false });
-    }),
-    async fetchModels(draft) {
-      const key = draft.apiKey.trim() || (draft.id ? await context.secrets.get(keySecretName(draft.id)) : undefined) || "";
-      return fetchUpstreamModels(context, { protocol: draft.protocol, baseUrl: draft.baseUrl, apiKey: key });
-    },
     getServiceStatus: () => context.services.getStatus(SERVICE_ID),
     startService: () => serialized(async () => {
       await saveAutoStart(context, true);
-      await ensureServiceStarted(context, await loadUpstreams(context));
+      await start(await readProviders());
     }),
     stopService: () => serialized(async () => {
       await saveAutoStart(context, false);
@@ -98,24 +138,39 @@ export function createBillionContext(context: PluginContext): BillionContext {
     restartService: () => serialized(async () => {
       await context.services.restart(SERVICE_ID);
     }),
+    async readActivity() {
+      const response = await context.services.request<unknown>(SERVICE_ID, {
+        path: PROXY_OVERVIEW_PATH,
+        responseType: "json",
+        timeoutMs: ACTIVITY_TIMEOUT_MS
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`.trim());
+      return parseProxyOverview(response.body);
+    },
     async openDashboard() {
       const { baseUrl } = await context.services.connection(SERVICE_ID);
       await context.ui.openExternal(`${baseUrl}/`);
     },
-    reportError: (messageKey, error) => context.ui.notify({ message: context.i18n.t(messageKey), error, variant: "error" }),
     openLink: (url) => context.ui.openExternal(url),
-    syncProviders: () => serialized(() => sync.reconcile()),
-    get publishedCount() { return sync.publishedCount; },
-    get syncError() { return sync.error; },
-    onChange: (listener) => sync.onChange(listener),
+    openWorkspace: () => context.ui.openWorkspaceView(WORKSPACE_VIEW_ID),
+    setWorkspaceHeader: (header) => context.ui.setWorkspaceViewHeader(WORKSPACE_VIEW_ID, header),
+    reportError: (messageKey, error) => context.ui.notify({ message: context.i18n.t(messageKey), error, variant: "error" }),
+    onProvidersChange(listener) {
+      listeners.add(listener);
+      return { dispose: () => { listeners.delete(listener); } };
+    },
     onServiceStatus: (listener) => context.services.onStatusChange(listener),
-    dispose: () => sync.dispose()
+    resume: () => serialized(async () => {
+      serviceReady = (await context.services.getStatus(SERVICE_ID)).phase === "ready";
+      const list = await readProviders();
+      if (countSwitchedOn(list) > 0 && (await loadAutoStart(context))) await start(list);
+      else await syncConfig(list);
+    }),
+    async dispose() {
+      active = false;
+      clearInterval(timer);
+      subscription.dispose();
+      await queue;
+    }
   };
-}
-
-/** On activation: bring the proxy back up when the user has upstreams and did not stop it. */
-export async function resumeService(context: PluginContext): Promise<void> {
-  const upstreams = await loadUpstreams(context);
-  if (upstreams.length === 0 || !(await loadAutoStart(context))) return;
-  await ensureServiceStarted(context, upstreams);
 }
