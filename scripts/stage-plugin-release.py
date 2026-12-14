@@ -15,6 +15,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 RUNTIME_FILES = {"plugin.json", "package.json", "README.md", "LICENSE", "runtime-lock.json", "upstream.json"}
 RUNTIME_DIRS = {"dist", "locales", "agent", "assets", "service"}
+APPEARANCE_FIELDS = ("themes", "backgrounds", "ornaments")
 SKIP_DIRS = {"node_modules", "src", "test", "tests", "release", ".git", ".vite"}
 MAX_BYTES = 50 * 1024 * 1024
 
@@ -47,13 +48,23 @@ def plugin_entry(catalog: dict, slug: str) -> dict:
     raise ValueError(f"Plugin {slug} is not listed in the marketplace")
 
 
-def regular_files(directory: Path) -> list[Path]:
+def appearance_files(plugin: dict) -> list[str]:
+    """Theme files plus the images declared for backgrounds and ornaments."""
+    declared = []
+    for item in [entry for field in APPEARANCE_FIELDS for entry in plugin.get(field) or []]:
+        image = item.get("image")
+        values = list(image.values()) if isinstance(image, dict) else [item.get("path"), image]
+        declared.extend(value for value in values if isinstance(value, str))
+    return declared
+
+
+def regular_files(directory: Path, extra_dirs: set[str]) -> list[Path]:
     result = []
     for name in sorted(RUNTIME_FILES):
         path = directory / name
         if path.exists():
             result.append(path)
-    for name in sorted(RUNTIME_DIRS):
+    for name in sorted(RUNTIME_DIRS | extra_dirs):
         parent = directory / name
         if not parent.exists():
             continue
@@ -83,11 +94,17 @@ def build(slug: str, output_dir: Path, min_app_version: str) -> dict:
     plugin = json.loads((directory / "plugin.json").read_text(encoding="utf-8"))
     if plugin["id"] != slug or ("version" in entry and entry["version"] != plugin["version"]):
         raise ValueError(f"Plugin identity differs from catalog: {slug}")
-    files = regular_files(directory)
+    appearance = appearance_files(plugin)
+    entry = plugin.get("entry")
+    if not entry and not appearance:
+        raise ValueError(f"Plugin declares neither entry nor appearance files: {slug}")
+    appearance_dirs = {Path(name).parts[0] for name in appearance if len(Path(name).parts) > 1}
+    files = regular_files(directory, appearance_dirs)
     paths = {path.relative_to(directory).as_posix() for path in files}
-    for required in ["plugin.json", plugin["entry"], *plugin.get("styles", [])]:
-        if required not in paths:
-            raise ValueError(f"Missing packaged plugin file: {slug}/{required}")
+    required = ["plugin.json", *([entry] if entry else []), *plugin.get("styles", []), *appearance]
+    for name in required:
+        if name not in paths:
+            raise ValueError(f"Missing packaged plugin file: {slug}/{name}")
     filename = f"{slug}-{plugin['version']}.vettapkg"
     output_dir.mkdir(parents=True, exist_ok=True)
     target = output_dir / filename
