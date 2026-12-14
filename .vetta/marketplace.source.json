@@ -91,6 +91,47 @@
       "minAppVersion": "0.5.59"
     },
     {
+      "type": "plugin",
+      "slug": "vetta-billion-context",
+      "name": "Billion Context",
+      "description": "Run the Billion Context compression proxy locally and use your own models through it, so long sessions stay within their context window.",
+      "version": "0.1.0",
+      "configVersion": 1,
+      "license": "MIT",
+      "author": "Vetta / ranxianglei",
+      "category": "Development",
+      "categoryI18n": {
+        "zh": "开发",
+        "en": "Development"
+      },
+      "tags": [
+        "context",
+        "compression",
+        "proxy",
+        "models",
+        "gateway"
+      ],
+      "detail": {
+        "i18n": {
+          "zh": {
+            "name": "Billion Context",
+            "description": "在本机运行 Billion Context 压缩代理，让你自己的模型经它转发，长会话也不会撑爆上下文窗口。",
+            "tags": [
+              "上下文",
+              "压缩",
+              "代理",
+              "模型",
+              "网关"
+            ]
+          }
+        }
+      },
+      "source": {
+        "path": "abilities/plugins/vetta-billion-context"
+      },
+      "minAppVersion": "0.6.50"
+    },
+    {
       "type": "mcp",
       "slug": "notion",
       "name": "Notion",

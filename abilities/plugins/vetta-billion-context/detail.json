@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "Long-session context compression",
+      "title": "Keep long conversations inside your model's context window",
+      "description": "Billion Context runs a compression proxy on your computer and routes your own models through it. When a session grows long, the proxy folds older turns away before the request reaches the model, while Vetta keeps every message in your conversation.",
+      "badges": ["Runs locally", "Your own API keys", "Pinned release"]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "content": "Billion Context is an open-source project by ranxianglei, licensed under MIT with an attribution term. This plugin uses billion-context and acp-kernel: https://github.com/ranxianglei/billion-context and https://github.com/ranxianglei/acp-kernel."
+    },
+    {
+      "type": "feature-grid",
+      "items": [
+        {
+          "icon": "solar:minimize-square-bold",
+          "title": "Compression on long sessions",
+          "description": "The proxy lets the model fold earlier turns into short notes and brings the detail back when it is needed. Vetta's own automatic compaction is switched off for these models, so the two never fight."
+        },
+        {
+          "icon": "solar:key-bold",
+          "title": "Your model, via Billion Context",
+          "description": "Add an upstream with its API address, protocol and key. It appears in the model picker as “<name> · Billion Context”, next to the original."
+        },
+        {
+          "icon": "solar:server-minimalistic-bold",
+          "title": "Local, with no auto-update",
+          "description": "The proxy runs on a loopback port assigned by Vetta. The marketplace pins its exact bytes, and its self-update, advisory and release-note checks are switched off."
+        },
+        {
+          "icon": "solar:chart-square-bold",
+          "title": "A dashboard when you want it",
+          "description": "Open the proxy's own dashboard from the settings page to see what it compressed and how much each session saved."
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Install and start",
+          "description": "Open this page and add your first upstream. Vetta installs the bundled proxy and starts it; no download is needed."
+        },
+        {
+          "title": "Add an upstream",
+          "description": "Enter a name, the API protocol, the base URL and your API key, then list the models. Use “Fetch models” when the upstream offers a model list."
+        },
+        {
+          "title": "Set each model's context window",
+          "description": "The proxy cannot read the window from a gateway it does not know. Fill in the context window for every model so it compresses at the right moment."
+        },
+        {
+          "title": "Pick the Billion Context model",
+          "description": "Choose “<name> · Billion Context” in the model picker and keep working as usual."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "content": "Requests to these models pass through a proxy on your computer, which rewrites the conversation it sends upstream. You need your own API access and are billed by your provider as usual. The proxy reads a public model price table from models.dev, and opening its dashboard also loads the project's changelog and blog from GitHub. No update is ever downloaded."
+    },
+    {
+      "type": "links",
+      "items": [
+        { "label": "Billion Context on GitHub", "href": "https://github.com/ranxianglei/billion-context" },
+        { "label": "acp-kernel on GitHub", "href": "https://github.com/ranxianglei/acp-kernel" }
+      ]
+    }
+  ]
+}
