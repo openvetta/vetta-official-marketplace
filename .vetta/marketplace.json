@@ -1761,7 +1761,74 @@
           }
         }
       ]
+    },
+    {
+      "type": "plugin",
+      "slug": "vetta-theme-pack",
+      "name": "Vetta Theme Pack",
+      "description": "Nine classic palettes for Vetta — GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro, Monokai, Gruvbox and High Contrast — each with a light and a dark side.",
+      "version": "1.0.0",
+      "configVersion": 1,
+      "license": "MIT",
+      "author": "Vetta",
+      "category": "Appearance",
+      "categoryI18n": {
+        "zh": "外观",
+        "en": "Appearance"
+      },
+      "tags": [
+        "theme",
+        "color",
+        "appearance",
+        "github",
+        "nord",
+        "ayu",
+        "tokyo night",
+        "dracula",
+        "one dark pro",
+        "monokai",
+        "gruvbox",
+        "high contrast"
+      ],
+      "detail": {
+        "i18n": {
+          "zh": {
+            "name": "Vetta 主题包扩展",
+            "description": "GitHub、Nord、Ayu、Tokyo Night、德古拉、One Dark Pro、Monokai、Gruvbox 与高对比九组配色，浅色与深色都齐，装上即用。",
+            "tags": [
+              "主题",
+              "配色",
+              "外观",
+              "GitHub",
+              "Nord",
+              "Ayu",
+              "Tokyo Night",
+              "德古拉",
+              "One Dark Pro",
+              "Monokai",
+              "Gruvbox",
+              "高对比"
+            ]
+          }
+        }
+      },
+      "source": {
+        "path": "abilities/plugins/vetta-theme-pack"
+      },
+      "releases": [
+        {
+          "version": "1.0.0",
+          "minAppVersion": "0.6.50",
+          "pluginApiVersion": "^2.20.0",
+          "permissions": [],
+          "commands": [],
+          "artifact": {
+            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-vetta-theme-pack/vetta-theme-pack-1.0.0.vettapkg",
+            "sha256": "88fadda2523e3c652d595d6d9f77883b26db9ece6dc9a65a441029589f407b98"
+          }
+        }
+      ]
     }
   ],
-  "marketplaceVersion": "2026.12.14-2"
+  "marketplaceVersion": "2026.12.14-3"
 }
