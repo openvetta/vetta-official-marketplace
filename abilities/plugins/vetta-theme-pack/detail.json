@@ -4,10 +4,10 @@
     {
       "type": "hero",
       "eyebrow": "Appearance",
-      "title": "Six classics on the Color theme list",
-      "description": "GitHub, Nord, Ayu, Tokyo Night, Dracula and One Dark Pro, ported to Vetta's own design tokens. Pick one in Settings → Appearance → Color theme, next to the built-in themes — no code, no permission, nothing to configure.",
+      "title": "Seven classics on the Color theme list",
+      "description": "GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro and Monokai, ported to Vetta's own design tokens. Pick one in Settings → Appearance → Color theme, next to the built-in themes — no code, no permission, nothing to configure.",
       "badges": [
-        "Six themes",
+        "Seven themes",
         "Light and dark",
         "No setup"
       ]
@@ -46,6 +46,11 @@
           "icon": "solar:atom-linear"
         },
         {
+          "title": "Monokai",
+          "description": "VS Code's built-in Monokai — #272822 canvas, green #a6e22e, pink #f92672 — paired with Monokai Pro Light's warm #faf4f2 canvas and purple.",
+          "icon": "solar:magic-stick-3-bold"
+        },
+        {
           "title": "Only the colors move",
           "description": "Your layout, fonts, terminal colors and sidebar stay exactly as they are. A theme that leaves a token out keeps Vetta's default for it.",
           "icon": "solar:palette-linear"
@@ -69,11 +74,11 @@
         },
         {
           "title": "Pick a palette in Appearance",
-          "description": "Settings → Appearance → Color theme lists GitHub, Nord, Ayu, Tokyo Night, Dracula and One Dark Pro with the plugin name next to them."
+          "description": "Settings → Appearance → Color theme lists all seven palettes with the plugin name next to them."
         },
         {
           "title": "Keep the side you want",
-          "description": "All six ship a light and a dark side and follow your light/dark mode, so switching modes keeps the palette instead of falling back to the default theme."
+          "description": "All seven ship a light and a dark side and follow your light/dark mode, so switching modes keeps the palette instead of falling back to the default theme."
         }
       ]
     },
@@ -100,6 +105,10 @@
         {
           "label": "One Light original theme",
           "href": "https://github.com/akamud/vscode-theme-onelight"
+        },
+        {
+          "label": "Monokai (VS Code built-in)",
+          "href": "https://github.com/microsoft/vscode/tree/main/extensions/theme-monokai"
         }
       ]
     }

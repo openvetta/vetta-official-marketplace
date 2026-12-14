@@ -4,10 +4,10 @@
     {
       "type": "hero",
       "eyebrow": "外观",
-      "title": "六组经典配色，就在配色主题列表里",
-      "description": "GitHub、Nord、Ayu、Tokyo Night、德古拉与 One Dark Pro 已按 Vetta 自己的设计令牌移植好。在「设置 → 外观 → 配色主题」里与内置主题并排挑选，不需要代码、不需要权限，也没有额外配置。",
+      "title": "七组经典配色，就在配色主题列表里",
+      "description": "GitHub、Nord、Ayu、Tokyo Night、德古拉、One Dark Pro 与 Monokai 已按 Vetta 自己的设计令牌移植好。在「设置 → 外观 → 配色主题」里与内置主题并排挑选，不需要代码、不需要权限，也没有额外配置。",
       "badges": [
-        "六套主题",
+        "七套主题",
         "浅色与深色",
         "零配置"
       ]
@@ -46,6 +46,11 @@
           "icon": "solar:atom-linear"
         },
         {
+          "title": "Monokai",
+          "description": "VS Code 内置的 Monokai：#272822 画布配绿 #a6e22e 与粉 #f92672；浅色一侧用 Monokai Pro Light 的暖白 #faf4f2 画布配紫色。",
+          "icon": "solar:magic-stick-3-bold"
+        },
+        {
           "title": "只换颜色",
           "description": "布局、字体、终端配色与侧边栏都保持原样；主题没写的令牌一律沿用 Vetta 默认主题的值。",
           "icon": "solar:palette-linear"
@@ -69,11 +74,11 @@
         },
         {
           "title": "在「外观」里挑一套",
-          "description": "设置 → 外观 → 配色主题，列表里会有 GitHub、Nord、Ayu、Tokyo Night、德古拉与 One Dark Pro，并注明来自这个插件。"
+          "description": "设置 → 外观 → 配色主题，列表里会有七套配色，并注明来自这个插件。"
         },
         {
           "title": "留在你想用的明暗上",
-          "description": "六套都带浅色与深色两侧，跟随你的明暗模式：切模式仍用同一套配色，不会回落默认主题。"
+          "description": "七套都带浅色与深色两侧，跟随你的明暗模式：切模式仍用同一套配色，不会回落默认主题。"
         }
       ]
     },
@@ -100,6 +105,10 @@
         {
           "label": "One Light 原主题",
           "href": "https://github.com/akamud/vscode-theme-onelight"
+        },
+        {
+          "label": "Monokai（VS Code 内置）",
+          "href": "https://github.com/microsoft/vscode/tree/main/extensions/theme-monokai"
         }
       ]
     }

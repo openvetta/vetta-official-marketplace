@@ -36,6 +36,11 @@
       "id": "one-dark-pro",
       "label": "%theme.oneDarkPro%",
       "path": "themes/one-dark-pro.json"
+    },
+    {
+      "id": "monokai",
+      "label": "%theme.monokai%",
+      "path": "themes/monokai.json"
     }
   ]
 }

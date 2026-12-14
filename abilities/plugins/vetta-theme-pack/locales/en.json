@@ -1,10 +1,11 @@
 {
   "plugin.name": "Vetta Theme Pack",
-  "plugin.description": "Six classic palettes for Vetta — GitHub, Nord, Ayu, Tokyo Night, Dracula and One Dark Pro — each with a light and a dark side.",
+  "plugin.description": "Seven classic palettes for Vetta — GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro and Monokai — each with a light and a dark side.",
   "theme.github": "GitHub",
   "theme.nord": "Nord",
   "theme.ayu": "Ayu",
   "theme.tokyoNight": "Tokyo Night",
   "theme.dracula": "Dracula",
-  "theme.oneDarkPro": "One Dark Pro"
+  "theme.oneDarkPro": "One Dark Pro",
+  "theme.monokai": "Monokai"
 }

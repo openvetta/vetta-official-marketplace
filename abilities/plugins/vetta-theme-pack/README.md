@@ -13,6 +13,7 @@ Included palettes:
 | `tokyo-night` | Tokyo Night | light + dark |
 | `dracula` | Dracula | light + dark |
 | `one-dark-pro` | One Dark Pro | light + dark |
+| `monokai` | Monokai | light + dark |
 
 ## Layout
 
