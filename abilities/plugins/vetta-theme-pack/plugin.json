@@ -1,7 +1,7 @@
 {
   "id": "vetta-theme-pack",
   "name": "%plugin.name%",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "pluginApiVersion": "^2.20.0",
   "description": "%plugin.description%",
   "author": "Vetta",
