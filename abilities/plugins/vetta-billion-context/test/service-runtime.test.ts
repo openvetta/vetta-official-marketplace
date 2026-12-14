@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import manifest from "../plugin.json";
+import { bundledArchiveUrl } from "../src/package-location";
 import { ensureServiceStarted } from "../src/service-runtime";
 import { fixture } from "./helpers";
 
@@ -16,9 +17,17 @@ describe("installing the bundled proxy", () => {
 
     await ensureServiceStarted(f.context, []);
 
-    expect(fetchMock).toHaveBeenCalledWith("vetta-plugin://vetta-billion-context/service/billion-context-service.zip");
+    expect(fetchMock).toHaveBeenCalledWith("vetta-plugin://vetta-billion-context/versions/0.1.0/service/billion-context-service.zip");
     expect(f.services.install).toHaveBeenCalledWith("proxy", [{ destination: "service", data: bundled.toString("base64") }]);
     expect(f.services.start).toHaveBeenCalledWith("proxy");
+  });
+
+  it("finds the archive next to dist/ whether the plugin is installed or dev-linked", () => {
+    expect(bundledArchiveUrl("vetta-plugin://vetta-billion-context/versions/0.1.0/dist/assets/index-abc123.js?v=0.1.0&reload=1"))
+      .toBe("vetta-plugin://vetta-billion-context/versions/0.1.0/service/billion-context-service.zip");
+    expect(bundledArchiveUrl("vetta-plugin://vetta-billion-context/dist/assets/index-abc123.js"))
+      .toBe("vetta-plugin://vetta-billion-context/service/billion-context-service.zip");
+    expect(() => bundledArchiveUrl("vetta-plugin://vetta-billion-context/remoteEntry.js")).toThrow("Cannot locate the plugin package");
   });
 
   it("refuses an archive whose digest differs from plugin.json, before the host install API is called", async () => {

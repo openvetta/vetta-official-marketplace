@@ -1,8 +1,9 @@
 import type { PluginContext, PluginServiceStatus } from "@vetta-org/plugin-sdk";
 import manifest from "../plugin.json";
-import { PLUGIN_ID, SERVICE_ARCHIVE_PATH, SERVICE_ID } from "./constants";
+import { SERVICE_ID } from "./constants";
 import { buildProxyConfig, PROXY_CONFIG_PATH, serializeProxyConfig } from "./domain/proxy-config";
 import type { Upstream } from "./domain/upstream";
+import { bundledArchiveUrl, bundleUrl } from "./package-location";
 
 const SERVICE = manifest.providers.services[0]!;
 const PLATFORMS: Record<string, { artifacts: ReadonlyArray<{ sha256: string; destination: string }> }> =
@@ -33,7 +34,7 @@ async function sha256Hex(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
  * again against plugin.json before unpacking.
  */
 async function readBundledArchive(expectedSha256: string): Promise<string> {
-  const response = await fetch(`vetta-plugin://${PLUGIN_ID}/${SERVICE_ARCHIVE_PATH}`);
+  const response = await fetch(bundledArchiveUrl(bundleUrl));
   if (!response.ok) throw new Error(`Bundled service archive unavailable: HTTP ${response.status}`);
   const bytes = new Uint8Array(await response.arrayBuffer());
   if ((await sha256Hex(bytes)) !== expectedSha256) throw new Error("Bundled service archive checksum mismatch");
