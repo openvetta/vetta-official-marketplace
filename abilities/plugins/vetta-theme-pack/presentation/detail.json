@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "Appearance",
+      "title": "Nine classic palettes, one click away",
+      "description": "GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro, Monokai, Gruvbox and High Contrast, ported to Vetta's own tokens — each with a light and a dark side.",
+      "badges": [
+        "Nine palettes",
+        "Light and dark",
+        "No setup"
+      ]
+    },
+    {
+      "type": "image",
+      "src": "presentation/assets/hero.svg",
+      "alt": "Nine palettes",
+      "caption": "Pick one in Settings → Appearance → Color theme."
+    },
+    {
+      "type": "feature-grid",
+      "items": [
+        {
+          "title": "Both sides",
+          "description": "Every palette follows your light/dark mode instead of forcing one.",
+          "icon": "solar:sun-2-linear"
+        },
+        {
+          "title": "Colors only",
+          "description": "Fonts, terminal colors, syntax highlighting and layout stay as they are.",
+          "icon": "solar:palette-linear"
+        },
+        {
+          "title": "Nothing to configure",
+          "description": "No code, no permission, no settings page.",
+          "icon": "solar:check-circle-linear"
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Install the plugin",
+          "description": "The palettes appear under Color theme immediately; no restart."
+        },
+        {
+          "title": "Pick a palette",
+          "description": "Settings → Appearance → Color theme, next to the built-in themes."
+        },
+        {
+          "title": "Switch modes whenever",
+          "description": "Each palette keeps its identity in light and dark."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "content": "Themes change colors, corner radius and shadows only. They cannot inject CSS, replace components or touch fonts and terminal colors."
+    },
+    {
+      "type": "links",
+      "items": [
+        {
+          "label": "Palette notes and token reference",
+          "href": "https://github.com/openvetta/vetta-official-marketplace/tree/main/abilities/plugins/vetta-theme-pack"
+        }
+      ]
+    }
+  ]
+}

@@ -52,5 +52,6 @@
       "label": "%theme.highContrast%",
       "path": "themes/high-contrast.json"
     }
-  ]
+  ],
+  "icon": "assets/icon.png"
 }

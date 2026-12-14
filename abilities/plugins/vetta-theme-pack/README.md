@@ -23,9 +23,13 @@ Included palettes:
 plugin.json      # identity + themes[] (no entry, no moduleFederation)
 themes/*.json    # light / dark token subsets
 locales/         # %plugin.name%, %plugin.description% and theme labels
-ability.json     # marketplace card and detail
-detail*.json     # detail page, English + zh override
+ability.json     # marketplace card and detail entry
+presentation/    # detail page (English + zh) and its banner image
+assets/icon.png  # card and plugin-list icon
 ```
+
+`presentation/` is the directory `vetta-plugin pack` ships alongside `ability.json`, so a locally
+installed build renders the same detail page as the marketplace listing.
 
 ## Commands
 

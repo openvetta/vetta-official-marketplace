@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "外观",
+      "title": "九套经典配色，选中即用",
+      "description": "GitHub、Nord、Ayu、Tokyo Night、德古拉、One Dark Pro、Monokai、Gruvbox 与高对比，已按 Vetta 的设计令牌移植，每套都带浅色与深色。",
+      "badges": [
+        "九套配色",
+        "浅色与深色",
+        "零配置"
+      ]
+    },
+    {
+      "type": "image",
+      "src": "presentation/assets/hero.svg",
+      "alt": "九套配色",
+      "caption": "在「设置 → 外观 → 配色主题」里挑选。"
+    },
+    {
+      "type": "feature-grid",
+      "items": [
+        {
+          "title": "两侧都齐",
+          "description": "每套配色跟随你的明暗模式，不会强制锁在一种。",
+          "icon": "solar:sun-2-linear"
+        },
+        {
+          "title": "只改颜色",
+          "description": "字体、终端配色、代码高亮与布局都保持原样。",
+          "icon": "solar:palette-linear"
+        },
+        {
+          "title": "无需配置",
+          "description": "没有代码、没有权限，也没有单独的设置页。",
+          "icon": "solar:check-circle-linear"
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "安装插件",
+          "description": "装完就能在配色主题里看到，不用重启。"
+        },
+        {
+          "title": "挑一套",
+          "description": "设置 → 外观 → 配色主题，与内置主题并排。"
+        },
+        {
+          "title": "随时切明暗",
+          "description": "每套配色在浅色与深色下保持同一套色相。"
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "content": "主题只改颜色、圆角与阴影；不能注入 CSS、替换组件，也不动字体与终端配色。"
+    },
+    {
+      "type": "links",
+      "items": [
+        {
+          "label": "配色说明与令牌参考",
+          "href": "https://github.com/openvetta/vetta-official-marketplace/tree/main/abilities/plugins/vetta-theme-pack"
+        }
+      ]
+    }
+  ]
+}

@@ -3,10 +3,10 @@
   "type": "plugin",
   "slug": "vetta-theme-pack",
   "version": "1.0.0",
-  "icon": "solar:palette-bold",
+  "icon": "assets/icon.png",
   "detail": {
     "format": "blocks",
-    "path": "detail.json",
+    "path": "presentation/detail.json",
     "fallback": "README.md",
     "meta": [
       {
@@ -16,7 +16,7 @@
     ],
     "i18n": {
       "zh": {
-        "path": "detail.zh.json",
+        "path": "presentation/detail.zh.json",
         "meta": [
           {
             "label": "文档",
