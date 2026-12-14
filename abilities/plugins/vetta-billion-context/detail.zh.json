@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "长会话上下文压缩",
+      "title": "让长对话始终待在模型的上下文窗口里",
+      "description": "Billion Context 在你的电脑上运行一个压缩服务。为你在 Vetta 里已经在用的模型服务商打开它，会话变长时，较早的对话会在请求抵达模型前被折叠起来，而 Vetta 里的每条消息都原样保留。",
+      "badges": ["本地运行", "沿用已配置的服务商", "固定版本"]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "content": "Billion Context 是 ranxianglei 的开源项目，采用 MIT 许可并附出处标注条款。本插件使用 billion-context 与 acp-kernel：https://github.com/ranxianglei/billion-context 、https://github.com/ranxianglei/acp-kernel 。"
+    },
+    {
+      "type": "feature-grid",
+      "items": [
+        {
+          "icon": "solar:minimize-square-bold",
+          "title": "长会话自动压缩",
+          "description": "服务让模型把较早的对话折叠成简短笔记，需要细节时再展开。它接管某个服务商期间，Vetta 自带的自动压缩会让开，两者不会互相冲突。"
+        },
+        {
+          "icon": "solar:key-bold",
+          "title": "每个服务商一个开关",
+          "description": "这里列出你在 Vetta 里配置好的服务商。打开一个，照常选原来的模型即可，模型选择器里不会多出新条目。API Key 仍由 Vetta 保管。"
+        },
+        {
+          "icon": "solar:server-minimalistic-bold",
+          "title": "本地运行，不自动更新",
+          "description": "服务运行在 Vetta 分配的本机回环端口上。市场固定了它的确切文件，自更新、公告与更新说明检查均已关闭。服务停止时，请求直接发给服务商。"
+        },
+        {
+          "icon": "solar:chart-square-bold",
+          "title": "看得到省了多少",
+          "description": "侧边栏里的 Billion Context 页面显示已发送和已节省的 Token、最近的对话，也能打开服务自带的完整面板。"
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "先在 Vetta 里添加服务商",
+          "description": "任何用 API Key 接入、走 OpenAI Chat Completions、OpenAI Responses 或 Anthropic Messages 协议的服务商都可以。订阅账号登录和 Google Gemini 暂不支持。"
+        },
+        {
+          "title": "打开 Billion Context",
+          "description": "从侧边栏打开，或从本页打开。"
+        },
+        {
+          "title": "打开服务商的开关",
+          "description": "第一次打开时 Vetta 会请你确认。随插件附带的服务会被安装并启动，无需下载。"
+        },
+        {
+          "title": "照常使用",
+          "description": "继续用原来的模型。服务运行期间，长对话会被压缩。"
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "content": "开启的服务商的请求会先经过你电脑上的服务，它会改写发给服务商的对话内容，你的 API Key 也会经它转交给服务商。费用仍由服务商照常计算。服务启动时会读取 models.dev 的公开模型目录；打开它的完整面板时，还会从 GitHub 加载项目的更新日志与博客。不会下载任何更新。"
+    },
+    {
+      "type": "links",
+      "items": [
+        { "label": "GitHub 上的 Billion Context", "href": "https://github.com/ranxianglei/billion-context" },
+        { "label": "GitHub 上的 acp-kernel", "href": "https://github.com/ranxianglei/acp-kernel" }
+      ]
+    }
+  ]
+}

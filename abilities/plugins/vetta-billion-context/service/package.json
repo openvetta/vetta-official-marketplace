@@ -1,0 +1,9 @@
+{
+  "name": "@vetta-marketplace/vetta-billion-context-service",
+  "private": true,
+  "type": "module",
+  "description": "Lockfile-pinned billion-context runtime. Packaged into billion-context-service.zip by ../scripts/build-service.mjs.",
+  "dependencies": {
+    "billion-context": "0.1.219"
+  }
+}

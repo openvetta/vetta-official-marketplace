@@ -91,6 +91,47 @@
       "minAppVersion": "0.5.59"
     },
     {
+      "type": "plugin",
+      "slug": "vetta-billion-context",
+      "name": "Billion Context",
+      "description": "Compress long conversations for the model providers you already use in Vetta, with a service that runs on your computer, so they stay within the model's context window.",
+      "version": "0.2.0",
+      "configVersion": 1,
+      "license": "MIT",
+      "author": "Vetta / ranxianglei",
+      "category": "Development",
+      "categoryI18n": {
+        "zh": "开发",
+        "en": "Development"
+      },
+      "tags": [
+        "context",
+        "compression",
+        "proxy",
+        "models",
+        "gateway"
+      ],
+      "detail": {
+        "i18n": {
+          "zh": {
+            "name": "Billion Context",
+            "description": "用在你电脑上运行的服务，为 Vetta 里已配置的模型服务商压缩长对话，让它们保持在模型的上下文窗口之内。",
+            "tags": [
+              "上下文",
+              "压缩",
+              "代理",
+              "模型",
+              "网关"
+            ]
+          }
+        }
+      },
+      "source": {
+        "path": "abilities/plugins/vetta-billion-context"
+      },
+      "minAppVersion": "0.6.50"
+    },
+    {
       "type": "mcp",
       "slug": "notion",
       "name": "Notion",

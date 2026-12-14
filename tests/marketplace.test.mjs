@@ -606,6 +606,46 @@ test("Xiaohongshu plugin owns its managed service, account UI and service-backed
   assert.doesNotMatch(qrSource, /createQrCode/);
 });
 
+test("Billion Context runs a pinned, self-contained proxy and credits its author on every user-facing surface", () => {
+  const ability = bySlug.get("vetta-billion-context");
+  assert.equal(ability?.type, "plugin");
+  assert.equal(ability.minAppVersion, "0.6.50");
+  assert.deepEqual(ability.categoryI18n, { zh: "开发", en: "Development" });
+  assert.ok(ability.detail.i18n.zh.name.trim() && ability.detail.i18n.zh.description.trim());
+  const directory = packageFile(root, ability.source.path);
+  const plugin = readJson(packageFile(directory, "plugin.json"));
+  assert.equal(plugin.id, "vetta-billion-context");
+  assert.equal(plugin.version, ability.version);
+  assert.equal(ability.version, "0.2.0");
+  for (const file of ["package.json", "ability.json"]) assert.equal(readJson(packageFile(directory, file)).version, ability.version, file);
+  assert.equal(readJson(packageFile(directory, "package-lock.json")).packages[""].version, ability.version);
+  assert.equal(plugin.pluginApiVersion, "^2.19.0");
+  // Routes providers the user already configured; no provider of its own, no API keys in plugin hands.
+  assert.deepEqual([...plugin.permissions].sort(), [
+    "models.gateway", "shell.openExternal", "storage.read", "storage.write", "ui.slot.ability-detail", "ui.slot.workspace-view"
+  ]);
+  assert.equal("network" in plugin, false);
+  assert.equal("agent" in plugin, false);
+  const [service] = plugin.providers.services;
+  assert.equal(service.runtime.kind, "host-node");
+  assert.equal(service.runtime.entry, "service/node_modules/billion-context/dist/index.js");
+  assert.deepEqual(service.process.args.slice(-1), ["--no-auto-update"]);
+  assert.equal(service.process.env.XDG_CONFIG_HOME, "${VETTA_SERVICE_DATA_DIR}/config");
+  const archive = readFileSync(packageFile(directory, "service/billion-context-service.zip"));
+  const digest = createHash("sha256").update(archive).digest("hex");
+  for (const [platform, definition] of Object.entries(service.runtime.platforms)) {
+    assert.deepEqual(definition.artifacts, [{ sha256: digest, archive: "zip", destination: "service" }], platform);
+  }
+  const lock = readJson(packageFile(directory, "service/package-lock.json"));
+  assert.equal(lock.packages["node_modules/billion-context"].version, "0.1.219");
+  for (const file of ["README.md", "detail.json", "detail.zh.json", "LICENSE"]) {
+    assert.match(readFileSync(packageFile(directory, file), "utf8"), /https:\/\/github\.com\/ranxianglei\/billion-context/u, file);
+  }
+  const constants = readFileSync(packageFile(directory, "src/constants.ts"), "utf8");
+  assert.match(constants, /https:\/\/github\.com\/ranxianglei\/billion-context"/u);
+  assert.match(constants, /https:\/\/github\.com\/ranxianglei\/acp-kernel"/u);
+});
+
 test("only the Zhihu bundle is independently listed; both members retain bilingual metadata and stable identities", () => {
   const listed = new Set(catalog.abilities.map((ability) => ability.slug));
   assert.equal(listed.has("zhihu-research"), true);

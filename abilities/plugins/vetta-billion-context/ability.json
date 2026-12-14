@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "type": "plugin",
+  "slug": "vetta-billion-context",
+  "version": "0.2.0",
+  "icon": "assets/icon.png",
+  "detail": {
+    "format": "blocks",
+    "path": "detail.json",
+    "meta": [
+      {
+        "key": "repository",
+        "value": "https://github.com/ranxianglei/billion-context"
+      },
+      {
+        "key": "license",
+        "value": "https://github.com/ranxianglei/billion-context/blob/master/LICENSE"
+      }
+    ],
+    "i18n": {
+      "zh": {
+        "path": "detail.zh.json"
+      }
+    }
+  }
+}

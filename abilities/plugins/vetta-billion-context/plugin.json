@@ -1,0 +1,127 @@
+{
+  "id": "vetta-billion-context",
+  "name": "%name%",
+  "version": "0.2.0",
+  "icon": "assets/icon.png",
+  "pluginApiVersion": "^2.19.0",
+  "entry": "dist/mf-manifest.json",
+  "styles": [
+    "dist/style.css"
+  ],
+  "moduleFederation": {
+    "remoteName": "vetta_billion_context",
+    "expose": "./plugin"
+  },
+  "permissions": [
+    "ui.slot.ability-detail",
+    "ui.slot.workspace-view",
+    "models.gateway",
+    "storage.read",
+    "storage.write",
+    "shell.openExternal"
+  ],
+  "providers": {
+    "services": [
+      {
+        "id": "proxy",
+        "runtime": {
+          "kind": "host-node",
+          "version": "0.1.219+vetta.1",
+          "entry": "service/node_modules/billion-context/dist/index.js",
+          "platforms": {
+            "win32-x64": {
+              "executable": "service/node_modules/billion-context/dist/index.js",
+              "artifacts": [
+                {
+                  "sha256": "92b09b1c383bdba00198c0a9ec91617884413c8f22c9c3188aa1d1dcf9e4b3f3",
+                  "archive": "zip",
+                  "destination": "service"
+                }
+              ]
+            },
+            "win32-arm64": {
+              "executable": "service/node_modules/billion-context/dist/index.js",
+              "artifacts": [
+                {
+                  "sha256": "92b09b1c383bdba00198c0a9ec91617884413c8f22c9c3188aa1d1dcf9e4b3f3",
+                  "archive": "zip",
+                  "destination": "service"
+                }
+              ]
+            },
+            "darwin-x64": {
+              "executable": "service/node_modules/billion-context/dist/index.js",
+              "artifacts": [
+                {
+                  "sha256": "92b09b1c383bdba00198c0a9ec91617884413c8f22c9c3188aa1d1dcf9e4b3f3",
+                  "archive": "zip",
+                  "destination": "service"
+                }
+              ]
+            },
+            "darwin-arm64": {
+              "executable": "service/node_modules/billion-context/dist/index.js",
+              "artifacts": [
+                {
+                  "sha256": "92b09b1c383bdba00198c0a9ec91617884413c8f22c9c3188aa1d1dcf9e4b3f3",
+                  "archive": "zip",
+                  "destination": "service"
+                }
+              ]
+            },
+            "linux-x64": {
+              "executable": "service/node_modules/billion-context/dist/index.js",
+              "artifacts": [
+                {
+                  "sha256": "92b09b1c383bdba00198c0a9ec91617884413c8f22c9c3188aa1d1dcf9e4b3f3",
+                  "archive": "zip",
+                  "destination": "service"
+                }
+              ]
+            },
+            "linux-arm64": {
+              "executable": "service/node_modules/billion-context/dist/index.js",
+              "artifacts": [
+                {
+                  "sha256": "92b09b1c383bdba00198c0a9ec91617884413c8f22c9c3188aa1d1dcf9e4b3f3",
+                  "archive": "zip",
+                  "destination": "service"
+                }
+              ]
+            }
+          }
+        },
+        "process": {
+          "args": [
+            "--port",
+            "${VETTA_SERVICE_PORT}",
+            "--host",
+            "127.0.0.1",
+            "--config",
+            "${VETTA_SERVICE_DATA_DIR}/config/billion-context/billion-context.json",
+            "--no-auto-update"
+          ],
+          "env": {
+            "XDG_CONFIG_HOME": "${VETTA_SERVICE_DATA_DIR}/config",
+            "XDG_DATA_HOME": "${VETTA_SERVICE_DATA_DIR}/data",
+            "XDG_STATE_HOME": "${VETTA_SERVICE_DATA_DIR}/state",
+            "XDG_CACHE_HOME": "${VETTA_SERVICE_CACHE_DIR}",
+            "ACP_AUTO_UPDATE": "0",
+            "BILI_ADVISORY_CHECK": "0",
+            "BILI_RELEASE_NOTES_CHECK": "0",
+            "BILI_SQLITE_AUTO_DOWNLOAD": "0",
+            "BILI_CONFLICT_SCAN": "0",
+            "BILI_ANNOUNCEMENTS_URL": "http://127.0.0.1:${VETTA_SERVICE_PORT}/__bili/remote-notices-disabled"
+          }
+        },
+        "health": {
+          "path": "/__bili/health",
+          "timeoutMs": 60000
+        }
+      }
+    ]
+  },
+  "description": "%description%",
+  "author": "Vetta / ranxianglei",
+  "defaultLocale": "en"
+}
