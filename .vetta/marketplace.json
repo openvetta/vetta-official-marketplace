@@ -188,6 +188,66 @@
       ]
     },
     {
+      "type": "plugin",
+      "slug": "vetta-billion-context",
+      "name": "Billion Context",
+      "description": "Compress long conversations for the model providers you already use in Vetta, with a service that runs on your computer, so they stay within the model's context window.",
+      "version": "0.2.0",
+      "configVersion": 1,
+      "license": "MIT",
+      "author": "Vetta / ranxianglei",
+      "category": "Development",
+      "categoryI18n": {
+        "zh": "开发",
+        "en": "Development"
+      },
+      "tags": [
+        "context",
+        "compression",
+        "proxy",
+        "models",
+        "gateway"
+      ],
+      "detail": {
+        "i18n": {
+          "zh": {
+            "name": "Billion Context",
+            "description": "用在你电脑上运行的服务，为 Vetta 里已配置的模型服务商压缩长对话，让它们保持在模型的上下文窗口之内。",
+            "tags": [
+              "上下文",
+              "压缩",
+              "代理",
+              "模型",
+              "网关"
+            ]
+          }
+        }
+      },
+      "source": {
+        "path": "abilities/plugins/vetta-billion-context"
+      },
+      "releases": [
+        {
+          "version": "0.2.0",
+          "minAppVersion": "0.6.50",
+          "pluginApiVersion": "^2.19.0",
+          "permissions": [
+            "ui.slot.ability-detail",
+            "ui.slot.workspace-view",
+            "models.gateway",
+            "storage.read",
+            "storage.write",
+            "shell.openExternal"
+          ],
+          "commands": [],
+          "artifact": {
+            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-vetta-billion-context/vetta-billion-context-0.2.0.vettapkg",
+            "sha256": "9f8cf6485b708ec3a8d9d7254593e820b80bea2d6124214bab6c060648a65b7d"
+          }
+        }
+      ]
+    },
+    {
       "type": "mcp",
       "slug": "notion",
       "name": "Notion",
@@ -1703,5 +1763,5 @@
       ]
     }
   ],
-  "marketplaceVersion": "2026.12.14-1"
+  "marketplaceVersion": "2026.12.14-2"
 }
