@@ -24,7 +24,7 @@
         {
           "icon": "solar:key-bold",
           "title": "Your model, via Billion Context",
-          "description": "Add an upstream with its API address, protocol and key. It appears in the model picker as “<name> · Billion Context”, next to the original."
+          "description": "Add a model provider you already use with its API address, protocol and key. It appears in the model picker as “<name> · Billion Context”, next to the original."
         },
         {
           "icon": "solar:server-minimalistic-bold",
@@ -43,11 +43,11 @@
       "items": [
         {
           "title": "Install and start",
-          "description": "Open this page and add your first upstream. Vetta installs the bundled proxy and starts it; no download is needed."
+          "description": "Open this page and add your first provider. Vetta installs the bundled proxy and starts it; no download is needed."
         },
         {
-          "title": "Add an upstream",
-          "description": "Enter a name, the API protocol, the base URL and your API key, then list the models. Use “Fetch models” when the upstream offers a model list."
+          "title": "Add a provider",
+          "description": "Enter a name, the API protocol, the base URL and your API key, then list the models. Use “Fetch models” when the provider offers a model list."
         },
         {
           "title": "Set each model's context window",
@@ -62,7 +62,7 @@
     {
       "type": "callout",
       "tone": "warning",
-      "content": "Requests to these models pass through a proxy on your computer, which rewrites the conversation it sends upstream. You need your own API access and are billed by your provider as usual. The proxy reads a public model price table from models.dev, and opening its dashboard also loads the project's changelog and blog from GitHub. No update is ever downloaded."
+      "content": "Requests to these models pass through a proxy on your computer, which rewrites the conversation it sends to your provider. You need your own API access and are billed by your provider as usual. The proxy reads a public model price table from models.dev, and opening its dashboard also loads the project's changelog and blog from GitHub. No update is ever downloaded."
     },
     {
       "type": "links",

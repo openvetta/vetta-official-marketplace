@@ -24,7 +24,7 @@
         {
           "icon": "solar:key-bold",
           "title": "你的模型，经 Billion Context 使用",
-          "description": "填写上游的 API 地址、协议和密钥，它会以「<名称> · Billion Context」出现在模型选择器里，与原模型并列。"
+          "description": "填写你在用的模型服务商的 API 地址、协议和密钥，它会以「<名称> · Billion Context」出现在模型选择器里，与原模型并列。"
         },
         {
           "icon": "solar:server-minimalistic-bold",
@@ -43,11 +43,11 @@
       "items": [
         {
           "title": "安装并启动",
-          "description": "打开本页并添加第一个上游，Vetta 会安装随插件附带的代理并启动它，无需下载。"
+          "description": "打开本页并添加第一个服务商，Vetta 会安装随插件附带的代理并启动它，无需下载。"
         },
         {
-          "title": "添加上游",
-          "description": "填写名称、接口协议、接口地址和 API Key，再列出模型。上游提供模型列表时，可以用「获取模型列表」。"
+          "title": "添加服务商",
+          "description": "填写名称、接口协议、接口地址和 API Key，再列出模型。服务商提供模型列表时，可以用「获取模型列表」。"
         },
         {
           "title": "设置每个模型的上下文窗口",
@@ -62,7 +62,7 @@
     {
       "type": "callout",
       "tone": "warning",
-      "content": "这些模型的请求会先经过你电脑上的代理，代理会改写发往上游的对话内容。你需要自己的 API 权限，费用仍由服务商照常计算。代理会读取 models.dev 的公开模型价格表；打开它的仪表盘时，还会从 GitHub 加载项目的更新日志与博客。不会下载任何更新。"
+      "content": "这些模型的请求会先经过你电脑上的代理，代理会改写发给服务商的对话内容。你需要自己的 API 权限，费用仍由服务商照常计算。代理会读取 models.dev 的公开模型价格表；打开它的仪表盘时，还会从 GitHub 加载项目的更新日志与博客。不会下载任何更新。"
     },
     {
       "type": "links",
