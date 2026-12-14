@@ -1,6 +1,6 @@
 {
   "plugin.name": "Vetta Theme Pack",
-  "plugin.description": "Eight classic palettes for Vetta — GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro, Monokai and Gruvbox — each with a light and a dark side.",
+  "plugin.description": "Nine classic palettes for Vetta — GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro, Monokai, Gruvbox and High Contrast — each with a light and a dark side.",
   "theme.github": "GitHub",
   "theme.nord": "Nord",
   "theme.ayu": "Ayu",
@@ -8,5 +8,6 @@
   "theme.dracula": "Dracula",
   "theme.oneDarkPro": "One Dark Pro",
   "theme.monokai": "Monokai",
-  "theme.gruvbox": "Gruvbox"
+  "theme.gruvbox": "Gruvbox",
+  "theme.highContrast": "High Contrast"
 }

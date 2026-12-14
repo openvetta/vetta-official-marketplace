@@ -46,6 +46,11 @@
       "id": "gruvbox",
       "label": "%theme.gruvbox%",
       "path": "themes/gruvbox.json"
+    },
+    {
+      "id": "high-contrast",
+      "label": "%theme.highContrast%",
+      "path": "themes/high-contrast.json"
     }
   ]
 }

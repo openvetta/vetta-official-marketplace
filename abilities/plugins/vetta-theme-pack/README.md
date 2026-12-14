@@ -15,6 +15,7 @@ Included palettes:
 | `one-dark-pro` | One Dark Pro | light + dark |
 | `monokai` | Monokai | light + dark |
 | `gruvbox` | Gruvbox | light + dark |
+| `high-contrast` | High Contrast | light + dark |
 
 ## Layout
 

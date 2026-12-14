@@ -4,10 +4,10 @@
     {
       "type": "hero",
       "eyebrow": "Appearance",
-      "title": "Eight classics on the Color theme list",
-      "description": "GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro, Monokai and Gruvbox, ported to Vetta's own design tokens. Pick one in Settings → Appearance → Color theme, next to the built-in themes — no code, no permission, nothing to configure.",
+      "title": "Nine classics on the Color theme list",
+      "description": "GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro, Monokai, Gruvbox and High Contrast, ported to Vetta's own design tokens. Pick one in Settings → Appearance → Color theme — no code, no permission, nothing to configure.",
       "badges": [
-        "Eight themes",
+        "Nine themes",
         "Light and dark",
         "No setup"
       ]
@@ -56,6 +56,11 @@
           "icon": "solar:sunset-bold"
         },
         {
+          "title": "High Contrast",
+          "description": "VS Code's accessibility pair in pure black, white and gray: inverted primary buttons, hairline borders, a 4px radius and no color accents at all.",
+          "icon": "solar:contrast-bold"
+        },
+        {
           "title": "Only the colors move",
           "description": "Your layout, fonts, terminal colors and sidebar stay exactly as they are. A theme that leaves a token out keeps Vetta's default for it.",
           "icon": "solar:palette-linear"
@@ -79,11 +84,11 @@
         },
         {
           "title": "Pick a palette in Appearance",
-          "description": "Settings → Appearance → Color theme lists all eight palettes with the plugin name next to them."
+          "description": "Settings → Appearance → Color theme lists all nine palettes with the plugin name next to them."
         },
         {
           "title": "Keep the side you want",
-          "description": "All eight ship a light and a dark side and follow your light/dark mode, so switching modes keeps the palette instead of falling back to the default theme."
+          "description": "All nine ship a light and a dark side and follow your light/dark mode, so switching modes keeps the palette instead of falling back to the default theme."
         }
       ]
     },
@@ -122,6 +127,10 @@
         {
           "label": "Gruvbox for VS Code",
           "href": "https://github.com/jdinhify/vscode-theme-gruvbox"
+        },
+        {
+          "label": "High Contrast (VS Code built-in)",
+          "href": "https://github.com/microsoft/vscode/tree/main/extensions/theme-defaults"
         }
       ]
     }

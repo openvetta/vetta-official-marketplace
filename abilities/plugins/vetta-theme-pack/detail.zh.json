@@ -4,10 +4,10 @@
     {
       "type": "hero",
       "eyebrow": "外观",
-      "title": "八组经典配色，就在配色主题列表里",
-      "description": "GitHub、Nord、Ayu、Tokyo Night、德古拉、One Dark Pro、Monokai 与 Gruvbox 已按 Vetta 自己的设计令牌移植好。在「设置 → 外观 → 配色主题」里与内置主题并排挑选，不需要代码、不需要权限，也没有额外配置。",
+      "title": "九组经典配色，就在配色主题列表里",
+      "description": "GitHub、Nord、Ayu、Tokyo Night、德古拉、One Dark Pro、Monokai、Gruvbox 与高对比已按 Vetta 自己的设计令牌移植好。在「设置 → 外观 → 配色主题」里与内置主题并排挑选，不需要代码、不需要权限，也没有额外配置。",
       "badges": [
-        "八套主题",
+        "九套主题",
         "浅色与深色",
         "零配置"
       ]
@@ -56,6 +56,11 @@
           "icon": "solar:sunset-bold"
         },
         {
+          "title": "高对比",
+          "description": "VS Code 的无障碍主题对，只用黑白灰：主按钮反色、细边框、4px 圆角，不带任何彩色强调。",
+          "icon": "solar:contrast-bold"
+        },
+        {
           "title": "只换颜色",
           "description": "布局、字体、终端配色与侧边栏都保持原样；主题没写的令牌一律沿用 Vetta 默认主题的值。",
           "icon": "solar:palette-linear"
@@ -79,11 +84,11 @@
         },
         {
           "title": "在「外观」里挑一套",
-          "description": "设置 → 外观 → 配色主题，列表里会有八套配色，并注明来自这个插件。"
+          "description": "设置 → 外观 → 配色主题，列表里会有九套配色，并注明来自这个插件。"
         },
         {
           "title": "留在你想用的明暗上",
-          "description": "八套都带浅色与深色两侧，跟随你的明暗模式：切模式仍用同一套配色，不会回落默认主题。"
+          "description": "九套都带浅色与深色两侧，跟随你的明暗模式：切模式仍用同一套配色，不会回落默认主题。"
         }
       ]
     },
@@ -122,6 +127,10 @@
         {
           "label": "Gruvbox for VS Code",
           "href": "https://github.com/jdinhify/vscode-theme-gruvbox"
+        },
+        {
+          "label": "高对比（VS Code 内置）",
+          "href": "https://github.com/microsoft/vscode/tree/main/extensions/theme-defaults"
         }
       ]
     }

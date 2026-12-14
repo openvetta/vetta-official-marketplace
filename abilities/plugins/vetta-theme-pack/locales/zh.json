@@ -1,6 +1,6 @@
 {
   "plugin.name": "Vetta 主题包扩展",
-  "plugin.description": "GitHub、Nord、Ayu、Tokyo Night、德古拉、One Dark Pro、Monokai 与 Gruvbox 八组经典配色，每套都带浅色与深色。",
+  "plugin.description": "GitHub、Nord、Ayu、Tokyo Night、德古拉、One Dark Pro、Monokai、Gruvbox 与高对比九组配色，每套都带浅色与深色。",
   "theme.github": "GitHub",
   "theme.nord": "Nord",
   "theme.ayu": "Ayu",
@@ -8,5 +8,6 @@
   "theme.dracula": "德古拉",
   "theme.oneDarkPro": "One Dark Pro",
   "theme.monokai": "Monokai",
-  "theme.gruvbox": "Gruvbox"
+  "theme.gruvbox": "Gruvbox",
+  "theme.highContrast": "高对比"
 }
