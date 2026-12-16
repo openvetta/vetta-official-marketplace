@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "type": "skill",
+  "slug": "bug-report",
+  "version": "1.0.0",
+  "icon": "assets/icon.png",
+  "detail": {
+    "format": "blocks",
+    "path": "detail.json",
+    "fallback": "SKILL.md",
+    "meta": [
+      {
+        "label": "Issue tracker",
+        "value": "https://github.com/openvetta/open-vetta/issues"
+      },
+      {
+        "key": "license",
+        "value": "MIT"
+      }
+    ],
+    "i18n": {
+      "zh": {
+        "path": "detail.zh.json",
+        "name": "问题反馈",
+        "description": "在对话里说明你遇到的问题，让 Vetta 整理成清晰的 GitHub issue 并在你确认后提交。",
+        "tags": [
+          "问题反馈",
+          "bug",
+          "GitHub",
+          "issue"
+        ]
+      }
+    }
+  },
+  "name": "Bug Report",
+  "description": "Describe a problem in chat and have Vetta draft, check and submit a clear bug report to the official Open Vetta issue tracker.",
+  "configVersion": 1,
+  "license": "MIT",
+  "author": "Vetta",
+  "category": "Support",
+  "categoryI18n": {
+    "zh": "支持",
+    "en": "Support"
+  },
+  "tags": [
+    "bug",
+    "issue",
+    "github",
+    "feedback",
+    "support"
+  ]
+}
