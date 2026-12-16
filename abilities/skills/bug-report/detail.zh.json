@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "在 VETTA 里反馈问题",
+      "title": "用对话报 bug，不用自己写 issue",
+      "description": "说明遇到的问题，Vetta 会先查有没有重复报告，再把你的描述整理成清晰的 GitHub issue，经你确认后用 GitHub CLI 提交。",
+      "badges": [
+        "对话整理草稿",
+        "先查重复",
+        "确认后才提交"
+      ]
+    },
+    {
+      "type": "showcase",
+      "showcase": {
+        "template": "chat-thread",
+        "brand_name": "Vetta",
+        "user_prompt": "每次打开超过 100 页的大 PDF，Vetta 都会卡死。我用的是 macOS 官方安装包。",
+        "assistant_reply": "我会把它整理成可复现的 bug 报告，先在 GitHub 上查有没有相似 issue，再把完整草稿给你确认，确认之后才提交。"
+      }
+    },
+    {
+      "type": "feature-grid",
+      "title": "从一段描述变成有用的报告",
+      "items": [
+        {
+          "title": "按模板整理内容",
+          "description": "Vetta 会根据对话补全仓库 bug 模板里的现象、复现步骤、期望行为和运行环境。",
+          "icon": "solar:document-text-linear"
+        },
+        {
+          "title": "先搜索已有 issue",
+          "description": "提交前会列出相似的 open issue，避免重复报告。",
+          "icon": "solar:magnifer-linear"
+        },
+        {
+          "title": "由你确认最终内容",
+          "description": "只有你确认了标题和正文才会提交，并提醒先去掉密钥和隐私信息。",
+          "icon": "solar:shield-check-bold"
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "title": "怎么提交反馈",
+      "items": [
+        {
+          "title": "描述问题",
+          "description": "说清楚发生了什么、期望怎样以及如何复现。缺少的 Vetta 版本、安装方式或平台，Vetta 会追问。"
+        },
+        {
+          "title": "检查草稿",
+          "description": "确认标题和正文里没有 token、cookie 或私有文件。"
+        },
+        {
+          "title": "确认并提交",
+          "description": "Vetta 用你的 GitHub 登录把 issue 提交到 github.com/openvetta/open-vetta。如果没有 GitHub CLI，会先询问你，再帮你安装，并给出登录链接和验证码，点一下就能授权。"
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "需要准备什么",
+      "content": "一个 GitHub 账号和 GitHub CLI（gh）。Vetta 会在征得同意后帮你安装 gh，并通过可点击的 GitHub 链接登录——不需要打开终端，也不需要在对话里提供 token。这个版本不会上传诊断包，只粘贴你检查过的日志片段。用法问题和功能建议请去 GitHub Discussions，安全问题请走私密 advisory 页面，不要公开发 issue。"
+    },
+    {
+      "type": "links",
+      "title": "在 GitHub 上查看 Open Vetta",
+      "items": [
+        {
+          "label": "已有 issue",
+          "href": "https://github.com/openvetta/open-vetta/issues"
+        },
+        {
+          "label": "Discussions",
+          "href": "https://github.com/openvetta/open-vetta/discussions"
+        },
+        {
+          "label": "报告安全问题",
+          "href": "https://github.com/openvetta/open-vetta/security/advisories/new"
+        }
+      ]
+    }
+  ]
+}
