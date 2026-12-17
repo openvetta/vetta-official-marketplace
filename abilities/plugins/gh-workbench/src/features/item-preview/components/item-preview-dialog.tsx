@@ -34,6 +34,7 @@ export function ItemPreviewDialog({ deps, request, viewer }: { deps: WorkbenchDe
                   ? "pr-draft"
                   : "pr";
     const kinds = handoffKinds(item, viewer);
+    const isIssue = item.kind === "issue";
 
     return (
         <ModalDialog
@@ -47,7 +48,7 @@ export function ItemPreviewDialog({ deps, request, viewer }: { deps: WorkbenchDe
             bodyClassName="px-4"
             footer={
                 <div className="flex w-full flex-wrap items-center gap-2">
-                    <span className="mr-1 text-[11px] text-muted-foreground">{t("preview.askAi")}</span>
+                    <span className="mr-1 text-[11px] text-muted-foreground">{t(isIssue ? "handoff.issue.lead" : "preview.askAi")}</span>
                     {kinds.map((kind) => (
                         <Button
                             key={kind}
@@ -59,7 +60,7 @@ export function ItemPreviewDialog({ deps, request, viewer }: { deps: WorkbenchDe
                             }}
                         >
                             <Octicon name="sparkle" />
-                            {t(`handoff.${kind}`)}
+                            {t(isIssue ? `handoff.issue.${kind}` : `handoff.${kind}`)}
                         </Button>
                     ))}
                     <div className="ml-auto flex items-center gap-1.5">

@@ -17,7 +17,7 @@ A Vetta plugin that turns GitHub into a to-do list and hands any item to the AI 
 
 ## Hand-offs
 
-*Review with AI*, *Fix CI*, *Address review*, *Triage* and *Draft a reply* open a new conversation in the repository's local clone and send a brief with the item's link, author, branch, size, CI state and failing checks. Every brief tells the AI to produce drafts and wait for confirmation before posting, approving, merging, committing or pushing.
+*Review with AI*, *Fix CI*, *Address review* and *Draft a reply* on PRs, and *Diagnose*, *Draft a reply* and *Resolve* on issues (under "Let Vetta"), open a new conversation in the repository's local clone and send a brief with the item's link, author, branch, size, CI state and failing checks. Every brief tells the AI to produce drafts and wait for confirmation before posting, approving, merging, committing or pushing.
 
 Hand-offs always run inside a clone of the item's own repository — never in another repository's folder. Lookup order: the remembered folder (if it still is a clone of that repository) → a scan of Settings → *Code folders* → a guide dialog where the user either points at the existing clone (verified with `git remote`; a clone of a different repository is refused with the reason) or lets the workbench run `gh repo clone` into a chosen parent folder. The chosen folder is remembered; folders of conversations opened in a clone are learned automatically. A toast confirms which folder the conversation started in.
 

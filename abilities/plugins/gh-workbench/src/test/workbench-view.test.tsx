@@ -185,7 +185,7 @@ describe("GitHub Workbench page", () => {
         });
         await user.click(await screen.findByRole("button", { name: /NAT support/ }));
         const detail = await screen.findByRole("complementary", { name: en["detail.label"] });
-        await user.click(within(detail).getByRole("button", { name: en["handoff.triage"] }));
+        await user.click(within(detail).getByRole("button", { name: en["handoff.issue.triage"] }));
 
         const dialog = await screen.findByRole("dialog");
         await user.click(within(dialog).getByRole("radio", { name: new RegExp(en["location.mode.clone"]) }));

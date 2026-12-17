@@ -1,7 +1,7 @@
 import { isCiFailing, type WorkItem } from "./github-types";
 import type { ItemDetail } from "./item-detail";
 
-export type HandoffKind = "review" | "fix-ci" | "address-review" | "draft-reply" | "triage";
+export type HandoffKind = "review" | "fix-ci" | "address-review" | "draft-reply" | "triage" | "resolve";
 
 export interface HandoffInput {
     kind: HandoffKind;
@@ -18,7 +18,7 @@ const zh = (locale: string) => locale.toLowerCase().startsWith("zh");
 export function handoffKinds(item: WorkItem, viewer: string | null): HandoffKind[] {
     // Finished items only need a reply (e.g. answering a question after the fact).
     if (item.state !== "open") return ["draft-reply"];
-    if (item.kind === "issue") return ["triage", "draft-reply"];
+    if (item.kind === "issue") return ["triage", "draft-reply", "resolve"];
     const mine = viewer !== null && item.author === viewer;
     const kinds: HandoffKind[] = [];
     if (mine && isCiFailing(item.ci)) kinds.push("fix-ci");
@@ -147,7 +147,7 @@ export function buildHandoffPrompt(input: HandoffInput): string {
             guard = cn ? "只给草稿，不要发布，等我确认。" : "Draft only — do not post it until I confirm.";
             break;
         case "triage":
-            intro = cn ? `请帮我分诊 ${header}。` : `Please triage ${header}.`;
+            intro = cn ? `请帮我诊断 ${header}。` : `Please triage ${header}.`;
             steps.push(
                 ...(cn
                     ? [
@@ -164,6 +164,29 @@ export function buildHandoffPrompt(input: HandoffInput): string {
                       ]),
             );
             guard = cn ? "不要打标签、关闭或回复，等我确认。" : "Do not label, close or reply until I confirm.";
+            break;
+        case "resolve":
+            intro = cn ? `请处理 ${header}：修复问题或实现需求。` : `Please resolve ${header}: fix the bug or implement the request.`;
+            steps.push(
+                ...(cn
+                    ? [
+                          `用 \`gh issue view ${item.number} -R ${item.repo} --comments\` 读取内容和全部讨论，弄清期望的行为。信息不足、无法复现或不该修改时先停下，说明原因并附一份回复草稿。`,
+                          `用 \`git status\` 确认工作区干净，有未提交改动先告诉我，不要丢弃；然后基于默认分支的最新代码新建分支（例如 \`fix/issue-${item.number}\`）。`,
+                          "定位相关代码；如果是 bug，先复现，能写测试就先补一个会失败的测试。",
+                          "完成修改，并在本地运行相关测试或检查确认通过。",
+                          `总结根因、改动和测试结果，按仓库已有风格起草提交信息和 PR 标题、描述，描述里写上 \`Fixes #${item.number}\`。`,
+                      ]
+                    : [
+                          `Read it and the full discussion with \`gh issue view ${item.number} -R ${item.repo} --comments\` and work out the expected behavior. If it lacks information, cannot be reproduced or should not be changed, stop and explain why with a draft reply.`,
+                          `Check \`git status\` is clean; if there are uncommitted changes, tell me instead of discarding them. Then create a branch from the latest default branch (e.g. \`fix/issue-${item.number}\`).`,
+                          "Find the relevant code; for a bug, reproduce it first and add a failing test when practical.",
+                          "Make the change and run the relevant tests or checks locally to confirm.",
+                          `Summarize the root cause, the change and test results, and draft a commit message plus PR title and description in the repository's style, including \`Fixes #${item.number}\`.`,
+                      ]),
+            );
+            guard = cn
+                ? "提交、推送、创建 PR 或在 Issue 下回复前先给我看，等我确认。"
+                : "Show me before committing, pushing, opening a PR or replying on the issue, and wait for my confirmation.";
             break;
     }
 
