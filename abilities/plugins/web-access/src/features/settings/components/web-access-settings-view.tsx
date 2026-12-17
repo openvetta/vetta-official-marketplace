@@ -6,6 +6,7 @@ import {
   DEEPSEEK_SECRET_KEY,
   DEFAULT_SETTINGS,
   JINA_SECRET_KEY,
+  KEENABLE_SECRET_KEY,
   MAX_CHARS,
   MAX_RESULT_COUNT,
   MIN_CHARS,
@@ -92,6 +93,12 @@ export function WebAccessSettingsView({ store, call, notify }: WebAccessSettings
       label: t("provider.deepseek"),
       badge: t("settings.badge.key"),
       description: t("settings.search.deepseek.desc")
+    },
+    {
+      value: "keenable",
+      label: t("provider.keenable"),
+      badge: t("settings.badge.free"),
+      description: t("settings.search.keenable.desc")
     },
     {
       value: "searxng",
@@ -197,7 +204,8 @@ export function WebAccessSettingsView({ store, call, notify }: WebAccessSettings
                 { value: "auto", label: t("settings.fetch.mode.auto") },
                 { value: "direct", label: t("settings.fetch.mode.direct") },
                 { value: "jina", label: t("settings.fetch.mode.jina") },
-                { value: "deepseek", label: t("settings.fetch.mode.deepseek") }
+                { value: "deepseek", label: t("settings.fetch.mode.deepseek") },
+                { value: "keenable", label: t("settings.fetch.mode.keenable") }
               ]}
             />
           </SettingRow>
@@ -266,6 +274,15 @@ export function WebAccessSettingsView({ store, call, notify }: WebAccessSettings
             hint={t("settings.key.hint.deepseek")}
             secretKey={DEEPSEEK_SECRET_KEY}
             state={form.keys[DEEPSEEK_SECRET_KEY]}
+            onSave={form.saveKey}
+            onClear={form.clearKey}
+          />
+          <KeyRow
+            label={t("provider.keenable")}
+            hint={t("settings.key.hint.keenable")}
+            secretKey={KEENABLE_SECRET_KEY}
+            state={form.keys[KEENABLE_SECRET_KEY]}
+            optional
             onSave={form.saveKey}
             onClear={form.clearKey}
           />

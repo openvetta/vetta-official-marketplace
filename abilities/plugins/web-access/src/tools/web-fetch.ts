@@ -67,5 +67,6 @@ const READER_NOTES: Record<FetchOutcome["reader"], string> = {
   direct: "Read from the page itself.",
   exa: "Read through Exa's free reader because the page could not be read directly.",
   jina: "Read through Jina Reader because the page could not be read directly.",
-  deepseek: "Read through DeepSeek, the reader chosen in Web Access settings."
+  deepseek: "Read through DeepSeek, the reader chosen in Web Access settings.",
+  keenable: "Read through Keenable, the reader chosen in Web Access settings."
 };
