@@ -1,0 +1,69 @@
+{
+	"schemaVersion": 1,
+	"blocks": [
+		{
+			"type": "hero",
+			"title": "用一套统一标准创建、编辑和预览 PowerPoint 演示文稿",
+			"description": "让 Agent 按需求生成真正的 .pptx 和一份可继续编辑的 .deck.json 源文件，不离开 Vetta 就能逐页检查。",
+			"badges": ["14 种版式", "7 套主题与品牌色覆写", "可编辑源文件", "应用内预览"]
+		},
+		{
+			"type": "showcase",
+			"showcase": {
+				"template": "chat-over-canvas",
+				"canvas": "docs",
+				"user_prompt": "把我这份季度复盘笔记做成 6 页演示文稿，包含一页关键数据和一张图表，保存为 季度复盘.pptx。",
+				"assistant_reply": "已生成 季度复盘.pptx：封面、4 页正文（含数据页与柱状图）和结尾页，旁边保留可编辑的 季度复盘.deck.json。打开「PPT 工具箱」即可逐页预览。"
+			}
+		},
+		{
+			"type": "feature-grid",
+			"title": "可以做什么",
+			"items": [
+				{
+					"title": "一份标准覆盖所有页面",
+					"description": "封面、章节、要点、分栏、引用、表格、图片、数据、流程、卡片、图文、图表、图集与结尾共 14 种版式共用一套校验，支持 7 套内置主题或覆写品牌色。",
+					"icon": "solar:presentation-graph-linear"
+				},
+				{
+					"title": "先读再改，按页修订",
+					"description": "把演示文稿读回结构化 JSON，只改需要改的页面或字段；.deck.json 源文件让后续编辑不丢内容。外部生成的 .pptx 只做文本层读取，整份重排前必须得到你的明确同意。",
+					"icon": "solar:document-text-linear"
+				},
+				{
+					"title": "不离开 Vetta 就能看",
+					"description": "「PPT 工具箱」列出当前项目里的演示文稿，展示大纲，并按演示文稿自己的配色逐页预览。",
+					"icon": "solar:eye-linear"
+				},
+				{
+					"title": "不静默覆盖",
+					"description": "同名文件默认拒绝创建，只有你同意覆盖才写入；引用图片缺失时给出警告并生成占位，而不是产出损坏的文件。",
+					"icon": "solar:shield-check-linear"
+				}
+			]
+		},
+		{
+			"type": "steps",
+			"title": "开始使用",
+			"items": [
+				{
+					"title": "安装并启用",
+					"description": "从能力市场安装 PPT 工具箱，并允许它申请的文件读写与 Agent 工具权限。"
+				},
+				{
+					"title": "提出演示文稿需求",
+					"description": "在项目会话里说明主题和受众，或直接粘贴大纲，让 Agent 生成 .pptx 文件。"
+				},
+				{
+					"title": "检查并调整",
+					"description": "在侧边栏打开「PPT 工具箱」查看大纲与逐页预览，再告诉 Agent 要改哪一页或哪个字段。"
+				}
+			]
+		},
+		{
+			"type": "callout",
+			"tone": "info",
+			"content": "演示文稿会写进当前会话的工作目录，交付物是 .pptx 与旁边的 .deck.json 源文件。图片、图文与图集页引用的图片从项目里读取；外部生成的 PPTX 仅按文本层导入。"
+		}
+	]
+}

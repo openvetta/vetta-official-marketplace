@@ -1,0 +1,69 @@
+{
+	"schemaVersion": 1,
+	"blocks": [
+		{
+			"type": "hero",
+			"title": "Create, edit and preview PowerPoint decks from one standard",
+			"description": "Ask the agent for a presentation and get a real .pptx plus an editable .deck.json source, then review every page inside Vetta.",
+			"badges": ["14 slide layouts", "7 themes plus brand colors", "Editable source file", "Preview in the app"]
+		},
+		{
+			"type": "showcase",
+			"showcase": {
+				"template": "chat-over-canvas",
+				"canvas": "docs",
+				"user_prompt": "Turn my Q4 review notes into a six-page deck with a stats page and a chart, and save it as Q4-review.pptx.",
+				"assistant_reply": "Created Q4-review.pptx with a cover, four content pages (including stats and a bar chart) and a closing page. The editable source is Q4-review.deck.json; open PPT Toolbox to preview every slide."
+			}
+		},
+		{
+			"type": "feature-grid",
+			"title": "What you can do",
+			"items": [
+				{
+					"title": "One standard for every deck",
+					"description": "Cover, section, bullets, columns, quote, table, image, stats, process, cards, split, chart and gallery layouts share one validated schema, with seven built-in themes or a brand color override.",
+					"icon": "solar:presentation-graph-linear"
+				},
+				{
+					"title": "Read and revise safely",
+					"description": "Read a deck back as structured JSON, then change only the pages or fields that need it. A .deck.json source keeps your deck editable; foreign .pptx files are read as a text layer and never rearranged without your explicit agreement.",
+					"icon": "solar:document-text-linear"
+				},
+				{
+					"title": "See it without leaving Vetta",
+					"description": "PPT Toolbox lists the presentations in the current project, shows an outline and renders every page with the deck's own colors.",
+					"icon": "solar:eye-linear"
+				},
+				{
+					"title": "No silent overwrites",
+					"description": "Creating a deck with an existing name is refused unless you agree to overwrite it, and missing images produce a warning and a placeholder instead of a broken file.",
+					"icon": "solar:shield-check-linear"
+				}
+			]
+		},
+		{
+			"type": "steps",
+			"title": "Get started",
+			"items": [
+				{
+					"title": "Install and enable",
+					"description": "Install PPT Toolbox from the marketplace and allow its file and agent-tool permissions."
+				},
+				{
+					"title": "Ask for a deck",
+					"description": "Describe the topic and audience, or paste an outline, and ask for a .pptx file in a project conversation."
+				},
+				{
+					"title": "Review and refine",
+					"description": "Open PPT Toolbox in the sidebar to check the outline and preview, then tell the agent which page or field to change."
+				}
+			]
+		},
+		{
+			"type": "callout",
+			"tone": "info",
+			"content": "Decks are written to the current conversation's working directory as a .pptx pair with a .deck.json source file. Images referenced by image, split and gallery slides are read from the project; external PPTX files are imported as text only."
+		}
+	]
+}
