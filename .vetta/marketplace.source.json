@@ -717,8 +717,8 @@
       "type": "plugin",
       "slug": "gh-workbench",
       "name": "GitHub Workbench",
-      "description": "See every PR and issue waiting on you across your GitHub repos, then hand one to the AI with full context in one click: review, fix CI, triage or draft a reply.",
-      "version": "0.2.0",
+      "description": "See every PR and issue waiting on you across your GitHub repos, then hand one to the AI with full context in one click: review, fix CI, diagnose, draft a reply or resolve an issue.",
+      "version": "0.3.0",
       "configVersion": 1,
       "license": "MIT",
       "author": "Vetta",
@@ -739,7 +739,7 @@
         "i18n": {
           "zh": {
             "name": "GitHub 工作台",
-            "description": "一页看清所有仓库里等你处理的 PR 和 Issue，一键带着完整上下文交给 AI：审查、修 CI、分诊或起草回复。",
+            "description": "一页看清所有仓库里等你处理的 PR 和 Issue，一键带着完整上下文交给 AI：审查、修 CI、诊断、起草回复或直接处理 Issue。",
             "tags": [
               "GitHub",
               "PR",
@@ -1149,6 +1149,45 @@
         "path": "abilities/plugins/vetta-theme-pack"
       },
       "minAppVersion": "0.6.50"
+    },
+    {
+      "type": "skill",
+      "slug": "bug-report",
+      "name": "Bug Report",
+      "description": "Describe a problem in chat and have Vetta draft, check and submit a clear bug report to the official Open Vetta issue tracker.",
+      "version": "1.0.0",
+      "configVersion": 1,
+      "license": "MIT",
+      "author": "Vetta",
+      "category": "Support",
+      "categoryI18n": {
+        "zh": "支持",
+        "en": "Support"
+      },
+      "tags": [
+        "bug",
+        "issue",
+        "github",
+        "feedback",
+        "support"
+      ],
+      "detail": {
+        "i18n": {
+          "zh": {
+            "name": "问题反馈",
+            "description": "在对话里说明你遇到的问题，让 Vetta 整理成清晰的 GitHub issue 并在你确认后提交。",
+            "tags": [
+              "问题反馈",
+              "bug",
+              "GitHub",
+              "issue"
+            ]
+          }
+        }
+      },
+      "source": {
+        "path": "abilities/skills/bug-report"
+      }
     },
     {
       "type": "plugin",

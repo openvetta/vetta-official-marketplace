@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "FEEDBACK IN VETTA",
+      "title": "Report a bug without writing the issue by hand",
+      "description": "Tell Vetta what went wrong. It checks for duplicate reports, drafts a clear GitHub issue from your description and submits it with the GitHub CLI after you confirm.",
+      "badges": [
+        "Conversation draft",
+        "Duplicate check",
+        "Approval before posting"
+      ]
+    },
+    {
+      "type": "showcase",
+      "showcase": {
+        "template": "chat-thread",
+        "brand_name": "Vetta",
+        "user_prompt": "Vetta freezes every time I open a large PDF that has more than 100 pages. I'm on macOS with the official installer.",
+        "assistant_reply": "I’ll turn that into a reproducible bug report, check for existing issues on GitHub and show you the full draft before anything is posted."
+      }
+    },
+    {
+      "type": "feature-grid",
+      "title": "From a rough description to a useful report",
+      "items": [
+        {
+          "title": "Draft from the conversation",
+          "description": "Vetta fills the repository’s bug report sections with what happened, steps to reproduce, expected behavior and your environment.",
+          "icon": "solar:document-text-linear"
+        },
+        {
+          "title": "Search existing issues first",
+          "description": "Similar open issues are shown before posting so duplicate reports are avoided.",
+          "icon": "solar:magnifer-linear"
+        },
+        {
+          "title": "You review the final text",
+          "description": "Nothing is submitted until you approve the exact title and body, with secrets and private data removed.",
+          "icon": "solar:shield-check-bold"
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "title": "How to file a report",
+      "items": [
+        {
+          "title": "Describe the problem",
+          "description": "Say what happened, what you expected and how to reproduce it. Vetta asks for anything still missing, such as your Vetta version and platform."
+        },
+        {
+          "title": "Review the draft",
+          "description": "Check the title and body, and confirm it contains no tokens, cookies or private files."
+        },
+        {
+          "title": "Approve and submit",
+          "description": "Vetta submits the issue to github.com/openvetta/open-vetta with your GitHub login. If GitHub CLI is missing, Vetta offers to install it and gives you a link and code to sign in."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "What you need",
+      "content": "A GitHub account and the GitHub CLI (gh). Vetta can install gh after asking you and signs in through a clickable GitHub link — no terminal needed and no token shared in chat. This version does not upload diagnostics bundles; paste only log excerpts you have checked. Usage questions and feature ideas belong in GitHub Discussions, and security issues should go to the private advisory page instead of a public issue."
+    },
+    {
+      "type": "links",
+      "title": "Open Vetta on GitHub",
+      "items": [
+        {
+          "label": "Existing issues",
+          "href": "https://github.com/openvetta/open-vetta/issues"
+        },
+        {
+          "label": "Discussions",
+          "href": "https://github.com/openvetta/open-vetta/discussions"
+        },
+        {
+          "label": "Report a security vulnerability",
+          "href": "https://github.com/openvetta/open-vetta/security/advisories/new"
+        }
+      ]
+    }
+  ]
+}

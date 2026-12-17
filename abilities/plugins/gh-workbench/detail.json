@@ -8,7 +8,7 @@
       "description": "One page lists the PRs waiting for your review, your own PRs with failing CI or requested changes, mentions, and community contributions nobody has answered. Pick one and the AI starts in the right folder with the PR, CI and review context already filled in.",
       "badges": [
         "Uses your gh login",
-        "Review · Fix CI · Triage",
+        "Review · Fix CI · Resolve issues",
         "Writes only after you confirm"
       ]
     },
@@ -32,7 +32,7 @@
         {
           "icon": "solar:magic-stick-3-linear",
           "title": "Hand off with context",
-          "description": "Review with AI, Fix CI, Address review, Triage or Draft a reply: a new conversation opens in that repository's local clone with a ready-made brief."
+          "description": "Review with AI, Fix CI or Address review; for issues, let Vetta diagnose, draft a reply or resolve it: a new conversation opens in that repository's local clone with a ready-made brief."
         },
         {
           "icon": "solar:users-group-rounded-linear",
