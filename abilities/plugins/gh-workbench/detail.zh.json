@@ -8,7 +8,7 @@
       "description": "等你 review 的 PR、你自己 CI 失败或被要求修改的 PR、@你 的讨论，以及没人回复的社区贡献，都在一个页面里。点一条，AI 就在对应仓库的本地目录里开工，PR、CI 和 review 的上下文已经替你写好。",
       "badges": [
         "使用你的 gh 登录",
-        "审查 · 修 CI · 分诊",
+        "审查 · 修 CI · 处理 Issue",
         "确认后才写入"
       ]
     },
@@ -32,7 +32,7 @@
         {
           "icon": "solar:magic-stick-3-linear",
           "title": "带着上下文交接",
-          "description": "交给 AI 审查、修 CI、处理 review、分诊或起草回复：在该仓库的本地克隆里开新会话，任务说明已经写好。"
+          "description": "交给 AI 审查、修 CI、处理 review；Issue 可以让 Vetta 去诊断、起草回复或直接处理：在该仓库的本地克隆里开新会话，任务说明已经写好。"
         },
         {
           "icon": "solar:users-group-rounded-linear",

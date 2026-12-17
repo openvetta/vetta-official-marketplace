@@ -717,8 +717,8 @@
       "type": "plugin",
       "slug": "gh-workbench",
       "name": "GitHub Workbench",
-      "description": "See every PR and issue waiting on you across your GitHub repos, then hand one to the AI with full context in one click: review, fix CI, triage or draft a reply.",
-      "version": "0.2.0",
+      "description": "See every PR and issue waiting on you across your GitHub repos, then hand one to the AI with full context in one click: review, fix CI, diagnose, draft a reply or resolve an issue.",
+      "version": "0.3.0",
       "configVersion": 1,
       "license": "MIT",
       "author": "Vetta",
@@ -739,7 +739,7 @@
         "i18n": {
           "zh": {
             "name": "GitHub 工作台",
-            "description": "一页看清所有仓库里等你处理的 PR 和 Issue，一键带着完整上下文交给 AI：审查、修 CI、分诊或起草回复。",
+            "description": "一页看清所有仓库里等你处理的 PR 和 Issue，一键带着完整上下文交给 AI：审查、修 CI、诊断、起草回复或直接处理 Issue。",
             "tags": [
               "GitHub",
               "PR",

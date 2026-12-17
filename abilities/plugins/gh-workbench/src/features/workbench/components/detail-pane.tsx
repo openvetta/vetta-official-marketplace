@@ -91,6 +91,7 @@ export function DetailPane({
             </header>
 
             <div className="flex flex-wrap items-center gap-1.5 px-5 pb-3">
+                {isPr ? null : <span className="mr-0.5 text-[11px] text-muted-foreground">{t("handoff.issue.lead")}</span>}
                 {kinds.map((kind, index) => (
                     <Button
                         key={kind}
@@ -100,7 +101,7 @@ export function DetailPane({
                         onClick={() => handoff.start(kind, item, detail)}
                     >
                         <Octicon name="sparkle" />
-                        {t(`handoff.${kind}`)}
+                        {t(isPr ? `handoff.${kind}` : `handoff.issue.${kind}`)}
                     </Button>
                 ))}
                 {writeItems.length ? (

@@ -103,7 +103,9 @@ describe("side panel", () => {
         const { deps, user } = setup();
         await user.click(await screen.findByRole("button", { name: /Crash on resume/ }));
         const dialog = await screen.findByRole("dialog");
-        await user.click(within(dialog).getByRole("button", { name: en["handoff.triage"] }));
+        expect(within(dialog).getByText(en["handoff.issue.lead"])).toBeTruthy();
+        expect(within(dialog).getByRole("button", { name: en["handoff.issue.resolve"] })).toBeTruthy();
+        await user.click(within(dialog).getByRole("button", { name: en["handoff.issue.triage"] }));
         expect(deps.insertPrompt).toHaveBeenCalledWith(expect.stringContaining("Please triage Issue acme/app#42"));
         expect(deps.insertPrompt).toHaveBeenCalledWith(expect.not.stringContaining("gh repo clone"));
     });

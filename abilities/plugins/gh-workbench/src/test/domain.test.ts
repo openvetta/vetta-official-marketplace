@@ -125,6 +125,17 @@ describe("hand-off prompts", () => {
         expect(prompt).toContain("不要发表评论");
     });
 
+    it("offers diagnose, draft and resolve for open issues, and resolves on a branch without pushing", async () => {
+        const fake = createFakeGithub();
+        fake.inbox.mentions = [issueNode({ number: 6 })];
+        const item = (await fetchInbox(new GhClient(fake.run), [])).mentions[0]!;
+        expect(handoffKinds(item, VIEWER)).toEqual(["triage", "draft-reply", "resolve"]);
+        const prompt = buildHandoffPrompt({ kind: "resolve", item, detail: null, inClone: true, locale: "en" });
+        expect(prompt).toContain("fix/issue-6");
+        expect(prompt).toContain("Fixes #6");
+        expect(prompt).toContain("Show me before committing, pushing, opening a PR");
+    });
+
     it("lists failing checks", () => {
         const checks = parseChecks({
             contexts: {
