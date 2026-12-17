@@ -988,8 +988,8 @@
       "type": "plugin",
       "slug": "gh-workbench",
       "name": "GitHub Workbench",
-      "description": "See every PR and issue waiting on you across your GitHub repos, then hand one to the AI with full context in one click: review, fix CI, triage or draft a reply.",
-      "version": "0.2.0",
+      "description": "See every PR and issue waiting on you across your GitHub repos, then hand one to the AI with full context in one click: review, fix CI, diagnose, draft a reply or resolve an issue.",
+      "version": "0.3.0",
       "configVersion": 1,
       "license": "MIT",
       "author": "Vetta",
@@ -1010,7 +1010,7 @@
         "i18n": {
           "zh": {
             "name": "GitHub 工作台",
-            "description": "一页看清所有仓库里等你处理的 PR 和 Issue，一键带着完整上下文交给 AI：审查、修 CI、分诊或起草回复。",
+            "description": "一页看清所有仓库里等你处理的 PR 和 Issue，一键带着完整上下文交给 AI：审查、修 CI、诊断、起草回复或直接处理 Issue。",
             "tags": [
               "GitHub",
               "PR",
@@ -1076,6 +1076,32 @@
           "artifact": {
             "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-gh-workbench/gh-workbench-0.2.0.vettapkg",
             "sha256": "c836e66b7773219bf6fafb7838e7e65de7adf72b038b81450bacc8b7c9dba874"
+          }
+        },
+        {
+          "version": "0.3.0",
+          "minAppVersion": "0.6.32",
+          "pluginApiVersion": "^2.12.0",
+          "permissions": [
+            "ui.slot.workspace-view",
+            "ui.slot.activity-tab",
+            "ui.slot.global",
+            "agent.command.run",
+            "agent.session.write",
+            "agent.tools.register",
+            "agent.toolHandler.execute",
+            "storage.read",
+            "storage.write",
+            "shell.openExternal"
+          ],
+          "commands": [
+            "gh",
+            "git",
+            "find"
+          ],
+          "artifact": {
+            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-gh-workbench/gh-workbench-0.3.0.vettapkg",
+            "sha256": "1d6477483e1b97ee768d4d2782b228f45d30b49ddef0f0bedee81dd34f22915e"
           }
         }
       ]
@@ -1880,5 +1906,5 @@
       }
     }
   ],
-  "marketplaceVersion": "2026.12.16-1"
+  "marketplaceVersion": "2026.12.17-1"
 }
