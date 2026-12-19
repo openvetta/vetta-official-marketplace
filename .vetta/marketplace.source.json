@@ -1188,6 +1188,48 @@
       "source": {
         "path": "abilities/skills/bug-report"
       }
+    },
+    {
+      "type": "mcp",
+      "slug": "health-vietnam",
+      "name": "Health Vietnam",
+      "description": "Zero-auth remote medical guides, 16 core WHO Asia-Pacific clinical calculators (37 callable stateless formulas), methodology citations, and a 15-language healthcare directory.",
+      "version": "1.0.0",
+      "configVersion": 1,
+      "license": "CC-BY-4.0",
+      "author": "Health Vietnam",
+      "category": "Research",
+      "categoryI18n": {
+        "zh": "研究",
+        "en": "Research"
+      },
+      "tags": [
+        "health",
+        "medical",
+        "calculators",
+        "who-asia-pacific",
+        "knowledge-graph",
+        "remote-mcp"
+      ],
+      "detail": {
+        "i18n": {
+          "zh": {
+            "name": "Health Vietnam",
+            "description": "免密钥远端访问循证医学指南、16 个核心 WHO 亚太临床计算器（共 37 个可调用公式）、方法学依据与 15 语种医疗名录。",
+            "tags": [
+              "健康",
+              "医学计算器",
+              "WHO 亚太",
+              "知识图谱",
+              "医学指南",
+              "远端连接"
+            ]
+          }
+        }
+      },
+      "source": {
+        "path": "abilities/mcp/health-vietnam"
+      }
     }
   ]
 }

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "CLINICAL KNOWLEDGE & CALCULATORS",
+      "title": "Evidence-based medical guides & WHO Asia-Pacific calculators",
+      "description": "Query 12 read-only tools over zero-auth Streamable HTTP: 961 A-Z medical topics, 37 stateless clinical formulas, methodology citations, and a 15-language healthcare directory.",
+      "badges": [
+        "Zero auth",
+        "12 read-only tools",
+        "CC-BY-4.0"
+      ]
+    },
+    {
+      "type": "feature-grid",
+      "title": "What you can ask Vetta to do",
+      "items": [
+        {
+          "title": "Run stateless clinical formulas",
+          "description": "Compute WHO Asia-Pacific BMI, BMR, eGFR, pregnancy dates, and more with transparent cutoff references.",
+          "icon": "solar:calculator-minimalistic-linear"
+        },
+        {
+          "title": "Search reviewed guides",
+          "description": "Explore 28 clinical specialty hubs, 961 A-Z topics, and structured condition knowledge graphs.",
+          "icon": "solar:book-2-linear"
+        },
+        {
+          "title": "Inspect methodology",
+          "description": "Retrieve formulas, clinical caveats, and source citations before relying on any calculation.",
+          "icon": "solar:document-text-linear"
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "title": "Start in Vetta",
+      "items": [
+        {
+          "title": "Install the connection",
+          "description": "Zero API key or OAuth sign-in is required."
+        },
+        {
+          "title": "Ask a health reference question",
+          "description": "Request a calculator result, clinical methodology, or medical directory lookup."
+        },
+        {
+          "title": "Keep queries de-identified",
+          "description": "Pass anonymous numeric parameters only; never include personal medical records."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "Informational reference only",
+      "content": "Health Vietnam connects over HTTPS to https://healthvietnam.com/mcp with read-only tools. Outputs are for education and citation and do not constitute medical diagnosis or treatment."
+    }
+  ]
+}

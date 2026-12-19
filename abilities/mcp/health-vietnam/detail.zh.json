@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "临床知识与健康计算",
+      "title": "免密钥访问循证医学指南与 WHO 亚太临床计算器",
+      "description": "通过 Streamable HTTP 直接调用 12 个只读工具：涵盖 961 个 A-Z 健康主题、37 个无状态临床计算公式、循证方法学依据与 15 语种医疗名录。",
+      "badges": [
+        "免密钥直连",
+        "12 个只读工具",
+        "CC-BY-4.0"
+      ]
+    },
+    {
+      "type": "feature-grid",
+      "title": "可以让 Vetta 做什么",
+      "items": [
+        {
+          "title": "执行无状态医学计算",
+          "description": "按 WHO 亚太与国际标准计算 BMI、BMR、eGFR、预产期等指标，并附参考切点。",
+          "icon": "solar:calculator-minimalistic-linear"
+        },
+        {
+          "title": "检索循证健康指南",
+          "description": "浏览 28 个临床专科中心、961 个 A-Z 主题及结构化疾病知识图谱。",
+          "icon": "solar:book-2-linear"
+        },
+        {
+          "title": "查看公式方法学依据",
+          "description": "获取每个计算器背后的临床文献来源、公式拆解与适用边界说明。",
+          "icon": "solar:document-text-linear"
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "title": "在 Vetta 中开始",
+      "items": [
+        {
+          "title": "一键安装连接",
+          "description": "无需填写 API Key 或登录外部账号。"
+        },
+        {
+          "title": "发起科普或计算提问",
+          "description": "查询疾病科普、WHO 亚太指标测算、方法学引用或 15 语种医疗目录。"
+        },
+        {
+          "title": "仅使用去标识化参数",
+          "description": "请传入匿名数值与通用问题，切勿上传个人身份或敏感病历信息。"
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "仅供科普与参考",
+      "content": "Health Vietnam 通过 HTTPS 只读连接 https://healthvietnam.com/mcp，输出仅用于教育研究与资料引用，不构成医疗诊断或处方建议。"
+    }
+  ]
+}

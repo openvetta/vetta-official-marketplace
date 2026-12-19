@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "slug": "health-vietnam",
+  "version": "1.0.0",
+  "server": {
+    "type": "http",
+    "url": "https://healthvietnam.com/mcp"
+  },
+  "parameters": [],
+  "browserAuth": false
+}
