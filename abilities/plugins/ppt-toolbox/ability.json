@@ -6,7 +6,7 @@
 	"icon": "assets/icon.png",
 	"detail": {
 		"format": "blocks",
-		"path": "detail.json",
+		"path": "presentation/detail.json",
 		"fallback": "README.md",
 		"meta": [
 			{
@@ -16,7 +16,7 @@
 		],
 		"i18n": {
 			"zh": {
-				"path": "detail.zh.json"
+				"path": "presentation/detail.zh.json"
 			}
 		}
 	}
