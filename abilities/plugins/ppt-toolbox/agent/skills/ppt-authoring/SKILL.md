@@ -1,75 +1,80 @@
 ---
 name: ppt-authoring
-description: Author and revise PowerPoint decks through the PPT Toolbox Deck standard (ppt-deck/v1). Use when creating a .pptx, turning an outline or notes into slides, restructuring an existing deck that has a .deck.json, or reviewing a deck's content page by page. Not for Word, Excel, PDF or image deliverables.
+description: Create, edit, inspect, animate and visually verify PowerPoint (.pptx) files with a runnable Python toolchain (python-pptx + lxml + LibreOffice rendering). Use when the user asks for a presentation/PPT/deck, wants to change slides, insert images/shapes/charts/tables, add slide transitions or entrance animations, or check a deck's visuals. Not for Word, Excel or PDF files.
 ---
 
-# Authoring decks with the PPT Toolbox
+# PPT Toolkit
 
-One JSON object — the Deck — is the source of truth. `ppt_create` compiles it into a `.pptx` and writes `<name>.deck.json` beside the file. `ppt_read` returns that same object. `ppt_edit` applies small operations and recompiles.
+一个可运行的 PowerPoint 工具链：新建用 `python-pptx`，结构检查/动画/零损失编辑走 OOXML，
+渲染 PNG 自查视觉效果。不要凭记忆写不熟悉的 API；先跑 doctor，再按任务路由读一份 reference。
 
-## The Deck
+**脚本目录**：`SKILL_DIR` 由系统给出；下面所有命令中的 `$SKILL_DIR` 请替换为实际绝对路径。
+输出文件一律写到当前工作目录，不要把任何文件写进 `SKILL_DIR`。
 
-```json
-{
-  "title": "Deck title",
-  "subtitle": "optional one line",
-  "footer": "optional running footer",
-  "pageNumbers": true,
-  "size": "16:9",
-  "theme": "ember",
-  "slides": [ { "layout": "cover", "title": "…" } ]
-}
+## First call (once per session)
+
+```bash
+python3 "$SKILL_DIR/scripts/ppt_doctor.py"
+# 缺依赖时：python3 "$SKILL_DIR/scripts/ppt_doctor.py" --install
 ```
 
-- `size`: `16:9` (default) or `4:3`.
-- `theme`: `ember` (warm red, default), `graphite`, `ocean`, `forest`, `plum`, `sand`, `midnight` (dark), or an override object on a built-in, e.g. `{ "base": "ocean", "accent": "#112233" }`. Overridable keys: `base`, `background`, `surface`, `ink`, `muted`, `accent`, `accentSoft`, `hairline`, `font` (`sans` / `serif` / `mono`).
-- `footer`: small running text at the bottom; defaults to the deck title. `pageNumbers: false` hides the page counter.
-- `slides`: 1–80 pages. Put the entire deck here; do not split one presentation across tool calls.
+`READY` 表示 `python-pptx`、`lxml`、`Pillow` 可用；LibreOffice/pdftoppm 用于渲染自查，缺失时仍可创建/编辑。
 
-### Layouts
+## Quick commands
 
-| layout | required | optional | use for |
-| --- | --- | --- | --- |
-| `cover` | `title` | `eyebrow`, `subtitle`, `meta` | title page |
-| `section` | `title` | `number`, `subtitle` | chapter divider |
-| `bullets` | `title`, `bullets` | `eyebrow` | the main body: 1–12 points |
-| `columns` | `title`, `columns` (2–3) | `eyebrow` | comparison, options, before/after |
-| `quote` | `quote` | `attribution` | one sentence worth pausing on |
-| `table` | `columns`, `rows` | `title`, `eyebrow` | figures with a header row (2–8 columns, ≤ 12 rows) |
-| `image` | `path` | `title`, `caption`, `fit` (`contain` default, `cover`), `eyebrow` | one local image already in the project |
-| `stats` | `items` (2–4 `{ value, label, detail? }`) | `title`, `eyebrow` | two to four headline numbers |
-| `process` | `steps` (2–5 `{ title, detail? }`) | `title`, `eyebrow` | an ordered workflow |
-| `cards` | `items` (2–4 `{ title, body?, tag? }`) | `title`, `eyebrow` | a few parallel ideas or features |
-| `split` | `title`, `image`, `bullets` | `side` (`left` / `right`, default right), `caption`, `eyebrow` | image beside a short list |
-| `chart` | `kind` (`bar` / `line` / `pie`), `categories` (2–12), `series` (1–3 `{ name, values }`) | `title`, `unit`, `caption`, `eyebrow` | numbers that should be seen as a shape |
-| `gallery` | `images` (2–3 `{ path, caption? }`) | `title`, `eyebrow` | two or three pictures side by side |
-| `closing` | `title` | `subtitle`, `meta` | thank-you / next step |
+```bash
+python3 "$SKILL_DIR/scripts/ppt_reader.py in.pptx --outline      # 大纲；--slide N 看单页；--json 机器可读
+python3 "$SKILL_DIR/scripts/ppt_unpack.py in.pptx work --force   # 解包 OOXML
+python3 "$SKILL_DIR/scripts/ppt_pack.py work out.pptx            # 重新打包
+python3 "$SKILL_DIR/scripts/ppt_validate.py out.pptx             # 结构/关系/顺序校验
+python3 "$SKILL_DIR/scripts/ppt_render.py out.pptx --out render  # 转 PDF→PNG 视觉验收
+python3 "$SKILL_DIR/scripts/ppt_animations.py out.pptx --transition fade --animate fade --slides all
+```
 
-Bullets are either `"text"` or `{ "text": "…", "detail": "supporting line", "level": 0 | 1 }`.
-Columns are `{ "heading": "…", "bullets": [...] }`. Table `rows` must all have the same width as `columns`; chart `series[].values` must match `categories` in length and count (a pie chart takes exactly one series, non-negative values).
-Every slide may carry `notes` — what the presenter says, not what is on screen.
+## Task routing
 
-## Workflow
+| 目标 | 做法 | 参考 |
+| --- | --- | --- |
+| **新建演示文稿**（图片、形状、文字、表格、图表、备注） | 在工作目录写一个 `build.py`，`from ppt_lib import *`，用 `python3 "$SKILL_DIR/scripts/ppt_run.py" build.py` 运行 | `references/create.md` |
+| **修改已有 .pptx**（保留原版式/动画/媒体） | `ppt_unpack` → 只改必要 XML/部件 → `ppt_pack`；或写脚本用 `Presentation()` 打开后改内容再另存 | `references/editing.md` |
+| **切换动画 / 入场动画** | `ppt_animations.py` 直接改 slide XML 注入 `<p:transition>` / `<p:timing>` | `references/animations.md` |
+| **检查结果** | 始终 `ppt_validate.py`；能渲染就 `ppt_render.py` 后自己看 PNG | `references/validate-and-render.md` |
+| **故障排查** | 先 doctor；看 stderr 的 `ERROR:` | `references/troubleshooting.md` |
 
-1. **Create.** Call `ppt_create` with `path` (e.g. `docs/kickoff.pptx`) and the whole `deck`. Never pass `overwrite: true` unless the user asked to replace that file.
-2. **Read before revising.** `ppt_read` gives the deck plus an outline. Read it instead of guessing what the file contains.
-3. **Edit surgically.** Use `ppt_edit` operations — `replace-slide`, `insert-slide`, `append-slide`, `delete-slide`, `move-slide`, `set-notes`, `set-theme`, `set-title`, `set-subtitle`, `set-size`. Change the page that needs changing; do not resend the whole deck to fix one bullet.
-4. **Report** the path, page count, and anything the tool warned about.
+## Non-negotiable workflow
 
-## Rules that avoid bad decks
+1. **READ first**：改已有文件先 `ppt_reader.py --outline`（必要时 `--slide N`），不要盲改。
+2. **ACT**：新建用 `ppt_lib` 精简脚本；局部改动用解包/打包或 python-pptx；动画只用 `ppt_animations.py` 或等价的最小心智 XML。
+3. **VERIFY**：
+   - 每个输出都通过 `ppt_validate.py`；
+   - 有 LibreOffice 时用 `ppt_render.py` 渲染 PNG 并实际查看版式/字体/溢出/图片是否正常；
+   - 动画/切换报告修改了哪些页，并提醒用户在 PowerPoint/WPS 中最终确认播放效果。
 
-- A deck is an argument, not a document. One claim per page; if a page needs two headings, it is two pages.
-- `bullets`: at most 6 per page, one line each, detail only when it adds evidence.
-- The cover title is the promise of the talk. Do not repeat the file name.
-- `stats`: numbers must be the point of the page, not decoration; three or four beats ten.
-- `chart`: one message per chart; label the unit and, when it matters, the source in `caption`.
-- Tables are for numbers the audience compares. If a cell needs a paragraph, it belongs in bullets.
-- Images must already exist in the project; give a project-relative path. A missing image produces a warning and a placeholder rather than a failure.
-- `notes` carries the explanation so the slide itself stays readable.
-- Write in the user's language unless the deck is explicitly for another one.
+## Core rules
+
+- **不要重做到处都是截图**：文字、形状、表格、图表都是原生可编辑对象；图片用 `add_image(..., fit="cover"|"contain")`。
+- **省 token**：只读需要的页（`--slide` / `--outline`），脚本写一次运行一次；修改已有文件不要整份重建。
+- **视觉质量**：每页留白充足、对齐网格；图片用 cover/contain 避免拉伸；标题/正文层级清晰；形状/线条做装饰而非堆字；配色不超过 2 个主色 + 中性色。
+- **CJK**：设置中文字体名（如 `Microsoft YaHei` / `思源黑体`）给中文 run；字号按 pt。
+- **安全**：不要删除原始文件；输出写到新文件或先在副本上操作。超链接只允许 `http(s)://` / `mailto:`。
+- **通用 escape hatch**：`ppt_lib` 返回的是 python-pptx 对象；任何 `ppt_lib` 没封装的能力，直接调用 python-pptx API 或改返回对象的 `_element` OOXML，无需等工具箱支持。
+
+## Scripts
+
+| 脚本 | 用途 |
+| --- | --- |
+| `ppt_doctor.py` | 依赖与渲染工具自检，`--install` 安装 Python 包 |
+| `ppt_reader.py` | 读大纲/单页/备注/图片/动画标记（zip+XML，不破坏文件） |
+| `ppt_unpack.py` / `ppt_pack.py` | 解包 / 重新打包 `.pptx`（路径安全、原子写） |
+| `ppt_validate.py` | XML 可解析、关系可达、幻灯片子元素顺序、形状/动画 id 校验 |
+| `ppt_render.py` | LibreOffice → PDF → PNG 渲染验收 |
+| `ppt_animations.py` | 注入/清除切换动画与基础入场动画（`fade`/`appear`/`wipe-up`） |
+| `ppt_lib.py` | 创建/编辑辅助库：图片适配/透明度/圆角/阴影、形状、线条、富文本、表格、图表、备注、删/移页 |
+| `ppt_run.py` | 运行使用 `ppt_lib` 的构建脚本（自动设置 sys.path） |
 
 ## Boundaries
 
-- A `.pptx` without `<name>.deck.json` was not made here. `ppt_read` still returns its text (and best-effort charts/tables), but regenerating it drops layout, images and animation. Explain that and get the user's agreement before passing `allowLossyImport: true`.
-- Do not use the toolbox for spreadsheets, documents or PDFs; other toolboxes own those.
-- The standard is validated, not best-effort: an invalid Deck returns field-level errors. Fix the fields and call again rather than trimming content silently.
+- 音频/视频、SmartArt、Morph 切换等未被 `ppt_animations.py` 封装的能力：可以用 `unpack/pack` 直接编辑 OOXML 实现，但需自行校验。
+- 切换/动画 XML 由脚本按 ECMA-376 最小结构生成；最终请在目标 PowerPoint/WPS 版本中播放确认。
+- 外部生成的 `.pptx` 可任意解包/编辑；不要为了套模板而整份重做导致版式丢失。
+- 不要用本工具箱处理 Word/Excel/PDF，那些由各自技能负责。

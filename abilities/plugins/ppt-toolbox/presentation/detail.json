@@ -3,39 +3,34 @@
 	"blocks": [
 		{
 			"type": "hero",
-			"eyebrow": "PowerPoint decks",
-			"title": "Create, edit and preview PowerPoint decks from one standard",
-			"description": "Ask the agent for a presentation and get a real .pptx plus an editable .deck.json source, then review every page inside Vetta without switching to another app.",
-			"badges": [
-				"14 slide layouts",
-				"7 themes plus brand colors",
-				"Editable source file",
-				"Slide-by-slide preview"
-			]
+			"eyebrow": "PowerPoint toolchain",
+			"title": "Create, edit, animate and visually verify PowerPoint decks with a Python toolkit",
+			"description": "The PPT Toolkit gives the agent a runnable Python toolchain (python-pptx + OOXML + LibreOffice rendering) instead of a restrictive template form, so it writes better slides with fewer tokens and can inspect the rendered result itself.",
+			"badges": ["Native images, shapes, charts", "Slide transitions and entrance animations", "Zero-loss OOXML editing", "Rendered PNG visual check"]
 		},
 		{
 			"type": "stats",
-			"title": "At a glance",
+			"title": "What the agent gets",
 			"items": [
 				{
-					"value": "14",
-					"label": "slide layouts",
-					"description": "Cover, section, bullets, columns, quote, table, image, stats, process, cards, split, chart, gallery and closing."
+					"value": "10",
+					"label": "toolchain scripts",
+					"description": "doctor, reader, unpack, pack, validate, render, animations, run and the ppt_lib helper library."
 				},
 				{
-					"value": "7",
-					"label": "built-in themes",
-					"description": "ember, graphite, ocean, forest, plum, sand and the dark midnight palette, with per-deck color overrides."
+					"value": "∞",
+					"label": "design freedom",
+					"description": "python-pptx and raw OOXML escape hatches let the agent express any layout, shape, image or effect — no fixed enum."
 				},
 				{
-					"value": "3",
-					"label": "agent tools",
-					"description": "ppt_create, ppt_read and ppt_edit share one validated deck standard."
+					"value": "0",
+					"label": "layout loss on edits",
+					"description": "Unpack → edit only the needed XML → repack preserves masters, themes, images, media, transitions and animations."
 				},
 				{
-					"value": "80",
-					"label": "slides per deck",
-					"description": "Each deck holds 1–80 slides in 16:9 or 4:3."
+					"value": "PNG",
+					"label": "visual feedback",
+					"description": "LibreOffice converts slides to PDF and PNG so the agent can look at the real result instead of guessing."
 				}
 			]
 		},
@@ -44,8 +39,8 @@
 			"showcase": {
 				"template": "chat-over-canvas",
 				"canvas": "docs",
-				"user_prompt": "Turn my Q4 review notes into a six-page deck with a stats page and a chart, and save it as Q4-review.pptx.",
-				"assistant_reply": "Created Q4-review.pptx with a cover, four content pages (including stats and a bar chart) and a closing page. The editable source is Q4-review.deck.json; open PPT Toolbox to preview every slide."
+				"user_prompt": "Build a six-page Q4 review deck with a cover image, a stats slide, a chart, speaker notes and fade animations, then render it so I can check the layout.",
+				"assistant_reply": "Built Q4-review.pptx with native images, shapes, table and chart via the Python toolkit, added fade transitions on every slide, validated the package and rendered PNG previews for review."
 			}
 		},
 		{
@@ -53,60 +48,26 @@
 			"title": "What you can do",
 			"items": [
 				{
-					"title": "One standard for every deck",
-					"description": "Fourteen layouts — cover, section, bullets, columns, quote, table, image, stats, process, cards, split, chart, gallery and closing — share one validated schema, with seven built-in themes or a brand color override.",
+					"title": "Create rich native slides",
+					"description": "Images with cover/contain fit, rounded corners, transparency and alt text; 50+ shapes; arrows and lines; tables; column/line/pie/doughnut/area/radar charts; rich text runs and speaker notes.",
 					"icon": "solar:presentation-graph-linear"
 				},
 				{
-					"title": "Create, read and revise",
-					"description": "ppt_create writes the deck; ppt_read returns the same structured JSON plus an outline; ppt_edit applies small operations — change title, theme or size, replace, insert, append, delete or move a slide, update notes — and recompiles both files.",
-					"icon": "solar:document-text-linear"
+					"title": "Transitions and animations",
+					"description": "Inject standard OOXML slide transitions (fade, push, wipe, dissolve, cut, cover) and entrance animations (fade, appear, wipe-up) without rebuilding the file.",
+					"icon": "solar:play-circle-linear"
 				},
 				{
 					"title": "Edit without losing content",
-					"description": "A .deck.json source beside the .pptx keeps the deck editable. Foreign .pptx files are read as a text layer and are never rearranged without your explicit agreement (allowLossyImport).",
+					"description": "Unpack the .pptx, change only the XML/parts that need it, repack and validate. Existing themes, media, animations and transitions stay intact.",
 					"icon": "solar:pen-new-square-linear"
 				},
 				{
-					"title": "See every page inside Vetta",
-					"description": "The PPT Toolbox workspace view lists the presentations in the current conversation's working directory, shows an outline and renders every slide with the deck's own colors. It refreshes after a tool writes a file.",
+					"title": "Verify with real visuals",
+					"description": "Render the deck to PNG with LibreOffice and inspect it, so font fallback, overflow, image crops and chart labels are checked instead of guessed.",
 					"icon": "solar:eye-linear"
-				},
-				{
-					"title": "No silent overwrites",
-					"description": "Creating a deck with an existing name is refused unless you agree to overwrite it. Missing images produce a warning and a placeholder instead of a broken file.",
-					"icon": "solar:shield-check-linear"
-				},
-				{
-					"title": "Authoring guidance built in",
-					"description": "The bundled ppt-authoring Skill documents every field, the workflow and rules for concise slides, so the agent writes a valid deck the first time.",
-					"icon": "solar:book-bookmark-linear"
 				}
 			]
-		},
-		{
-			"type": "comparison",
-			"title": "Why keep a deck source file?",
-			"left": {
-				"title": "A lone .pptx",
-				"tone": "neutral",
-				"items": [
-					"Editing means regenerating from scratch",
-					"Layout, images and animation can be lost",
-					"You have to open another app to check the result",
-					"Every change is a manual slide-by-slide job"
-				]
-			},
-			"right": {
-				"title": "With PPT Toolbox",
-				"tone": "accent",
-				"items": [
-					"The .deck.json source stays beside the .pptx",
-					"Small edits change only the page or field you name",
-					"Outline and slide-by-slide preview inside Vetta",
-					"One validated standard for creating, reading and editing"
-				]
-			}
 		},
 		{
 			"type": "steps",
@@ -114,35 +75,29 @@
 			"items": [
 				{
 					"title": "Install and enable",
-					"description": "Install PPT Toolbox from the marketplace and allow its file and agent-tool permissions. No account, key or extra setup is needed."
+					"description": "Install PPT Toolkit from the marketplace. It only requests the skill permission; the Python helper scripts ship inside the skill."
+				},
+				{
+					"title": "Run doctor",
+					"description": "In a chat, the agent runs ppt_doctor.py; missing python-pptx/lxml can be installed with --install. LibreOffice is optional for rendering checks."
 				},
 				{
 					"title": "Ask for a deck",
-					"description": "Describe the topic and audience, or paste an outline, and ask for a .pptx file in a project conversation."
-				},
-				{
-					"title": "Review and refine",
-					"description": "Open PPT Toolbox in the sidebar to check the outline and preview, then tell the agent which page or field to change."
+					"description": "Describe the deck or ask for edits; the agent writes a compact Python build script, validates the .pptx and renders PNGs when available."
 				}
 			]
 		},
 		{
 			"type": "callout",
 			"tone": "info",
-			"content": "Decks are written to the current conversation's working directory as a .pptx and a matching .deck.json source file. Images referenced by image, split and gallery slides are read from the project; give project-relative paths."
-		},
-		{
-			"type": "callout",
-			"tone": "warning",
-			"title": "About external .pptx files",
-			"content": "A .pptx without a .deck.json was not made by this toolbox. It can be read as a text layer (text, tables, charts and notes are recovered best-effort), but layout, fonts, colors, images and animation are not restored; regenerating it requires your explicit agreement."
+			"content": "PowerPoint files stay standard .pptx packages that open in PowerPoint, WPS and Keynote. The toolkit edits OOXML directly for animations/zero-loss edits and uses python-pptx for creation; anything beyond the helpers can be done with python-pptx or raw XML."
 		},
 		{
 			"type": "links",
 			"title": "Learn more",
 			"items": [
 				{
-					"label": "Deck standard, tools and developer notes",
+					"label": "Toolchain guide, scripts and references",
 					"href": "https://github.com/openvetta/vetta-official-marketplace/blob/main/abilities/plugins/ppt-toolbox/README.md"
 				}
 			]

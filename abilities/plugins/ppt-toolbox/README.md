@@ -1,60 +1,43 @@
-# PPT 工具箱（ppt-toolbox）
+# PPT Toolkit（PPT工具箱）
 
-按统一 Deck 标准（`ppt-deck/v1`）让 Agent 创建、读取、编辑演示文稿，并在应用内逐页预览。
-交付物是两份文件：`<name>.pptx` 和旁边的 `<name>.deck.json` 源描述。
+面向 AI 的可运行 PowerPoint 工具链。插件本身是 Skill 载体：生成/编辑/动画/渲染逻辑全部在
+`agent/skills/ppt-authoring/` 的 Python 脚本与速查文档里，AI 通过 `SKILL_DIR` 直接调用，
+不再受固定 JSON 版式限制。
 
-## 能力
+## 能力（`agent/skills/ppt-authoring/scripts/`）
 
-- **`ppt_create`**：按 Deck 标准生成 `.pptx` 与 `.deck.json`；默认拒绝覆盖已有文件，缺失图片只告警并生成占位。
-- **`ppt_read`**：读回 Deck 与逐页大纲；优先 `.deck.json`，外部 PPTX 走文本层导入（含表格、图表与备注）。
-- **`ppt_edit`**：按页执行小操作（替换/插入/追加/删除/移动页面、备注、标题、主题、尺寸）后重新生成；外部 PPTX 必须明确同意 `allowLossyImport` 才会重排。
-- **PPT 工具箱视图**（`ui.slot.workspace-view`）：扫描当前会话工作目录里的 `.pptx`，展示大纲并按 Deck 自己的配色逐页预览。
-- **`ppt-authoring` Skill**：标准的完整字段表、工作流与写作约束。
+| 脚本 | 用途 |
+| --- | --- |
+| `ppt_doctor.py` | 检查 `python-pptx`、`lxml`、`Pillow`、LibreOffice、`pdftoppm`/`mutool`；`--install` 安装 Python 依赖 |
+| `ppt_reader.py` | 只读大纲或指定单页、备注、图片/表格数量、切换/动画标记 |
+| `ppt_unpack.py` / `ppt_pack.py` | 解包 / 重新打包 `.pptx`（路径安全、原子写） |
+| `ppt_validate.py` | ZIP/XML、关系可达、幻灯片元素顺序、形状 id、timing 目标校验 |
+| `ppt_render.py` | LibreOffice 转 PDF → PNG，供 AI/人工看图验收 |
+| `ppt_animations.py` | 注入/清除切换动画（fade/push/wipe/dissolve/cut/cover）与基础入场动画（fade/appear/wipe-up） |
+| `ppt_lib.py` | python-pptx 辅助库：图片 cover/contain 适配/透明度/圆角/altText、形状、线条/箭头/阴影、富文本 runs、表格、图表、备注、删/移页 |
+| `ppt_run.py` | 运行 `from ppt_lib import *` 的构建脚本 |
 
-## 统一标准
+`references/` 提供 `create.md`、`editing.md`、`animations.md`、`validate-and-render.md`、`troubleshooting.md`。
+脑图/动画未封装的能力可在脚本中直接使用 python-pptx 或 raw OOXML（`unpack`/`pack`）扩展。
 
-- 14 种版式：`cover` / `section` / `bullets` / `columns` / `quote` / `table` / `image` / `stats` / `process` / `cards` / `split` / `chart` / `gallery` / `closing`。
-- 7 套内置配色（含深色 `midnight`），可用 `{ base, accent, … }` 覆写品牌色并自动推导派生色与对比度文字色。
-- Deck 级 `footer` / `pageNumbers`，页面级 `eyebrow` / `notes`。
-- 校验是纯函数，所有问题一次性带字段路径返回。
+## 插件入口
 
-## 架构
-
-```text
-src/
-├── index.tsx                         # 唯一装配入口：注入 runtime、注册工具与工作区视图
-├── runtime.ts                        # 视图拿不到 ctx 时的宿主能力窄适配
-├── domain/
-│   ├── deck.ts / theme.ts            # 标准类型、校验、大纲与配色
-│   ├── compile.ts / import.ts        # Deck→PPTX 编译、PPTX→Deck 读取
-│   ├── operations.ts                 # 按页编辑操作
-│   ├── files.ts                      # 路径与 base64 工具
-│   └── deck-store.ts                 # 与宿主 fs 的唯一接缝
-├── tools/                            # 三个 Agent 工具与统一注册
-├── features/ppt-toolbox/
-│   ├── components/                   # 视图、详情、预览卡片与布局正文
-│   └── hooks/                        # 列表与选中稿件的异步状态机
-├── shared/events/                    # 工具写完文件后通知视图刷新
-└── style.css                         # Tailwind 入口（theme + utilities）
-```
+`src/index.tsx` 只保留空的 `definePlugin` 激活入口（清单要求模块化插件必须有入口）；旧版 JS
+`ppt_create / ppt_read / ppt_edit`、固定 Deck JSON 标准与工作区视图已移除，避免限制 AI、减少包体与混淆。
 
 ## 权限
 
 | 权限 | 用途 |
 | --- | --- |
-| `ui.slot.workspace-view` | 注册「PPT 工具箱」工作区视图 |
-| `agent.tools.register` / `agent.toolHandler.execute` | 注册并执行三个 Agent 工具 |
-| `agent.skills.control` | 随包提供 `ppt-authoring` Skill |
-| `fs.read` | 扫描项目、读回 `.pptx`/`.deck.json`、读取引用图片 |
-| `fs.write` | 写出 `.pptx` 与 `.deck.json` |
+| `agent.skills.control` | 加载随包提供的 `ppt-authoring` Skill |
 
 ## 开发
 
 ```bash
 npm install
 npm run check      # tsc --noEmit
-npm test           # vitest run
-npm run build      # Module Federation 产物（dist/ 不提交）
+npm test           # manifest 回归测试
+npm run build      # Module Federation 入口产物（dist/ 不提交）
 ```
 
-外部生成的 PPTX 只做文本层还原，版式、图片、动画与配色不会恢复；工具与 Skill 都会明确提示这一点。
+Python 工具链的运行依赖由 `ppt_doctor.py --install` 在用户机器上安装；渲染验收需要 LibreOffice + poppler。

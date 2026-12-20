@@ -1,9 +1,9 @@
 {
-	"plugin.name": "PPT 工具箱",
-	"plugin.description": "按统一 Deck 标准创建、读取与编辑演示文稿，并直接在应用内预览每一页。",
-	"view.label": "PPT 工具箱",
+	"plugin.name": "PPT工具箱",
+	"plugin.description": "用 Python 级工具链创建、编辑、加动画、渲染验收演示文稿，并在应用内预览。",
+	"view.label": "PPT工具箱",
 	"view.description": "浏览并预览本项目的演示文稿",
-	"view.title": "PPT 工具箱",
+	"view.title": "PPT工具箱",
 	"view.subtitle": "共 {{count}} 份演示文稿 · 标准 ppt-deck/v1",
 	"view.refresh": "重新扫描",
 	"view.scanning": "正在扫描…",
@@ -44,5 +44,8 @@
 	"tool.read.failed": "读取演示文稿失败",
 	"tool.edit.failed": "编辑演示文稿失败",
 	"tool.create.success": "已生成 {{name}}（{{slides}} 页）",
-	"tool.edit.success": "已更新 {{name}}（{{slides}} 页）"
+	"tool.edit.success": "已更新 {{name}}（{{slides}} 页）",
+	"layout.custom": "自定义",
+	"skill.name": "PPT工具箱",
+	"skill.description": "用 Python 工具链创建、编辑、加动画并渲染验收 PowerPoint 演示文稿（.pptx）。"
 }

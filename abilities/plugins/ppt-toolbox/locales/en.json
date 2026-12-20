@@ -1,9 +1,9 @@
 {
-	"plugin.name": "PPT Toolbox",
-	"plugin.description": "Create, read and edit PowerPoint presentations from one Deck standard, with a live slide preview.",
-	"view.label": "PPT Toolbox",
+	"plugin.name": "PPT Toolkit",
+	"plugin.description": "Create, edit, animate and visually verify PowerPoint presentations with a Python-grade toolkit and in-app preview.",
+	"view.label": "PPT Toolkit",
 	"view.description": "Browse and preview the presentations in this project",
-	"view.title": "PPT Toolbox",
+	"view.title": "PPT Toolkit",
 	"view.subtitle": "{{count}} presentation(s) · standard ppt-deck/v1",
 	"view.refresh": "Refresh",
 	"view.scanning": "Scanning…",
@@ -44,5 +44,8 @@
 	"tool.read.failed": "Failed to read the presentation",
 	"tool.edit.failed": "Failed to edit the presentation",
 	"tool.create.success": "Created {{name}} ({{slides}} slides)",
-	"tool.edit.success": "Updated {{name}} ({{slides}} slides)"
+	"tool.edit.success": "Updated {{name}} ({{slides}} slides)",
+	"layout.custom": "Custom",
+	"skill.name": "PPT Toolkit",
+	"skill.description": "Create, edit, animate and visually verify PowerPoint (.pptx) files with a Python toolchain (python-pptx + OOXML)."
 }
