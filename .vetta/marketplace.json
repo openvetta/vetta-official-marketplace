@@ -1904,7 +1904,68 @@
       "source": {
         "path": "abilities/skills/bug-report"
       }
+    },
+    {
+      "type": "plugin",
+      "slug": "ppt-toolbox",
+      "name": "PPT Toolbox",
+      "description": "Create, read and edit PowerPoint presentations from one Deck standard, with an editable source file and in-page preview.",
+      "version": "0.1.0",
+      "configVersion": 1,
+      "license": "MIT",
+      "author": "rggameffl1",
+      "category": "Documents",
+      "categoryI18n": {
+        "zh": "文档",
+        "en": "Documents"
+      },
+      "tags": [
+        "presentation",
+        "powerpoint",
+        "pptx",
+        "slides",
+        "deck",
+        "outline"
+      ],
+      "detail": {
+        "i18n": {
+          "zh": {
+            "name": "PPT 工具箱",
+            "description": "按统一标准创建、读取与编辑 PowerPoint 演示文稿，保留可编辑源文件并在应用内逐页预览。",
+            "tags": [
+              "演示文稿",
+              "PowerPoint",
+              "PPT",
+              "幻灯片",
+              "大纲"
+            ]
+          }
+        }
+      },
+      "source": {
+        "path": "abilities/plugins/ppt-toolbox"
+      },
+      "releases": [
+        {
+          "version": "0.1.0",
+          "minAppVersion": "0.5.59",
+          "pluginApiVersion": "^2.0.0",
+          "permissions": [
+            "ui.slot.workspace-view",
+            "agent.tools.register",
+            "agent.toolHandler.execute",
+            "agent.skills.control",
+            "fs.read",
+            "fs.write"
+          ],
+          "commands": [],
+          "artifact": {
+            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-ppt-toolbox/ppt-toolbox-0.1.0.vettapkg",
+            "sha256": "29b688ffb43bd91f9794c60974c81cf2f761b77570c88aff1ab0662036b921a3"
+          }
+        }
+      ]
     }
   ],
-  "marketplaceVersion": "2026.12.17-1"
+  "marketplaceVersion": "2026.12.20-1"
 }
