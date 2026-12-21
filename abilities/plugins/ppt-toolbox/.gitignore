@@ -2,3 +2,5 @@ dist/
 release/
 node_modules/
 .marketplace-build/
+__pycache__/
+*.pyc
