@@ -11,12 +11,12 @@ python3 "$SKILL_DIR/scripts/ppt_pack.py" work out.pptx
 python3 "$SKILL_DIR/scripts/ppt_validate.py" out.pptx
 ```
 
-Use `lxml.etree` with namespaces from `_ppt_common.py`:
+Use `lxml.etree` with namespaces from `_ppt_common.py`（`SKILL_DIR` 是技能提示里的绝对路径，不是环境变量，请直接代入实际路径）：
 ```python
-import sys, os
-sys.path.insert(0, os.path.join(os.environ["SKILL_DIR"], "scripts"))
-from _ppt_common import parse_xml, serialize_xml, qn, slide_parts, qn
-# read work/ppt/slides/slide1.xml, change <a:t> text or insert elements, write bytes back
+import sys
+sys.path.insert(0, r"<SKILL_DIR>/scripts")   # 替换成技能提示给出的绝对路径
+from _ppt_common import parse_xml, serialize_xml, qn, ordered_slide_parts
+# 用 ordered_slide_parts(entries) 取真实放映顺序；读取 work/ppt/slides/<name>，改 <a:t> 或插入元素后写回
 ```
 - Keep `p:sld` children in order: `p:cSld`, `p:clrMapOvr`, `p:transition`, `p:timing`, `p:extLst`.
 - Relationship targets are relative to the source part directory; add missing rels to `<part dir>/_rels/<name>.rels`.

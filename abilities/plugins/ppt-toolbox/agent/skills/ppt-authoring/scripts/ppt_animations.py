@@ -8,6 +8,10 @@
 """
 from __future__ import annotations
 
+import sys
+
+sys.dont_write_bytecode = True
+
 import argparse
 import re
 from pathlib import Path
@@ -20,9 +24,9 @@ from _ppt_common import (
     parse_xml,
     print_error,
     qn,
+    ordered_slide_parts,
     read_zip,
     serialize_xml,
-    slide_parts,
     slide_shape_ids,
     write_zip_atomic,
 )
@@ -188,8 +192,8 @@ def apply_animations(
     clear: bool = False,
 ) -> list[str]:
     changed: list[str] = []
-    parts = slide_parts(list(entries))
-    by_number = {number: name for number, name in parts}
+    parts = ordered_slide_parts(entries)
+    by_number = {number: name for number, name in enumerate(parts, start=1)}
     for slide_number in slides:
         name = by_number.get(slide_number)
         if name is None:
@@ -243,7 +247,7 @@ def main() -> int:
             raise PptError("至少指定 --transition / --animate / --clear 之一")
         source = ensure_file(args.input)
         entries = read_zip(source)
-        total = len(slide_parts(list(entries)))
+        total = len(ordered_slide_parts(entries))
         slides = parse_slides(args.slides, total)
         changed = apply_animations(
             entries,

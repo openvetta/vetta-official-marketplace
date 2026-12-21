@@ -1194,7 +1194,7 @@
       "slug": "ppt-toolbox",
       "name": "PPT Toolkit",
       "description": "Create, edit, animate and visually verify PowerPoint presentations (.pptx) with a Python toolchain (python-pptx + OOXML + LibreOffice rendering).",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "configVersion": 1,
       "license": "MIT",
       "author": "rggameffl1",

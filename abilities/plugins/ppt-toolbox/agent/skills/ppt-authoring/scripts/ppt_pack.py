@@ -2,6 +2,10 @@
 """把解包/编辑后的目录重新打包为 .pptx（原子写出、确定性条目顺序）。"""
 from __future__ import annotations
 
+import sys
+
+sys.dont_write_bytecode = True
+
 import argparse
 import os
 import tempfile

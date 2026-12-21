@@ -6,6 +6,10 @@ AI 在建稿脚本里 `from ppt_lib import *`；用少量代码完成图片适�
 """
 from __future__ import annotations
 
+import sys
+
+sys.dont_write_bytecode = True
+
 from pathlib import Path
 
 from lxml import etree

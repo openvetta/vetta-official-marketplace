@@ -2,6 +2,10 @@
 """环境自检：确认 Python 依赖与可选渲染工具。--install 尝试用 pip 安装缺失依赖。"""
 from __future__ import annotations
 
+import sys
+
+sys.dont_write_bytecode = True
+
 import argparse
 import json
 import shutil

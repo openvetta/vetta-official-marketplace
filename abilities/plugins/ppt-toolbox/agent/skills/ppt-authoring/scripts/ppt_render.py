@@ -2,6 +2,10 @@
 """用 LibreOffice + poppler/mutool 把 .pptx 渲染成逐页 PNG，供 AI/人工做视觉验收。"""
 from __future__ import annotations
 
+import sys
+
+sys.dont_write_bytecode = True
+
 import argparse
 import json
 import os

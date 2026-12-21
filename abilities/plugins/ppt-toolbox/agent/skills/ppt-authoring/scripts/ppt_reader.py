@@ -2,6 +2,10 @@
 """读取 .pptx：大纲、单页详情、备注、图片/图表数量与动画/切换标记。"""
 from __future__ import annotations
 
+import sys
+
+sys.dont_write_bytecode = True
+
 import argparse
 import json
 from lxml import etree
@@ -14,8 +18,8 @@ from _ppt_common import (
     print_error,
     read_zip,
     rels_of,
+    ordered_slide_parts,
     resolve_target,
-    slide_parts,
 )
 
 
@@ -73,7 +77,7 @@ def _slide_summary(entries: dict[str, bytes], name: str, root: etree._Element) -
 def read_deck(path) -> dict:
     entries = read_zip(path)
     slides = []
-    for index, (_, name) in enumerate(slide_parts(list(entries)), start=1):
+    for index, name in enumerate(ordered_slide_parts(entries), start=1):
         root = parse_xml(entries[name])
         summary = _slide_summary(entries, name, root)
         summary["slide"] = index

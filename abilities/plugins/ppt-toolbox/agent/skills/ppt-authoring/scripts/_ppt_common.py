@@ -4,6 +4,10 @@
 """
 from __future__ import annotations
 
+import sys
+
+sys.dont_write_bytecode = True
+
 import os
 import re
 import tempfile
@@ -141,6 +145,30 @@ def rels_of(entries: dict[str, bytes], part_name: str) -> dict[str, tuple[str, s
         if rid:
             result[rid] = (rel.get("Type", ""), rel.get("Target", ""))
     return result
+
+
+def ordered_slide_parts(entries: dict[str, bytes]) -> list[str]:
+    """按 presentation.xml 的 sldIdLst + 关系解析真实放映顺序的 slide 部件名。"""
+    presentation = entries.get("ppt/presentation.xml")
+    if presentation is None:
+        return [name for _, name in slide_parts(list(entries))]
+    root = parse_xml(presentation)
+    rels = rels_of(entries, "ppt/presentation.xml")
+    ordered: list[str] = []
+    seen: set[str] = set()
+    sld_list = root.find(qn("p:sldIdLst"))
+    if sld_list is not None:
+        for sld in sld_list.findall(qn("p:sldId")):
+            rid = sld.get(qn("r:id"))
+            if not rid or rid not in rels:
+                continue
+            resolved = resolve_target("ppt/presentation.xml", rels[rid][1])
+            if resolved in entries and resolved not in seen:
+                ordered.append(resolved)
+                seen.add(resolved)
+    if not ordered:
+        return [name for _, name in slide_parts(list(entries))]
+    return ordered
 
 
 def slide_shape_ids(slide_root: etree._Element) -> list[str]:

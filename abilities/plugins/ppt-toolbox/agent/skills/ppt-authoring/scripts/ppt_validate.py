@@ -2,6 +2,10 @@
 """PPTX 结构校验：ZIP/XML 可解析、关系可达、幻灯片元素顺序与形状/动画 id 一致。"""
 from __future__ import annotations
 
+import sys
+
+sys.dont_write_bytecode = True
+
 import argparse
 import json
 from collections import Counter
@@ -12,6 +16,7 @@ from _ppt_common import (
     PptError,
     ensure_file,
     parse_xml,
+    ordered_slide_parts,
     print_error,
     read_zip,
     resolve_target,
@@ -62,9 +67,10 @@ def validate(entries: dict[str, bytes]) -> dict:
                 if rel.get("Id"):
                     rel_map[rel.get("Id")] = rel.get("Target", "")
         slide_ids = presentation.findall(f".//{{{NS['p']}}}sldId")
-        if len(slide_ids) != len(slide_parts(list(entries))):
+        all_slide_parts = slide_parts(list(entries))
+        if len(slide_ids) != len(all_slide_parts):
             warnings.append(
-                f"presentation.xml 中有 {len(slide_ids)} 个 sldId，但包内有 {len(slide_parts(list(entries)))} 个 slide 部件"
+                f"presentation.xml 中有 {len(slide_ids)} 个 sldId，但包内有 {len(all_slide_parts)} 个 slide 部件"
             )
         for sld in slide_ids:
             rid = sld.get(f"{{{NS['r']}}}id")
@@ -72,7 +78,12 @@ def validate(entries: dict[str, bytes]) -> dict:
                 errors.append(f"presentation.xml: sldId 引用了不存在的 rId {rid}")
 
     slide_rank = {"cSld": 0, "clrMapOvr": 1, "transition": 2, "timing": 3, "extLst": 4}
-    for _, name in slide_parts(list(entries)):
+    ordered = ordered_slide_parts(entries)
+    ordered_set = set(ordered)
+    orphans = [name for _, name in slide_parts(list(entries)) if name not in ordered_set]
+    if orphans:
+        warnings.append("存在未在 presentation.xml 中引用的幻灯片：" + ", ".join(orphans))
+    for name in [*ordered, *orphans]:
         root = parsed.get(name)
         if root is None:
             continue

@@ -2,6 +2,10 @@
 """运行一个使用 ppt_lib 的构建/编辑脚本：自动把本 scripts 目录加入 sys.path。"""
 from __future__ import annotations
 
+import sys
+
+sys.dont_write_bytecode = True
+
 import runpy
 import sys
 from pathlib import Path
