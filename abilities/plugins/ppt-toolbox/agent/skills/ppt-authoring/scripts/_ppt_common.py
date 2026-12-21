@@ -105,8 +105,8 @@ def slide_rels_name(slide_name: str) -> str:
 def resolve_target(source_part: str, target: str) -> str:
     """把 rels 中的相对 Target 解析为包内条目名；source_part 可以是 parts 或 .rels 路径。"""
     source = source_part
-    if "/_rels/" in source and source.endswith(".rels"):
-        directory, filename = source.rsplit("/_rels/", 1)
+    if source.endswith(".rels") and ("/_rels/" in source or source.startswith("_rels/")):
+        directory = source[: source.rfind("_rels/")].rstrip("/")
         base_parts = [p for p in directory.split("/") if p] if directory else []
     else:
         directory = source.rsplit("/", 1)[0] if "/" in source else ""

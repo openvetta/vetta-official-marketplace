@@ -27,7 +27,7 @@ def _slide_summary(entries: dict[str, bytes], name: str, root: etree._Element) -
     paragraph_lines: list[str] = []
     table_count = 0
     picture_count = len(root.findall(f".//{{{NS['p']}}}pic"))
-    chart_count = len(root.findall(f".//{{{NS['p']}}}graphicFrame"))
+    graphic_frames = root.findall(f".//{{{NS['p']}}}graphicFrame")
     sp_tree = root.find(f"{{{NS['p']}}}cSld/{{{NS['p']}}}spTree")
     if sp_tree is not None:
         for child in sp_tree:
@@ -53,13 +53,17 @@ def _slide_summary(entries: dict[str, bytes], name: str, root: etree._Element) -
     if transition_node is not None and len(transition_node):
         transition = etree.QName(transition_node[0]).localname
     timing = root.find(f"{{{NS['p']}}}timing")
-    animation_targets = len(timing.findall(f".//{{{NS['p']}}}spTgt")) if timing is not None else 0
+    animation_targets = (
+        len({target.get("spid") for target in timing.findall(f".//{{{NS['p']}}}spTgt") if target.get("spid")})
+        if timing is not None
+        else 0
+    )
     return {
         "texts": paragraph_lines,
         "title": paragraph_lines[0] if paragraph_lines else "",
         "tables": table_count,
+        "charts": max(0, len(graphic_frames) - table_count),
         "pictures": picture_count,
-        "charts_or_frames": chart_count,
         "notes": notes,
         "transition": transition,
         "animationTargets": animation_targets,
@@ -130,6 +134,8 @@ def main() -> int:
                 extras.append(f"{item['pictures']}p")
             if item["tables"]:
                 extras.append(f"{item['tables']}tbl")
+            if item.get("charts"):
+                extras.append(f"{item['charts']}chart")
             if item["transition"]:
                 extras.append(f"t:{item['transition']}")
             if item["animationTargets"]:
