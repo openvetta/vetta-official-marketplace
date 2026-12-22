@@ -1908,9 +1908,9 @@
     {
       "type": "plugin",
       "slug": "ppt-toolbox",
-      "name": "PPT Toolbox",
-      "description": "Create, read and edit PowerPoint presentations from one Deck standard, with an editable source file and in-page preview.",
-      "version": "0.1.0",
+      "name": "PPT Toolkit",
+      "description": "Create, edit, animate and visually verify PowerPoint presentations (.pptx) with a Python toolchain (python-pptx + OOXML + LibreOffice rendering).",
+      "version": "0.2.0",
       "configVersion": 1,
       "license": "MIT",
       "author": "rggameffl1",
@@ -1924,20 +1924,25 @@
         "powerpoint",
         "pptx",
         "slides",
-        "deck",
-        "outline"
+        "python",
+        "animation",
+        "template",
+        "image"
       ],
       "detail": {
         "i18n": {
           "zh": {
-            "name": "PPT 工具箱",
-            "description": "按统一标准创建、读取与编辑 PowerPoint 演示文稿，保留可编辑源文件并在应用内逐页预览。",
+            "name": "PPT工具箱",
+            "description": "用 Python 工具链创建、编辑、加动画并渲染验收 PowerPoint 演示文稿（.pptx）。",
             "tags": [
               "演示文稿",
               "PowerPoint",
               "PPT",
               "幻灯片",
-              "大纲"
+              "Python",
+              "动画",
+              "模板",
+              "图片"
             ]
           }
         }
@@ -1963,9 +1968,22 @@
             "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-ppt-toolbox/ppt-toolbox-0.1.0.vettapkg",
             "sha256": "29b688ffb43bd91f9794c60974c81cf2f761b77570c88aff1ab0662036b921a3"
           }
+        },
+        {
+          "version": "0.2.0",
+          "minAppVersion": "0.5.59",
+          "pluginApiVersion": "^2.0.0",
+          "permissions": [
+            "agent.skills.control"
+          ],
+          "commands": [],
+          "artifact": {
+            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-ppt-toolbox/ppt-toolbox-0.2.0.vettapkg",
+            "sha256": "e8971efcb09bf7b121e8151c0134b3e7e3655d68d526fc7f0ef374dca710dc44"
+          }
         }
       ]
     }
   ],
-  "marketplaceVersion": "2026.12.20-1"
+  "marketplaceVersion": "2026.12.22-1"
 }
