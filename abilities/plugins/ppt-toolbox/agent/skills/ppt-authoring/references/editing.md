@@ -11,7 +11,7 @@ python3 "$SKILL_DIR/scripts/ppt_pack.py" work out.pptx
 python3 "$SKILL_DIR/scripts/ppt_validate.py" out.pptx
 ```
 
-Use `lxml.etree` with namespaces from `_ppt_common.py`（`SKILL_DIR` 是技能提示里的绝对路径，不是环境变量，请直接代入实际路径）：
+Use `lxml.etree` with namespaces from `_ppt_common.py` (`SKILL_DIR` is the absolute path given in the skill prompt, not an environment variable — substitute it directly):
 ```python
 import sys
 sys.path.insert(0, r"<SKILL_DIR>/scripts")   # 替换成技能提示给出的绝对路径

@@ -28,6 +28,8 @@ NS = {
 }
 
 XML_PARSER = etree.XMLParser(resolve_entities=False, no_network=True, huge_tree=True)
+MAX_ZIP_ENTRIES = 20000
+MAX_ZIP_BYTES = 512 * 1024 * 1024
 
 
 class PptError(Exception):
@@ -62,12 +64,32 @@ def ensure_file(path: str | os.PathLike[str], suffixes: tuple[str, ...] = (".ppt
 def read_zip(path: Path) -> dict[str, bytes]:
     try:
         with zipfile.ZipFile(path, "r") as archive:
+            infos = archive.infolist()
+            if len(infos) > MAX_ZIP_ENTRIES:
+                raise PptError(f"ZIP 条目数超过上限（{MAX_ZIP_ENTRIES}）：{path}")
+            total = 0
+            for info in infos:
+                if info.flag_bits & 0x1:
+                    raise PptError(f"不支持加密的 ZIP 条目：{info.filename}")
+                total += info.file_size
+                if total > MAX_ZIP_BYTES:
+                    raise PptError(f"ZIP 解压后体积超过上限（{MAX_ZIP_BYTES // (1024 * 1024)} MB）：{path}")
             bad = archive.testzip()
             if bad is not None:
                 raise PptError(f"ZIP 校验失败：损坏的条目 {bad}")
-            return {info.filename: archive.read(info.filename) for info in archive.infolist()}
+            return {info.filename: archive.read(info.filename) for info in infos}
     except zipfile.BadZipFile as error:
         raise PptError(f"不是合法的 ZIP/PPTX 包：{path}") from error
+
+
+def output_file_mode(path: Path) -> int:
+    """已有文件保留原权限；新文件按当前 umask 取 0666 的默认权限。"""
+    try:
+        return path.stat().st_mode & 0o7777
+    except OSError:
+        mask = os.umask(0)
+        os.umask(mask)
+        return 0o666 & ~mask
 
 
 def write_zip_atomic(path: Path, entries: dict[str, bytes]) -> None:
@@ -83,6 +105,7 @@ def write_zip_atomic(path: Path, entries: dict[str, bytes]) -> None:
                 info.compress_type = zipfile.ZIP_DEFLATED
                 info.external_attr = 0o100644 << 16
                 archive.writestr(info, data, compresslevel=6)
+        os.chmod(temp_name, output_file_mode(path))
         os.replace(temp_name, path)
     except BaseException:
         try:
@@ -172,7 +195,7 @@ def ordered_slide_parts(entries: dict[str, bytes]) -> list[str]:
 
 
 def slide_shape_ids(slide_root: etree._Element) -> list[str]:
-    """按文档顺序取幻灯片顶层形状的 cNvPr/@id。"""
+    """按文档顺序取幻灯片顶层形状的 cNvPr/@id（供动画注入选择目标）。"""
     ids: list[str] = []
     sp_tree = slide_root.find(f"{qn('p:cSld')}/{qn('p:spTree')}")
     if sp_tree is None:
@@ -187,6 +210,23 @@ def slide_shape_ids(slide_root: etree._Element) -> list[str]:
         value = c_nv_pr.get("id")
         if value and value.isdigit():
             ids.append(value)
+    return ids
+
+
+def slide_all_shape_ids(slide_root: etree._Element) -> list[str]:
+    """取幻灯片内所有形状（含组合内子形状）的 cNvPr/@id，用于校验动画目标。"""
+    ids: list[str] = []
+    sp_tree = slide_root.find(f"{qn('p:cSld')}/{qn('p:spTree')}")
+    if sp_tree is None:
+        return ids
+    for child in sp_tree:
+        local = etree.QName(child).localname
+        if local not in {"sp", "pic", "graphicFrame", "grpSp", "cxnSp"}:
+            continue
+        for c_nv_pr in child.iter(qn("p:cNvPr")):
+            value = c_nv_pr.get("id")
+            if value and value.isdigit():
+                ids.append(value)
     return ids
 
 

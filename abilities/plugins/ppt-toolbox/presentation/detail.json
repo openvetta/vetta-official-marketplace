@@ -13,7 +13,7 @@
 			"title": "What the agent gets",
 			"items": [
 				{
-					"value": "10",
+					"value": "9",
 					"label": "toolchain scripts",
 					"description": "doctor, reader, unpack, pack, validate, render, animations, run and the ppt_lib helper library."
 				},
@@ -49,7 +49,7 @@
 			"items": [
 				{
 					"title": "Create rich native slides",
-					"description": "Images with cover/contain fit, rounded corners, transparency and alt text; 50+ shapes; arrows and lines; tables; column/line/pie/doughnut/area/radar charts; rich text runs and speaker notes.",
+					"description": "Images with cover/contain fit, rounded corners, transparency and alt text; 50 shapes; arrows and lines; tables; column/line/pie/doughnut/area/radar charts; rich text runs and speaker notes.",
 					"icon": "solar:presentation-graph-linear"
 				},
 				{

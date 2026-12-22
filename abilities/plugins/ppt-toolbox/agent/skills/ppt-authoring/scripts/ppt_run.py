@@ -7,7 +7,6 @@ import sys
 sys.dont_write_bytecode = True
 
 import runpy
-import sys
 from pathlib import Path
 
 
@@ -17,14 +16,22 @@ def main() -> int:
         return 2
     script = sys.argv[1]
     scripts_dir = str(Path(__file__).resolve().parent)
-    if scripts_dir not in sys.path:
-        sys.path.insert(0, scripts_dir)
+    script_dir = str(Path(script).expanduser().resolve().parent)
+    for directory in (script_dir, scripts_dir):
+        if directory not in sys.path:
+            sys.path.insert(0, directory)
     sys.argv = [script, *sys.argv[2:]]
     try:
         runpy.run_path(script, run_name="__main__")
         return 0
     except SystemExit as exit_error:
-        return int(exit_error.code or 0)
+        code = exit_error.code
+        if code is None:
+            return 0
+        if isinstance(code, int):
+            return code
+        print(code, file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

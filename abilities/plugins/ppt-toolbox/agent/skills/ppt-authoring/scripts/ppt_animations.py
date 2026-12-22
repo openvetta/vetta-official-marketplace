@@ -78,10 +78,7 @@ def build_transition(kind: str, direction: str) -> etree._Element:
     transition.set("spd", "med")
     if kind in ("push", "wipe", "cover"):
         child = etree.SubElement(transition, qn(f"p:{kind}"))
-        if kind != "wipe":
-            child.set("dir", direction)
-        else:
-            child.set("dir", direction)
+        child.set("dir", direction)
     else:
         etree.SubElement(transition, qn(f"p:{kind}"))
     return transition
@@ -170,8 +167,7 @@ def build_timing(shape_ids: list[str], effect: str, duration_ms: int, delay_ms: 
         next_id = _add_set_visibility(effect_children, next_id, spid)
         next_id = _add_anim_effect(effect_children, next_id, spid, effect, duration_ms)
 
-    for attr_name, event, order in (("prevCondLst", "onPrev", 0), ("nextCondLst", "onNext", 10)):
-        _ = order
+    for attr_name, event in (("prevCondLst", "onPrev"), ("nextCondLst", "onNext")):
         cond_list = etree.SubElement(seq_list, qn(f"p:{attr_name}"))
         cond = _cond(cond_list, "0")
         cond.set("evt", event)
@@ -236,6 +232,7 @@ def main() -> int:
     parser.add_argument("--duration", type=int, default=500, help="动画时长 ms（100..10000）")
     parser.add_argument("--delay", type=int, default=0, help="动画延迟 ms（0..10000）")
     parser.add_argument("--clear", action="store_true", help="清除目标页的切换与动画")
+    parser.add_argument("--out", help="输出到新 .pptx（缺省原地覆盖输入文件）")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     try:
@@ -246,6 +243,14 @@ def main() -> int:
         if not (args.transition or args.animate or args.clear):
             raise PptError("至少指定 --transition / --animate / --clear 之一")
         source = ensure_file(args.input)
+        if args.out:
+            output = Path(args.out).expanduser().resolve()
+            if output.suffix.lower() not in (".pptx", ".pptm"):
+                raise PptError(f"输出必须以 .pptx / .pptm 结尾：{output}")
+            if output == source:
+                raise PptError("--out 不能与输入文件相同；原地修改请省略 --out")
+        else:
+            output = source
         entries = read_zip(source)
         total = len(ordered_slide_parts(entries))
         slides = parse_slides(args.slides, total)
@@ -259,13 +264,13 @@ def main() -> int:
             delay_ms=args.delay,
             clear=args.clear,
         )
-        write_zip_atomic(source, entries)
+        write_zip_atomic(output, entries)
         if args.json:
             import json
 
-            print(json.dumps({"ok": True, "changed": changed}, ensure_ascii=False))
+            print(json.dumps({"ok": True, "changed": changed, "output": str(output)}, ensure_ascii=False))
         else:
-            print(f"Updated {len(changed)} slide(s) in {source}")
+            print(f"Updated {len(changed)} slide(s) in {output}")
         return 0
     except PptError as error:
         return print_error(error, as_json=args.json)

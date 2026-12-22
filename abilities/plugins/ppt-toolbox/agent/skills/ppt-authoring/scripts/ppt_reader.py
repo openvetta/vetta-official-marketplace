@@ -102,8 +102,10 @@ def main() -> int:
     if args.slide is not None:
         selected = [item for item in deck["slides"] if item["slide"] == args.slide]
         if not selected:
-            print(f"找不到第 {args.slide} 页（共 {len(deck['slides'])} 页）")
-            return 1
+            return print_error(
+                PptError(f"找不到第 {args.slide} 页（共 {len(deck['slides'])} 页）"),
+                as_json=args.json,
+            )
         if args.json:
             print(json.dumps(selected[0], ensure_ascii=False, indent=2))
         else:

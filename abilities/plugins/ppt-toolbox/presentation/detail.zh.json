@@ -13,7 +13,7 @@
 			"title": "Agent 得到什么",
 			"items": [
 				{
-					"value": "10",
+					"value": "9",
 					"label": "个工具链脚本",
 					"description": "doctor、reader、unpack、pack、validate、render、animations、run 与 ppt_lib 辅助库。"
 				},
@@ -49,7 +49,7 @@
 			"items": [
 				{
 					"title": "创建丰富的原生页面",
-					"description": "图片支持 cover/contain 适配、圆角、透明度与 alt 文本；50+ 形状；箭头与连接线；表格；柱状/折线/饼图/环形/面积/雷达图；富文本片段与演讲备注。",
+					"description": "图片支持 cover/contain 适配、圆角、透明度与 alt 文本；50 种形状；箭头与连接线；表格；柱状/折线/饼图/环形/面积/雷达图；富文本片段与演讲备注。",
 					"icon": "solar:presentation-graph-linear"
 				},
 				{

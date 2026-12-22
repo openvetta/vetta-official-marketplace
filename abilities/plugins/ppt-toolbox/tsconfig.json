@@ -10,8 +10,9 @@
 		"moduleResolution": "bundler",
 		"resolveJsonModule": true,
 		"isolatedModules": true,
+		"jsx": "preserve",
 		"noEmit": true,
 		"types": ["node", "vite/client"]
 	},
-	"include": ["src/**/*.ts", "src/**/*.d.ts", "test/**/*.ts"]
+	"include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.d.ts", "test/**/*.ts"]
 }

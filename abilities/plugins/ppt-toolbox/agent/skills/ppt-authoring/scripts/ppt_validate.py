@@ -20,8 +20,8 @@ from _ppt_common import (
     print_error,
     read_zip,
     resolve_target,
+    slide_all_shape_ids,
     slide_parts,
-    slide_shape_ids,
 )
 
 
@@ -101,7 +101,7 @@ def validate(entries: dict[str, bytes]) -> dict:
         for key in ("transition", "timing", "cSld"):
             if seen[key] > 1:
                 errors.append(f"{name}: 出现多个 p:{key}")
-        ids = slide_shape_ids(root)
+        ids = slide_all_shape_ids(root)
         duplicates = [key for key, count in Counter(ids).items() if count > 1]
         if duplicates:
             errors.append(f"{name}: 形状 id 重复：{', '.join(duplicates)}")

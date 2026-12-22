@@ -8,7 +8,6 @@ sys.dont_write_bytecode = True
 
 import argparse
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -39,7 +38,10 @@ def parse_slides(spec: str | None, total: int) -> list[int] | None:
 
 
 def _run(command: list[str], timeout: int = 240) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(command, capture_output=True, text=True, timeout=timeout, check=False)
+    try:
+        return subprocess.run(command, capture_output=True, text=True, timeout=timeout, check=False)
+    except subprocess.TimeoutExpired as error:
+        raise PptError(f"命令执行超时（{timeout}s）：{Path(command[0]).name}") from error
 
 
 def main() -> int:
@@ -61,6 +63,8 @@ def main() -> int:
             raise PptError("未找到 pdftoppm (poppler) 或 mutool；请安装后重试")
         out_dir = Path(args.out).expanduser().resolve() if args.out else Path.cwd() / "render" / source.stem
         out_dir.mkdir(parents=True, exist_ok=True)
+        for stale in out_dir.glob("slide-*.png"):
+            stale.unlink()
         with tempfile.TemporaryDirectory(prefix="ppt-render-") as temp:
             temp_path = Path(temp)
             completed = _run(

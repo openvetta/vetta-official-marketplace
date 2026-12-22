@@ -1,13 +1,13 @@
 # Slide transitions and entrance animations
 
-`ppt_animations.py` edits slide XML in place (ZIP repack, all other parts preserved).
+`ppt_animations.py` edits slide XML in place by default (ZIP repack, all other parts preserved); pass `--out new.pptx` to write a separate file and keep the original.
 
 ```bash
-# transition on all slides
-python3 "$SKILL_DIR/scripts/ppt_animations.py" deck.pptx --transition fade --slides all
+# transition on all slides (write to a new file to keep the original)
+python3 "$SKILL_DIR/scripts/ppt_animations.py" deck.pptx --transition fade --slides all --out deck-fade.pptx
 
 # push transition + fade entrance animation for every shape on slides 1,3-5
-python3 "$SKILL_DIR/scripts/ppt_animations.py" deck.pptx \
+python3 "$SKILL_DIR/scripts/ppt_animations.py" deck.pptx --out deck-animated.pptx \
   --transition push --direction l --animate fade --duration 500 --delay 100 --slides 1,3-5
 
 # clear transition/timing on chosen slides

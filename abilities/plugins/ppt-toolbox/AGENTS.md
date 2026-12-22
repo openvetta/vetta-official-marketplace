@@ -23,18 +23,22 @@ npx vetta-plugin-cli docs --check-latest
 
 ## 目录职责
 
-详见 `docs/plugin-project-structure.md`（市场仓库根目录）：
+本插件是 Skill 型插件：创建/编辑/动画/渲染逻辑全部在 `agent/skills/ppt-authoring/` 的 Python
+脚本与 `references/` 文档里；`src/index.tsx` 只保留空的 `definePlugin` 激活入口（清单要求模块化插件
+必须有入口），不注册 UI、工具或工作区视图。
 
-- `src/index.tsx` 只做装配与清理；业务与 JSX 放到 `domain/`、`tools/`、`features/`。
-- `tools/` 只放 `ctx.agent.registerTool()` 的工具；`register-tools.ts` 负责统一注册并返回清理句柄。
-- `features/ppt-toolbox/components/` 放所有 UI `.tsx`（一个文件一个主组件）；异步状态机放 `hooks/`。
-- `domain/` 放纯逻辑：大纲校验、生成、读取、路径规则；`shared/` 只放跨两处复用的格式化与事件。
+- `agent/skills/ppt-authoring/scripts/`：`ppt_lib.py`（python-pptx 辅助库）、`ppt_run.py`、
+  `ppt_reader.py`、`ppt_unpack.py`、`ppt_pack.py`、`ppt_validate.py`、`ppt_render.py`、
+  `ppt_animations.py`、`ppt_doctor.py` 与共用模块 `_ppt_common.py`。
+- `agent/skills/ppt-authoring/references/`：创建、编辑、动画、校验渲染、排错速查文档。
+- 修改 Python 脚本后不要提交 `__pycache__`（`.gitignore` 已忽略），脚本入口已设置 `sys.dont_write_bytecode = True`。
+- 开发约定详见 `docs/plugin-project-structure.md`（市场仓库根目录）。
 
 ## 开发闭环
 
 ```bash
 npm run dev            # Vite + Module Federation 开发服务器
-npm run build          # 产出 dist/
+npm run build          # 产出 dist/（Module Federation 入口）
 npm run install:vetta  # 打包并装进正在运行的 Vetta（需要 Vetta 已启动）
 npx vetta-plugin-cli watch   # 热更新：宿主改从本工程目录加载
 npx vetta-plugin-cli uninstall  # 卸载
@@ -52,10 +56,7 @@ npx vetta-plugin-cli uninstall  # 卸载
 
 ## 不可违反的几条
 
-- **样式只用 Tailwind `className`**。禁止在 `style.css` 里写业务选择器；插件与宿主共享页面。
-- **可能失败的路径必须上报**：读文件、解析、外部库的 catch 里调用 `ctx.ui.notify({ message, error })`，
-  不丢弃原始 error。
-- **权限按需最小声明**；缺权限在运行时只是静默跳过，所以改动前对着手册核对。
-- **不要写 `agent_mode`**（已废弃，无运行时语义）。何时不该用某工具写进工具 description 的反向段。
-- **顶层不要出现依赖共享 React 的 JSX**，放进组件或 `activate` 内（Module Federation 加载时序）。
+- **可能失败的路径必须上报**：Python 脚本用 `PptError` + `print_error` 输出可读错误；不要静默吞掉异常。
+- **权限按需最小声明**；本插件只需要 `agent.skills.control`。
+- **不要写 `agent_mode`**（已废弃，无运行时语义）。
 - 依赖用 registry 上已发布的 semver，不要 `workspace:*`。

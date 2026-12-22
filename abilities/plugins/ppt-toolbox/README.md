@@ -18,7 +18,7 @@
 | `ppt_run.py` | 运行 `from ppt_lib import *` 的构建脚本 |
 
 `references/` 提供 `create.md`、`editing.md`、`animations.md`、`validate-and-render.md`、`troubleshooting.md`。
-脑图/动画未封装的能力可在脚本中直接使用 python-pptx 或 raw OOXML（`unpack`/`pack`）扩展。
+SmartArt/动画未封装的能力可在脚本中直接使用 python-pptx 或 raw OOXML（`unpack`/`pack`）扩展。
 
 ## 插件入口
 

@@ -10,9 +10,14 @@ import sys
 
 sys.dont_write_bytecode = True
 
+import os
+import re
+import tempfile
 from pathlib import Path
 
 from lxml import etree
+
+from _ppt_common import PptError, output_file_mode
 from PIL import Image
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
@@ -100,13 +105,16 @@ def _set_shadow(shape, shadow: dict | None) -> None:
     alpha.set("val", str(int(max(0.0, min(1.0, float(shadow.get("opacity", 0.35)))) * 100000)))
 
 
+def _validate_hyperlink(url: str) -> str:
+    if not re.match(r"^(?:https?://|mailto:)", url, re.IGNORECASE):
+        raise PptError(f"超链接只允许 http(s):// 或 mailto:：{url}")
+    return url
+
+
 def _set_hyperlink(shape, url: str | None) -> None:
     if not url:
         return
-    try:
-        shape.click_action.hyperlink.address = url
-    except Exception:  # noqa: BLE001
-        pass
+    shape.click_action.hyperlink.address = _validate_hyperlink(url)
 
 
 def new_deck(width: float = 13.333, height: float = 7.5):
@@ -210,15 +218,15 @@ def add_text(
                     italic=item.get("italic", italic),
                     underline=item.get("underline", underline),
                 )
-                if item.get("hyperlink"):
-                    run.hyperlink.address = item["hyperlink"]
+                run_url = item.get("hyperlink") or hyperlink
+                if run_url:
+                    run.hyperlink.address = _validate_hyperlink(run_url)
         else:
             run = paragraph.add_run()
             run.text = paragraph_text
             _apply_font(run.font, size=font_size, name=font_name, color=color, bold=bold, italic=italic, underline=underline)
             if hyperlink:
-                run.hyperlink.address = hyperlink
-    _set_hyperlink(shape, hyperlink)
+                run.hyperlink.address = _validate_hyperlink(hyperlink)
     return shape
 
 
@@ -233,8 +241,18 @@ def add_shape(
     text: str | None = None, text_color: str | None = None, font_size: float | None = None,
 ):
     attr = SHAPES.get(shape_name, shape_name)
-    enum_value = getattr(MSO_SHAPE, attr) if isinstance(attr, str) else attr
+    if isinstance(attr, str):
+        try:
+            enum_value = getattr(MSO_SHAPE, attr)
+        except AttributeError as error:
+            raise PptError(f"未知形状：{shape_name}（可用：{', '.join(sorted(SHAPES))}）") from error
+    else:
+        enum_value = attr
     shape = slide.shapes.add_shape(enum_value, Inches(x), Inches(y), Inches(w), Inches(h))
+    if shape_name == "homePlate":
+        geom = _sp_pr(shape).find(pptx_qn("a:prstGeom"))
+        if geom is not None:
+            geom.set("prst", "homePlate")
     if fill:
         shape.fill.solid()
         shape.fill.fore_color.rgb = rgb(fill)
@@ -359,6 +377,11 @@ def add_table(
     body_color: str = "111111", zebra: str | None = None,
     col_widths: list[float] | None = None,
 ):
+    if col_widths and len(col_widths) > len(columns):
+        raise PptError(f"col_widths 数量（{len(col_widths)}）不能超过列数（{len(columns)}）")
+    for row in rows:
+        if len(row) > len(columns):
+            raise PptError(f"表格行单元格数（{len(row)}）超过列数（{len(columns)}）")
     shape = slide.shapes.add_table(len(rows) + 1, len(columns), Inches(x), Inches(y), Inches(w), Inches(h))
     table = shape.table
     if col_widths:
@@ -375,7 +398,7 @@ def add_table(
         for run in paragraph.runs:
             _apply_font(run.font, size=header_size, color=header_color, bold=True)
     for r, row in enumerate(rows, start=1):
-        for c, value in enumerate(row[: len(columns)]):
+        for c, value in enumerate(row):
             cell = table.cell(r, c)
             cell.text = str(value)
             cell.fill.solid()
@@ -443,7 +466,18 @@ def add_notes(slide, text: str) -> None:
 def save(prs, path: str | Path) -> Path:
     target = Path(path).expanduser().resolve()
     target.parent.mkdir(parents=True, exist_ok=True)
-    prs.save(str(target))
+    fd, temp_name = tempfile.mkstemp(prefix=".ppt-save-", suffix=target.suffix or ".pptx", dir=str(target.parent))
+    os.close(fd)
+    try:
+        prs.save(temp_name)
+        os.chmod(temp_name, output_file_mode(target))
+        os.replace(temp_name, target)
+    except BaseException:
+        try:
+            os.unlink(temp_name)
+        except OSError:
+            pass
+        raise
     return target
 
 

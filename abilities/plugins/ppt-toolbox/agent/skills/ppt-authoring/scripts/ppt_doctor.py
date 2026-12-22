@@ -8,9 +8,9 @@ sys.dont_write_bytecode = True
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
-import sys
 
 REQUIRED = ("pptx", "lxml", "PIL")
 PIP_PACKAGES = {"pptx": "python-pptx", "lxml": "lxml", "PIL": "Pillow"}
@@ -36,7 +36,7 @@ def find_soffice() -> str | None:
         r"C:\Program Files (x86)\LibreOffice\program\soffice.exe",
     ]
     for candidate in candidates:
-        found = shutil.which(candidate) or (candidate if __import__("os").path.exists(candidate) else None)
+        found = shutil.which(candidate) or (candidate if os.path.exists(candidate) else None)
         if found:
             return found
     return None
@@ -73,7 +73,13 @@ def main() -> int:
     if args.install and missing:
         packages = [PIP_PACKAGES[name] for name in missing]
         print(f"Installing: {' '.join(packages)}", file=sys.stderr)
-        subprocess.check_call([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", *packages])
+        try:
+            subprocess.check_call(
+                [sys.executable, "-m", "pip", "install", "--disable-pip-version-check", *packages]
+            )
+        except (subprocess.CalledProcessError, OSError) as error:
+            print(f"ERROR: 依赖安装失败：{error}（可手动运行 python3 -m pip install {' '.join(packages)}）", file=sys.stderr)
+            return 1
         missing = []
         for name in REQUIRED:
             ok, detail = module_version(name)

@@ -56,7 +56,7 @@ python3 "$SKILL_DIR/scripts/ppt_animations.py out.pptx --transition fade --anima
 - **省 token**：只读需要的页（`--slide` / `--outline`），脚本写一次运行一次；修改已有文件不要整份重建。
 - **视觉质量**：每页留白充足、对齐网格；图片用 cover/contain 避免拉伸；标题/正文层级清晰；形状/线条做装饰而非堆字；配色不超过 2 个主色 + 中性色。
 - **CJK**：设置中文字体名（如 `Microsoft YaHei` / `思源黑体`）给中文 run；字号按 pt。
-- **安全**：不要删除原始文件；输出写到新文件或先在副本上操作。超链接只允许 `http(s)://` / `mailto:`。
+- **安全**：不要删除原始文件；输出写到新文件或先在副本上操作（`ppt_animations.py` 默认原地修改，可用 `--out` 写到新文件）。超链接只允许 `http(s)://` / `mailto:`，`ppt_lib` 会拒绝其他 scheme。
 - **通用 escape hatch**：`ppt_lib` 返回的是 python-pptx 对象；任何 `ppt_lib` 没封装的能力，直接调用 python-pptx API 或改返回对象的 `_element` OOXML，无需等工具箱支持。
 
 ## Scripts

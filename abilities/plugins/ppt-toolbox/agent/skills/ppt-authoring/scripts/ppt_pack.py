@@ -12,14 +12,14 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from _ppt_common import PptError, print_error
+from _ppt_common import PptError, output_file_mode, print_error
 
 REQUIRED = ("[Content_Types].xml", "_rels/.rels", "ppt/presentation.xml")
 SKIP_FILES = {".DS_Store", "Thumbs.db", "desktop.ini"}
 SKIP_DIRS = {"__pycache__", ".git"}
 
 
-def _collect(root: Path) -> list[Path]:
+def _collect(root: Path, output: Path) -> list[Path]:
     files: list[Path] = []
     for path in sorted(root.rglob("*")):
         relative = path.relative_to(root)
@@ -30,6 +30,8 @@ def _collect(root: Path) -> list[Path]:
         if path.is_dir():
             continue
         if path.name in SKIP_FILES or path.name.startswith("~$"):
+            continue
+        if path.resolve() == output:
             continue
         files.append(path)
     return files
@@ -49,8 +51,8 @@ def main() -> int:
                 raise PptError(f"不是可打包的 PPTX 目录，缺少：{required}")
         output = Path(args.output).expanduser().resolve() if args.output else root.parent / f"{root.name}.pptx"
         if output.suffix.lower() not in (".pptx", ".pptm"):
-            raise PptError(f"输出必须以 .pptx 结尾：{output}")
-        files = _collect(root)
+            raise PptError(f"输出必须以 .pptx / .pptm 结尾：{output}")
+        files = _collect(root, output)
         output.parent.mkdir(parents=True, exist_ok=True)
         fd, temp_name = tempfile.mkstemp(prefix=".ppt-pack-", suffix=".pptx", dir=str(output.parent))
         os.close(fd)
@@ -62,6 +64,7 @@ def main() -> int:
                     info.compress_type = zipfile.ZIP_DEFLATED
                     info.external_attr = 0o100644 << 16
                     archive.writestr(info, path.read_bytes(), compresslevel=6)
+            os.chmod(temp_name, output_file_mode(output))
             os.replace(temp_name, output)
         except BaseException:
             try:
@@ -73,6 +76,8 @@ def main() -> int:
         return 0
     except PptError as error:
         return print_error(error)
+    except OSError as error:
+        return print_error(PptError(f"打包失败：{error}"))
 
 
 if __name__ == "__main__":
