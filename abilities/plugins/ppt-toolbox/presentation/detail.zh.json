@@ -3,39 +3,34 @@
 	"blocks": [
 		{
 			"type": "hero",
-			"eyebrow": "PowerPoint 演示文稿",
-			"title": "用一套统一标准创建、编辑和预览 PowerPoint 演示文稿",
-			"description": "让 Agent 按需求生成真正的 .pptx 和一份可继续编辑的 .deck.json 源文件，不离开 Vetta 就能逐页检查。",
-			"badges": [
-				"14 种版式",
-				"7 套主题与品牌色覆写",
-				"可编辑源文件",
-				"逐页预览"
-			]
+			"eyebrow": "PowerPoint 工具链",
+			"title": "用 Python 工具链创建、编辑、加动画并渲染验收演示文稿",
+			"description": "PPT工具箱给 Agent 一套可运行的 Python 工具链（python-pptx + OOXML + LibreOffice 渲染），而不是受限的模板表单；让它用更少 token 生成更好的幻灯片，并自己看到渲染结果。",
+			"badges": ["原生图片、形状、图表", "切换动画与入场动画", "OOXML 零损失编辑", "PNG 渲染视觉验收"]
 		},
 		{
 			"type": "stats",
-			"title": "一目了然",
+			"title": "Agent 得到什么",
 			"items": [
 				{
-					"value": "14",
-					"label": "种版式",
-					"description": "封面、章节、要点、分栏、引用、表格、图片、数据、流程、卡片、图文、图表、图集与结尾。"
+					"value": "9",
+					"label": "个工具链脚本",
+					"description": "doctor、reader、unpack、pack、validate、render、animations、run 与 ppt_lib 辅助库。"
 				},
 				{
-					"value": "7",
-					"label": "套内置主题",
-					"description": "ember、graphite、ocean、forest、plum、sand 与深色 midnight，可按份覆写品牌色。"
+					"value": "∞",
+					"label": "设计自由度",
+					"description": "python-pptx 与 raw OOXML 扩展口让 Agent 表达任意版式、形状、图片与效果，不受固定枚举限制。"
 				},
 				{
-					"value": "3",
-					"label": "个 Agent 工具",
-					"description": "ppt_create、ppt_read 与 ppt_edit 共用同一套校验过的 Deck 标准。"
+					"value": "0",
+					"label": "编辑版式损失",
+					"description": "解包 → 只改需要的 XML → 重打包，保留母版、主题、图片、媒体、切换与动画。"
 				},
 				{
-					"value": "80",
-					"label": "页上限",
-					"description": "每份演示文稿 1–80 页，支持 16:9 或 4:3。"
+					"value": "PNG",
+					"label": "视觉反馈",
+					"description": "LibreOffice 把幻灯片转成 PDF/PNG，让 Agent 看到真实结果而不是凭空猜测。"
 				}
 			]
 		},
@@ -44,8 +39,8 @@
 			"showcase": {
 				"template": "chat-over-canvas",
 				"canvas": "docs",
-				"user_prompt": "把我这份季度复盘笔记做成 6 页演示文稿，包含一页关键数据和一张图表，保存为 季度复盘.pptx。",
-				"assistant_reply": "已生成 季度复盘.pptx：封面、4 页正文（含数据页与柱状图）和结尾页，旁边保留可编辑的 季度复盘.deck.json。打开「PPT 工具箱」即可逐页预览。"
+				"user_prompt": "做一份 6 页季度复盘演示文稿，包含封面图、数据页、图表和演讲备注，并加上淡入切换动画，完成后渲染出来给我检查版式。",
+				"assistant_reply": "已用 Python 工具链生成 季度复盘.pptx，包含原生图片、形状、表格与图表，为每一页添加淡入切换动画，校验通过并渲染 PNG 供检查。"
 			}
 		},
 		{
@@ -53,60 +48,26 @@
 			"title": "可以做什么",
 			"items": [
 				{
-					"title": "一份标准覆盖所有页面",
-					"description": "封面、章节、要点、分栏、引用、表格、图片、数据、流程、卡片、图文、图表、图集与结尾共 14 种版式共用一套校验，支持 7 套内置主题或覆写品牌色。",
+					"title": "创建丰富的原生页面",
+					"description": "图片支持 cover/contain 适配、圆角、透明度与 alt 文本；50 种形状；箭头与连接线；表格；柱状/折线/饼图/环形/面积/雷达图；富文本片段与演讲备注。",
 					"icon": "solar:presentation-graph-linear"
 				},
 				{
-					"title": "创建、读取、按页修订",
-					"description": "ppt_create 写出演示文稿；ppt_read 读回同一份结构化 JSON 与大纲；ppt_edit 执行小操作——改标题、主题或尺寸，替换、插入、追加、删除或移动页面，更新备注——然后重新编译两份文件。",
-					"icon": "solar:document-text-linear"
+					"title": "切换与入场动画",
+					"description": "直接注入标准 OOXML 切换动画（fade、push、wipe、dissolve、cut、cover）与入场动画（fade、appear、wipe-up），无需重建整个文件。",
+					"icon": "solar:play-circle-linear"
 				},
 				{
-					"title": "改一处，不丢内容",
-					"description": "旁边的 .deck.json 源文件让演示文稿持续可编辑；外部生成的 .pptx 只按文本层读取，整份重排前必须得到你的明确同意（allowLossyImport）。",
+					"title": "编辑不丢原内容",
+					"description": "解包 .pptx，只改必要的 XML/部件，再重打包并校验；原有主题、媒体、动画与切换全部保留。",
 					"icon": "solar:pen-new-square-linear"
 				},
 				{
-					"title": "不离开 Vetta 就能看",
-					"description": "「PPT 工具箱」工作区视图列出当前会话工作目录里的演示文稿，展示大纲，并按演示文稿自己的配色逐页预览；工具写完文件后视图会自动刷新。",
+					"title": "用真实画面验收",
+					"description": "用 LibreOffice 把演示文稿渲染成 PNG 再检查，字体回退、文字溢出、图片裁切和图表标签不再靠猜。",
 					"icon": "solar:eye-linear"
-				},
-				{
-					"title": "不静默覆盖",
-					"description": "同名文件默认拒绝创建，只有你同意覆盖才写入；引用图片缺失时给出警告并生成占位，而不是产出损坏的文件。",
-					"icon": "solar:shield-check-linear"
-				},
-				{
-					"title": "内置写作指南",
-					"description": "随包提供 ppt-authoring Skill，完整记录每个字段、工作流与精炼页面的写作规则，让 Agent 一次就写出合格的 Deck。",
-					"icon": "solar:book-bookmark-linear"
 				}
 			]
-		},
-		{
-			"type": "comparison",
-			"title": "为什么要保留一份源文件？",
-			"left": {
-				"title": "只有一个 .pptx",
-				"tone": "neutral",
-				"items": [
-					"每次修改都要整份重新生成",
-					"版式、图片与动画可能丢失",
-					"要切到别的应用才能检查效果",
-					"每个改动都得手工逐页处理"
-				]
-			},
-			"right": {
-				"title": "使用 PPT 工具箱",
-				"tone": "accent",
-				"items": [
-					".deck.json 源文件与 .pptx 并排保留",
-					"小改动只改你指定的那一页或字段",
-					"在 Vetta 里看大纲与逐页预览",
-					"创建、读取与编辑共用一套校验标准"
-				]
-			}
 		},
 		{
 			"type": "steps",
@@ -114,35 +75,29 @@
 			"items": [
 				{
 					"title": "安装并启用",
-					"description": "从能力市场安装 PPT 工具箱，并允许它申请的文件读写与 Agent 工具权限。无需账号、密钥或额外配置。"
+					"description": "从能力市场安装 PPT工具箱。它只申请 Skill 权限；Python 辅助脚本随 Skill 一起附带。"
+				},
+				{
+					"title": "运行 doctor",
+					"description": "在对话里让 Agent 运行 ppt_doctor.py；缺少的 python-pptx/lxml 可用 --install 安装。LibreOffice 用于可选的渲染检查。"
 				},
 				{
 					"title": "提出演示文稿需求",
-					"description": "在项目会话里说明主题和受众，或直接粘贴大纲，让 Agent 生成 .pptx 文件。"
-				},
-				{
-					"title": "检查并调整",
-					"description": "在侧边栏打开「PPT 工具箱」查看大纲与逐页预览，再告诉 Agent 要改哪一页或哪个字段。"
+					"description": "说明主题、素材或修改要求；Agent 会写一段紧凑的 Python 构建脚本，校验 .pptx，并在可用时渲染 PNG。"
 				}
 			]
 		},
 		{
 			"type": "callout",
 			"tone": "info",
-			"content": "演示文稿会写进当前会话的工作目录，交付物是 .pptx 与旁边的 .deck.json 源文件。图片、图文与图集页引用的图片从项目里读取，请使用项目内相对路径。"
-		},
-		{
-			"type": "callout",
-			"tone": "warning",
-			"title": "关于外部生成的 .pptx",
-			"content": "没有 .deck.json 的 .pptx 不是本工具生成的。它可以按文本层读取（尽力还原文字、表格、图表与备注），但版式、字体、配色、图片与动画不会还原；整份重新生成需要得到你的明确同意。"
+			"content": "演示文稿始终是标准 .pptx，可在 PowerPoint、WPS、Keynote 打开。工具链用 OOXML 直接编辑来做动画与零损失修改，用 python-pptx 创建；辅助库之外的能力可直接用 python-pptx 或原始 XML 实现。"
 		},
 		{
 			"type": "links",
 			"title": "了解更多",
 			"items": [
 				{
-					"label": "Deck 标准、工具与开发说明",
+					"label": "工具链说明、脚本与速查文档",
 					"href": "https://github.com/openvetta/vetta-official-marketplace/blob/main/abilities/plugins/ppt-toolbox/README.md"
 				}
 			]

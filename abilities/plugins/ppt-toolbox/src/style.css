@@ -1,5 +1,0 @@
-/* Tailwind 入口：只导入 theme 层 + utilities 层（不带 preflight，避免 reset 污染宿主）。
-   只 @import utilities 会漏掉依赖 theme 变量的工具类（spacing/radius 等），故 theme 层必须一并导入。 */
-@layer theme, base, components, utilities;
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities);

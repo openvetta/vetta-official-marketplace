@@ -19,6 +19,13 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22.21.1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test ppt-toolbox Python toolchain
+        run: |
+          python3 -m pip install --disable-pip-version-check python-pptx lxml Pillow
+          python3 -m unittest discover -s abilities/plugins/ppt-toolbox/test/python -v
       - run: node scripts/marketplace.mjs check
       - name: Build candidate against the current distribution
         run: |
