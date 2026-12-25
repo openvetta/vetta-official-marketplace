@@ -23,11 +23,13 @@ Both tools are available in `conversation`, `project`, `im-claw`, `automation`, 
 | Tavily | `tavily` | `tavilyApiKey` | `https://api.tavily.com/search` |
 | Bocha | `bocha` | `bochaApiKey` | `https://api.bochaai.com/v1/web-search` |
 | DeepSeek | `deepseek` | `deepseekApiKey` | `https://api.deepseek.com/v1/tools/search` |
+| Keenable | `keenable` | none (`keenableApiKey` optional) | `https://api.keenable.ai/v1/search/public` (`/v1/search` with a key) |
 | SearXNG | `searxng` | instance URL with JSON API | `<base>/search?format=json` |
 
 `searchProvider: "auto"` (the default) tries a configured SearXNG instance first, then Exa, Tavily,
 Brave, Bocha and DeepSeek when their keys exist, and ends at the free Exa endpoint. A provider that answers
-with an empty list is treated as "not answered" and the chain continues.
+with an empty list is treated as "not answered" and the chain continues. Keenable is not part of
+this chain, with or without a key; it is used only when it is the selected provider.
 
 Reading a page (`fetchMode`):
 
@@ -37,19 +39,25 @@ Reading a page (`fetchMode`):
 3. `jina` — `https://r.jina.ai/<url>`, with `jinaApiKey` sent as a bearer token when configured.
 4. `deepseek` — `https://api.deepseek.com/v1/tools/fetch` with `deepseekApiKey`. Only used when the
    reader is set to DeepSeek; it is never part of the automatic fallback.
+5. `keenable` — `https://api.keenable.ai/v1/fetch/public`, or `/v1/fetch` with `keenableApiKey`. Only
+   used when the reader is set to Keenable; it is never part of the automatic fallback.
 
 `fetchMode: "auto"` runs 1, then 2, then 3 if `remoteFallback` is on. Setting `remoteFallback` off
 keeps every URL on the machine and will fail loudly on bot-walled pages instead of sending the URL out.
-The `jina` and `deepseek` modes send every URL to that reader.
+The `jina`, `deepseek` and `keenable` modes send every URL to that reader.
 
 DeepSeek bills search and page reading per successful request; one key covers both.
+
+Keenable search and page reading work without a key on its public endpoints, which are rate limited
+per IP address. `keenableApiKey` is optional: it switches to the keyed endpoints and lifts those
+limits. Every Keenable request carries an `X-Keenable-Title: Vetta` header.
 
 ## Where configuration lives
 
 - Non-secret settings: `settings.json` in this plugin's private storage
   (`~/.vetta/plugin-data/web-access/settings.json`).
 - Keys: the host's encrypted credential store via `ctx.secrets`
-  (`exaApiKey`, `braveApiKey`, `tavilyApiKey`, `bochaApiKey`, `deepseekApiKey`, `jinaApiKey`). They are never written to
+  (`exaApiKey`, `braveApiKey`, `tavilyApiKey`, `bochaApiKey`, `deepseekApiKey`, `keenableApiKey`, `jinaApiKey`). They are never written to
   `settings.json` and never echoed back into the UI.
 
 The settings page is a workspace view with `sidebar: false`, so it lives under
