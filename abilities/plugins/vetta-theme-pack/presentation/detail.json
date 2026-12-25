@@ -57,14 +57,14 @@
         },
         {
           "title": "Dress it up for Christmas",
-          "description": "Also in Appearance: pick Christmas Eve or Christmas Sweater as the texture or chat background, and Snow Globe as the ornament."
+          "description": "Pick Winter Christmas and the Christmas Eve background and Snow Globe come with it. For a knitted look, switch the background to Christmas Sweater."
         }
       ]
     },
     {
       "type": "callout",
       "tone": "info",
-      "content": "Choosing Winter Christmas changes colors only. The backgrounds and the snow globe are picked separately, so you can also use them with any other palette."
+      "content": "You can still change the background and the snow globe on their own, and restore the default look in one click. When you switch palettes, anything you left alone goes back to your earlier choice."
     },
     {
       "type": "links",

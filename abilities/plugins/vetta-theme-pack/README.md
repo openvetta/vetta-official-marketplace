@@ -18,8 +18,8 @@ Included palettes:
 | `high-contrast` | High Contrast | light + dark |
 | `christmas` | Winter Christmas | light + dark |
 
-Winter Christmas comes with scenery. The host does not link these to the theme; users pick each one in
-Settings → Appearance:
+Winter Christmas comes with scenery. Selecting the theme also applies Christmas Eve (both pages) and the
+Snow Globe through `pairing`; users can still pick each one separately in Settings → Appearance:
 
 | Id | Label | Kind |
 | --- | --- | --- |
@@ -74,4 +74,4 @@ Fonts, terminal 16 colors, syntax highlighting, animated images and any componen
 part of this format. Those live in `theme-sdk` UI themes, which load from `~/.vetta/themes` and are not
 distributed through the marketplace.
 
-Only hosts with Plugin API 2.20.0 (Vetta 0.6.50 and later) can install a plugin that has no `entry`.
+`pairing` needs Plugin API 2.22.0, so this version installs on Vetta 0.6.70 and later. Older hosts stay on 1.2.0.

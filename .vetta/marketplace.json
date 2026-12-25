@@ -1793,7 +1793,7 @@
       "slug": "vetta-theme-pack",
       "name": "Vetta Theme Pack",
       "description": "Ten palettes for Vetta — GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro, Monokai, Gruvbox, High Contrast and Winter Christmas — each with a light and a dark side, plus Christmas backgrounds and a snow globe.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "configVersion": 1,
       "license": "MIT",
       "author": "Vetta",
@@ -1877,6 +1877,17 @@
           "artifact": {
             "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-vetta-theme-pack/vetta-theme-pack-1.2.0.vettapkg",
             "sha256": "6a2f36bb22a8b132b384bbe65d444c0fbfe5eafee95452900b6bfac2110b7ca1"
+          }
+        },
+        {
+          "version": "1.3.0",
+          "minAppVersion": "0.6.70",
+          "pluginApiVersion": "^2.22.0",
+          "permissions": [],
+          "commands": [],
+          "artifact": {
+            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-vetta-theme-pack/vetta-theme-pack-1.3.0.vettapkg",
+            "sha256": "e5cda2eaab3afdc69e272b7a74c6c97da485e8ca8d32a3ff1352534b1a28025d"
           }
         }
       ]
@@ -2000,5 +2011,5 @@
       ]
     }
   ],
-  "marketplaceVersion": "2026.12.25-1"
+  "marketplaceVersion": "2026.12.25-2"
 }
