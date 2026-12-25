@@ -1,7 +1,7 @@
 {
   "id": "vetta-theme-pack",
   "name": "%plugin.name%",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "pluginApiVersion": "^2.20.0",
   "description": "%plugin.description%",
   "author": "Vetta",
@@ -51,6 +51,42 @@
       "id": "high-contrast",
       "label": "%theme.highContrast%",
       "path": "themes/high-contrast.json"
+    },
+    {
+      "id": "christmas",
+      "label": "%theme.christmas%",
+      "path": "themes/christmas.json"
+    }
+  ],
+  "backgrounds": [
+    {
+      "id": "christmas-eve",
+      "label": "%background.christmasEve%",
+      "image": {
+        "light": "images/christmas-eve-light.webp",
+        "dark": "images/christmas-eve-dark.webp"
+      },
+      "fit": "cover"
+    },
+    {
+      "id": "christmas-sweater",
+      "label": "%background.christmasSweater%",
+      "image": {
+        "light": "images/christmas-sweater-light.webp",
+        "dark": "images/christmas-sweater-dark.webp"
+      },
+      "fit": "tile",
+      "tileSize": 336,
+      "opacity": 0.45
+    }
+  ],
+  "ornaments": [
+    {
+      "id": "snow-globe",
+      "label": "%ornament.snowGlobe%",
+      "image": "images/snow-globe.svg",
+      "width": 104,
+      "overlap": 2
     }
   ],
   "icon": "assets/icon.png"
