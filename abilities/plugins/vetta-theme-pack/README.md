@@ -18,8 +18,9 @@ Included palettes:
 | `high-contrast` | High Contrast | light + dark |
 | `christmas` | Winter Christmas | light + dark |
 
-Winter Christmas comes with scenery. Selecting the theme also applies Christmas Eve (both pages) and the
-Snow Globe through `pairing`; users can still pick each one separately in Settings → Appearance:
+Winter Christmas comes with scenery. Selecting the theme also applies Christmas Eve to the new-session
+page, Christmas Sweater to the chat page, and the Snow Globe through `pairing`; users can still pick each
+one separately in Settings → Appearance:
 
 | Id | Label | Kind |
 | --- | --- | --- |

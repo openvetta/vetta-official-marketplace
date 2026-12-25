@@ -22,7 +22,7 @@
       "type": "image",
       "src": "images/christmas-eve-dark.webp",
       "alt": "A lit Christmas tree and a cabin in the snow under a full moon",
-      "caption": "Christmas Eve, the background that goes with Winter Christmas. There is a daylight version for light mode."
+      "caption": "Christmas Eve, the new-session background that goes with Winter Christmas. The chat page gets the knitted Christmas Sweater texture; both have light and dark versions."
     },
     {
       "type": "feature-grid",
@@ -57,14 +57,14 @@
         },
         {
           "title": "Dress it up for Christmas",
-          "description": "Pick Winter Christmas and the Christmas Eve background and Snow Globe come with it. For a knitted look, switch the background to Christmas Sweater."
+          "description": "Pick Winter Christmas and the new-session page gets Christmas Eve, the chat page gets the knitted Christmas Sweater texture, and the Snow Globe appears above the composer."
         }
       ]
     },
     {
       "type": "callout",
       "tone": "info",
-      "content": "You can still change the background and the snow globe on their own, and restore the default look in one click. When you switch palettes, anything you left alone goes back to your earlier choice."
+      "content": "You can still change either background and the snow globe on their own, and restore the default look in one click. When you switch palettes, anything you left alone goes back to your earlier choice."
     },
     {
       "type": "links",
