@@ -1,8 +1,8 @@
 {
   "id": "vetta-theme-pack",
   "name": "%plugin.name%",
-  "version": "1.2.0",
-  "pluginApiVersion": "^2.20.0",
+  "version": "1.3.0",
+  "pluginApiVersion": "^2.22.0",
   "description": "%plugin.description%",
   "author": "Vetta",
   "defaultLocale": "en",
@@ -55,7 +55,12 @@
     {
       "id": "christmas",
       "label": "%theme.christmas%",
-      "path": "themes/christmas.json"
+      "path": "themes/christmas.json",
+      "pairing": {
+        "newSession": "christmas-eve",
+        "chat": "christmas-eve",
+        "ornament": "snow-globe"
+      }
     }
   ],
   "backgrounds": [
