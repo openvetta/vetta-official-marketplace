@@ -1,6 +1,6 @@
 {
   "plugin.name": "Vetta 主题包扩展",
-  "plugin.description": "GitHub、Nord、Ayu、Tokyo Night、德古拉、One Dark Pro、Monokai、Gruvbox 与高对比九组配色，每套都带浅色与深色。",
+  "plugin.description": "GitHub、Nord、Ayu、Tokyo Night、德古拉、One Dark Pro、Monokai、Gruvbox、高对比与冬季圣诞十组配色，每套都带浅色与深色；另附圣诞背景、纹理与雪景球。",
   "theme.github": "GitHub",
   "theme.nord": "Nord",
   "theme.ayu": "Ayu",
@@ -9,5 +9,9 @@
   "theme.oneDarkPro": "One Dark Pro",
   "theme.monokai": "Monokai",
   "theme.gruvbox": "Gruvbox",
-  "theme.highContrast": "高对比"
+  "theme.highContrast": "高对比",
+  "theme.christmas": "冬季圣诞",
+  "background.christmasEve": "平安夜",
+  "background.christmasSweater": "圣诞毛衣",
+  "ornament.snowGlobe": "雪景球"
 }

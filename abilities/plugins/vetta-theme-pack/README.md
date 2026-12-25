@@ -1,7 +1,7 @@
 # Vetta Theme Pack
 
-Color themes for Vetta, shipped as manifest data. The package carries no code: `plugin.json`
-declares `themes[]`, the host reads the JSON files directly, and nothing goes through `activate`.
+Color themes, backgrounds and an ornament for Vetta, shipped as manifest data. The package carries no
+code: the host reads what `plugin.json` declares directly, and nothing goes through `activate`.
 
 Included palettes:
 
@@ -16,12 +16,24 @@ Included palettes:
 | `monokai` | Monokai | light + dark |
 | `gruvbox` | Gruvbox | light + dark |
 | `high-contrast` | High Contrast | light + dark |
+| `christmas` | Winter Christmas | light + dark |
+
+Winter Christmas comes with scenery. The host does not link these to the theme; users pick each one in
+Settings → Appearance:
+
+| Id | Label | Kind |
+| --- | --- | --- |
+| `christmas-eve` | Christmas Eve | cover background, light + dark |
+| `christmas-sweater` | Christmas Sweater | tiled texture, light + dark |
+| `snow-globe` | Snow Globe | ornament |
 
 ## Layout
 
 ```text
-plugin.json      # identity + themes[] (no entry, no moduleFederation)
+plugin.json      # identity + themes[] / backgrounds[] / ornaments[] (no entry, no moduleFederation)
 themes/*.json    # light / dark token subsets
+images/          # background and ornament images
+art/             # sources that render images/*.webp (not packed), see art/build.mjs
 locales/         # %plugin.name%, %plugin.description% and theme labels
 ability.json     # marketplace card and detail entry
 presentation/    # detail page (English + zh) and its banner image
@@ -52,12 +64,13 @@ Installing a local build: `npx vetta-plugin pack && npx vetta-plugin-cli add .`.
 - Colors must be hex or comma-form `rgb()` / `rgba()`. `oklch()`, `hsl()` and color names are rejected —
   the terminal and the charts parse these values themselves.
 - A theme that sets `background` but skips `panel` / `inputBarBg` leaves two visibly unchanged regions.
+- In `christmas`, `primary` is red, so `destructive` is orange to keep the two apart.
 - `id` is recorded as `<plugin id>/<theme id>` in the user's selection. Renaming an existing id drops
   that user back to the default theme, so ids are stable contract.
 
 ## Limits
 
-Fonts, terminal 16 colors, syntax highlighting, page backgrounds and any component replacement are not
+Fonts, terminal 16 colors, syntax highlighting, animated images and any component replacement are not
 part of this format. Those live in `theme-sdk` UI themes, which load from `~/.vetta/themes` and are not
 distributed through the marketplace.
 

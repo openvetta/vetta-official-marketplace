@@ -35,7 +35,8 @@ npm run build      # 与 validate 相同；本工程没有 dist/
 
 ## 边界
 
-- 只改颜色、圆角与阴影。字体、终端 16 色、代码高亮、页面背景、自定义 CSS 都不在格式内。
-- `themes[].id` 发布后不要改：用户的选择按 `<插件 id>/<主题 id>` 记录。
+- 只含配色、背景与装饰件。字体、终端 16 色、代码高亮、动图、自定义 CSS 都不在格式内。
+- `themes` / `backgrounds` / `ornaments` 的 `id` 发布后不要改：用户的选择按 `<插件 id>/<id>` 记录。
+- `images/*.webp` 由 `art/` 渲染得到，改画面先改源文件再跑 `art/build.mjs`。
 - 新增主题时同步提升 `plugin.json`、`ability.json` 与 `package.json` 的 `version`，并更新
   `locales/*.json` 的标签键与市场条目里的简介。

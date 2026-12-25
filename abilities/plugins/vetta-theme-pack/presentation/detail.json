@@ -4,10 +4,10 @@
     {
       "type": "hero",
       "eyebrow": "Appearance",
-      "title": "Nine classic palettes, one click away",
-      "description": "GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro, Monokai, Gruvbox and High Contrast, ported to Vetta's own tokens — each with a light and a dark side.",
+      "title": "Ten palettes, one click away",
+      "description": "GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro, Monokai, Gruvbox and High Contrast, plus a Winter Christmas palette with its own scenery — each with a light and a dark side.",
       "badges": [
-        "Nine palettes",
+        "Ten palettes",
         "Light and dark",
         "No setup"
       ]
@@ -15,8 +15,14 @@
     {
       "type": "image",
       "src": "presentation/assets/hero.svg",
-      "alt": "Nine palettes",
+      "alt": "Ten palettes",
       "caption": "Pick one in Settings → Appearance → Color theme."
+    },
+    {
+      "type": "image",
+      "src": "images/christmas-eve-dark.webp",
+      "alt": "A lit Christmas tree and a cabin in the snow under a full moon",
+      "caption": "Christmas Eve, the background that goes with Winter Christmas. There is a daylight version for light mode."
     },
     {
       "type": "feature-grid",
@@ -27,8 +33,8 @@
           "icon": "solar:sun-2-linear"
         },
         {
-          "title": "Colors only",
-          "description": "Fonts, terminal colors, syntax highlighting and layout stay as they are.",
+          "title": "Fonts and layout untouched",
+          "description": "Terminal colors, syntax highlighting and layout stay as they are.",
           "icon": "solar:palette-linear"
         },
         {
@@ -50,15 +56,15 @@
           "description": "Settings → Appearance → Color theme, next to the built-in themes."
         },
         {
-          "title": "Switch modes whenever",
-          "description": "Each palette keeps its identity in light and dark."
+          "title": "Dress it up for Christmas",
+          "description": "Also in Appearance: pick Christmas Eve or Christmas Sweater as the texture or chat background, and Snow Globe as the ornament."
         }
       ]
     },
     {
       "type": "callout",
       "tone": "info",
-      "content": "Themes change colors, corner radius and shadows only. They cannot inject CSS, replace components or touch fonts and terminal colors."
+      "content": "Choosing Winter Christmas changes colors only. The backgrounds and the snow globe are picked separately, so you can also use them with any other palette."
     },
     {
       "type": "links",

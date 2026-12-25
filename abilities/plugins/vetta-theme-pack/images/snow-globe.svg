@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="292" viewBox="0 0 240 292">
+  <defs>
+    <radialGradient id="air" cx="0.5" cy="0.62" r="0.62">
+      <stop offset="0" stop-color="#8a2433"/>
+      <stop offset="0.5" stop-color="#3d1522"/>
+      <stop offset="1" stop-color="#0b1f1a"/>
+    </radialGradient>
+    <radialGradient id="lamp">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity="0.85"/>
+      <stop offset="0.4" stop-color="#ffb14a" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffb14a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rim" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.8" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.95" stop-color="#dff0ef" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.62"/>
+    </radialGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#a9c6d0"/>
+    </linearGradient>
+    <linearGradient id="fir" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3a9a6c"/>
+      <stop offset="0.55" stop-color="#1b6847"/>
+      <stop offset="1" stop-color="#0c3d2a"/>
+    </linearGradient>
+    <linearGradient id="lacquer" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5d0c1a"/>
+      <stop offset="0.26" stop-color="#cf2438"/>
+      <stop offset="0.4" stop-color="#b3182c"/>
+      <stop offset="1" stop-color="#430812"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8f5d16"/>
+      <stop offset="0.28" stop-color="#ffe6a3"/>
+      <stop offset="0.5" stop-color="#dda038"/>
+      <stop offset="1" stop-color="#7a4a10"/>
+    </linearGradient>
+    <clipPath id="ball"><circle cx="120" cy="108" r="104"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#ball)">
+    <rect width="240" height="220" fill="url(#air)"/>
+    <g fill="#16362c" opacity="0.8">
+      <path d="M14 172 34 112 54 172ZM44 172 60 126 78 172ZM164 172 182 118 200 172ZM190 172 208 130 226 172Z"/>
+    </g>
+    <path d="M0 166Q52 142 112 158T240 152V220H0Z" fill="url(#snow)"/>
+    <circle cx="132" cy="112" r="92" fill="url(#lamp)" opacity="0.6"/>
+
+    <g>
+      <path d="M41 142H79V170H41Z" fill="#8a3a24"/>
+      <path d="M69 112h9v26h-9Z" fill="#a5432b"/>
+      <rect x="67" y="109" width="13" height="5" rx="2.5" fill="#fff"/>
+      <path d="M33 146 60 119 87 146 81 151 60 131 39 151Z" fill="#fff"/>
+      <rect x="47" y="150" width="11" height="11" fill="#ffd064"/>
+      <path d="M52.5 150V161M47 155.5H58" stroke="#5c2113" stroke-width="1.5"/>
+      <path d="M64 170V156a5 5 0 0 1 10 0V170Z" fill="#c4142c"/>
+      <circle cx="52" cy="156" r="22" fill="url(#lamp)" opacity="0.7"/>
+    </g>
+
+    <g stroke-linejoin="round">
+      <rect x="135" y="164" width="10" height="14" fill="#4d2a18"/>
+      <path d="M140 104 184 168Q162 176 140 175T96 168Z" fill="url(#fir)"/>
+      <path d="M140 78 174 134Q157 141 140 140T106 134Z" fill="url(#fir)"/>
+      <path d="M140 52 164 100Q152 106 140 105T116 100Z" fill="url(#fir)"/>
+      <g fill="none" stroke="#fff" stroke-linecap="round" stroke-width="5">
+        <path d="M98 167q9 4 17 0M150 173q16 1 31-6M109 133q8 3 14 0M156 137q9 0 15-4M119 99q6 3 11 0"/>
+      </g>
+      <g fill="none" stroke="#f2c45c" stroke-width="1.8">
+        <path d="M124 88Q142 96 157 86M114 120Q142 132 166 116M106 153Q142 166 174 149"/>
+      </g>
+    </g>
+    <g>
+      <g fill="#ff4a5c"><circle cx="131" cy="91.5" r="4.2"/><circle cx="122" cy="123.5" r="4.6"/><circle cx="158" cy="121" r="4.6"/><circle cx="142" cy="160" r="5"/><circle cx="112" cy="155.5" r="4.6"/></g>
+      <g fill="#ffd36e"><circle cx="149" cy="90.5" r="4"/><circle cx="140" cy="126.5" r="4.6"/><circle cx="127" cy="159" r="4.6"/><circle cx="165" cy="153.5" r="4.8"/></g>
+    </g>
+    <circle cx="140" cy="49" r="34" fill="url(#lamp)"/>
+    <path d="M140 34 144.4 44.2 155.2 45.2 147 52.4 149.5 63 140 57.3 130.5 63 133 52.4 124.8 45.2 135.6 44.2Z" fill="#ffd978" stroke="#f0a62e" stroke-width="2" stroke-linejoin="round"/>
+
+    <g>
+      <rect x="176" y="164" width="21" height="17" rx="1.5" fill="#1c7a54"/><path d="M185 164h4v17h-4Z" fill="#ffe9b8"/>
+      <rect x="86" y="170" width="19" height="14" rx="1.5" fill="#c4142c"/><path d="M94 170h3.5v14H94Z" fill="#ffd36e"/>
+    </g>
+    <path d="M0 184Q60 172 124 181T240 178V220H0Z" fill="#fff"/>
+    <g fill="#fff">
+      <circle cx="52" cy="70" r="3.6"/><circle cx="84" cy="44" r="2.8"/><circle cx="96" cy="86" r="3.4"/><circle cx="68" cy="102" r="2.4"/><circle cx="184" cy="68" r="3.6"/><circle cx="204" cy="102" r="2.8"/><circle cx="174" cy="36" r="2.6"/><circle cx="112" cy="26" r="3"/><circle cx="30" cy="112" r="2.8"/><circle cx="192" cy="132" r="2.8"/><circle cx="92" cy="120" r="2.4"/><circle cx="60" cy="38" r="2"/><circle cx="110" cy="58" r="2.2"/><circle cx="212" cy="76" r="2.2"/>
+    </g>
+  </g>
+
+  <circle cx="120" cy="108" r="104" fill="url(#rim)"/>
+  <circle cx="120" cy="108" r="103" fill="none" stroke="#eaf6f5" stroke-opacity="0.75" stroke-width="2"/>
+  <path d="M36 78Q52 34 96 20" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity="0.8" stroke-width="8"/>
+  <circle cx="30" cy="97" r="4.5" fill="#fff" fill-opacity="0.8"/>
+  <path d="M206 142Q196 170 174 186" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity="0.35" stroke-width="5"/>
+
+  <path d="M54 200Q120 216 186 200L190 214Q120 230 50 214Z" fill="url(#gold)"/>
+  <path d="M50 213Q120 229 190 213L208 268Q120 286 32 268Z" fill="url(#lacquer)"/>
+  <path d="M30 266Q120 284 210 266L214 280Q214 292 200 292H40Q26 292 26 280Z" fill="url(#gold)"/>
+  <g fill="#f5cf78">
+    <path d="M120 231 124 242.5 136 243 126.5 250.3 130 262 120 255 110 262 113.5 250.3 104 243 116 242.5Z"/>
+    <path d="M74 236l2.6 6.4 6.9.3-5.4 4.3 1.9 6.7-6-3.8-5.8 3.8 1.7-6.7-5.3-4.3 6.8-.3ZM166 236l2.6 6.4 6.9.3-5.4 4.3 1.9 6.7-6-3.8-5.8 3.8 1.7-6.7-5.3-4.3 6.8-.3Z" opacity="0.8"/>
+  </g>
+</svg>
