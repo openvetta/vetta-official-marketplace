@@ -181,6 +181,43 @@ describe("search routing", () => {
     });
   });
 
+  it("tells a keyless Keenable user when to retry and that a key gives them their own quota", async () => {
+    const limited = (body: string) =>
+      makeCall(() => ({ ok: false, status: 429, statusText: "Too Many Requests", headers: { "retry-after": "840" }, body }));
+    const search = (call: ReturnType<typeof limited>["call"]) =>
+      searchWeb(
+        { call, settings: { ...settings, searchProvider: "keenable" }, secret: async () => undefined },
+        { query: "q", count: 2 }
+      );
+
+    const message = `Too many requests: ${"x".repeat(240)} Wait 840s, then retry.`;
+    const explained = limited(JSON.stringify({ error: "Rate limit exceeded", type: "rate_limit_error", message }));
+    await expect(search(explained.call)).rejects.toThrow(
+      `Keenable returned HTTP 429 (rate limited). ${message} Add a free Keenable API key in Web Access settings to use your own quota.`
+    );
+    expect(explained.calls).toHaveLength(1);
+
+    await expect(search(limited("").call)).rejects.toThrow(/HTTP 429 \(rate limited\)\. Retry after 840 seconds\. Add a free Keenable API key/u);
+  });
+
+  it("shows where to top up when a Keenable key is out of credits, without trying another provider", async () => {
+    const message = "Your organization has no requests left. Top up at https://app.keenable.ai/console/billing.";
+    const { call, calls } = makeCall(() => ({
+      ok: false,
+      status: 402,
+      statusText: "Payment Required",
+      headers: {},
+      body: JSON.stringify({ error: "Insufficient credits", code: "insufficient_credits", message })
+    }));
+    await expect(
+      searchWeb(
+        { call, settings: { ...settings, searchProvider: "keenable" }, secret: async () => "kn-key" },
+        { query: "q", count: 2 }
+      )
+    ).rejects.toThrow(`Keenable returned HTTP 402 (the account is out of quota). ${message}`);
+    expect(calls).toHaveLength(1);
+  });
+
   it("keeps Keenable out of the automatic chain even with a saved key", async () => {
     const order = await resolveAutoOrder({
       call: async () => ok(""),

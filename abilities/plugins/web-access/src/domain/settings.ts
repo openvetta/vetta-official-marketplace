@@ -8,7 +8,7 @@ export const FETCH_MODES: readonly FetchMode[] = ["auto", "direct", "jina", "dee
 /** One DeepSeek API key authenticates both its search and its page reader. */
 export const DEEPSEEK_SECRET_KEY = "deepseekApiKey";
 
-/** Keenable works without a key; a saved key only lifts its rate limits, for search and page reading alike. */
+/** Keenable works without a key; a saved key uses its own quota, for search and page reading alike. */
 export const KEENABLE_SECRET_KEY = "keenableApiKey";
 
 /** Secrets are keyed by the provider they authenticate. `exa-mcp` is keyless. */

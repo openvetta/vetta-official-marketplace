@@ -48,9 +48,19 @@ The `jina`, `deepseek` and `keenable` modes send every URL to that reader.
 
 DeepSeek bills search and page reading per successful request; one key covers both.
 
-Keenable search and page reading work without a key on its public endpoints, which are rate limited
-per IP address. `keenableApiKey` is optional: it switches to the keyed endpoints and lifts those
-limits. Every Keenable request carries an `X-Keenable-Title: Vetta` header.
+Keenable search and page reading work without a key. Keyless calls currently share a pool of 1,000
+requests per hour and 10 requests per second per IP address, together with all other keyless traffic
+from that address (shared networks, VPNs, proxies). `keenableApiKey` is optional: a free key gives you
+your own quota instead, 100,000 requests per month at 10 requests per second with no hourly cap. When
+that monthly allowance is used up, Keenable answers `402` until it renews or you add credits. Keenable
+is not in the automatic chain, so when it fails the error is shown and no other provider is tried.
+Current limits: <https://keenable.ai/pricing>. Every Keenable request carries an
+`X-Keenable-Title: Vetta` header.
+
+Keenable logs search queries, page URLs, results and your IP address, with or without a key. Its
+policies set no fixed retention period; zero data retention is available only to organizations that
+arrange it with Keenable. See its [privacy policy](https://keenable.ai/privacy) and
+[data and privacy page](https://docs.keenable.ai/data-privacy).
 
 ## Where configuration lives
 
