@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "Multi-site SEO & AI visibility",
+      "title": "See how search engines and AI answer your sites — and fix what blocks them",
+      "description": "One calm workspace for every brand and website you run. Get a zero-config technical SEO & GEO audit in seconds, watch real Googlebot, Bingbot, Baiduspider and AI crawler traffic from Cloudflare, connect Search Console, Bing Webmaster and Baidu, and hand every verified finding to Vetta Agent with clear re-check rules.",
+      "badges": [
+        "Zero-config audit",
+        "20-crawler access matrix",
+        "Google · Bing · Baidu · Cloudflare",
+        "Background audits on the host clock"
+      ]
+    },
+    {
+      "type": "showcase",
+      "showcase": {
+        "template": "chat-over-canvas",
+        "canvas": "generic",
+        "user_prompt": "Run a full SEO & GEO check on acme.dev, compare Cloudflare AI crawler traffic, and tell me the top 3 fixes to apply first.",
+        "assistant_reply": "Audited acme.dev — SEO 74 / GEO 68. Top blockers: 1) robots.txt blocks OAI-SearchBot and PerplexityBot; 2) the homepage has no rel=canonical; 3) Cloudflare logs 14.2% 404s on Googlebot requests to /docs/legacy. I can draft a minimal patch against your bound project and re-run the audit after you apply it."
+      }
+    },
+    {
+      "type": "feature-grid",
+      "title": "What you get in the workspace",
+      "items": [
+        {
+          "icon": "solar:shield-check-bold-duotone",
+          "title": "Deterministic audit with evidence",
+          "description": "HTTP status and redirect hops, headers, robots.txt, a 20-crawler Search vs AI matrix, sitemap, canonical, JSON-LD, llms.txt and citability signals — every finding carries its evidence and a run-to-run diff."
+        },
+        {
+          "icon": "solar:radar-2-bold-duotone",
+          "title": "Real crawler & AI bot radar",
+          "description": "Cloudflare GraphQL Analytics shows actual Googlebot, Bingbot, Baiduspider, GPTBot, OAI-SearchBot, ClaudeBot and PerplexityBot hits, 4xx/5xx rates, bandwidth and managed robots.txt."
+        },
+        {
+          "icon": "solar:global-bold-duotone",
+          "title": "Search Console, Bing, IndexNow & Baidu",
+          "description": "Connect Google with a host-managed OAuth account, a service account or local gcloud; read clicks, impressions, sitemaps and URL inspection, Bing query stats, PageSpeed/CrUX, and push URLs via IndexNow, Bing and Baidu."
+        },
+        {
+          "icon": "solar:stars-minimalistic-bold-duotone",
+          "title": "Brand GEO visibility lab",
+          "description": "Sample real buyer prompts across Vetta models, archive raw answers, measure mentions against competitors and verify every cited URL with an HTTP 200 check."
+        },
+        {
+          "icon": "solar:magnifying-glass-bold-duotone",
+          "title": "Entity discoverability",
+          "description": "Treat sites, brands, agents, skills, plugins, MCP servers and packages as discoverable entities. Search the real Vetta Abilities catalog to see which fields matched, and get placement tips for missing keywords."
+        },
+        {
+          "icon": "solar:magic-stick-3-bold-duotone",
+          "title": "Background watch & Agent fix loop",
+          "description": "Audits and platform refreshes run on Vetta's clock while the app is open; new alerts notify you and deep-link to the right tab. Any finding can be sent to Vetta Agent with diff and re-verification rules."
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Open SEO & GEO in the Vetta sidebar",
+          "description": "Add any public URL. A brand is created automatically, and you can group several websites under one brand later."
+        },
+        {
+          "title": "Connect what you use — nothing is required",
+          "description": "Start with the zero-config audit. Then connect Cloudflare with one API token, or sign in to Google Search Console with OAuth. Pick your project folder straight from Vetta's project list or the system folder picker."
+        },
+        {
+          "title": "Let background audits keep watch",
+          "description": "Every 6 hours the plugin re-audits your sites and every 12 hours refreshes connected platform data. New alerts raise a system notification that opens the exact site and tab."
+        },
+        {
+          "title": "Ask the Agent to fix and re-verify",
+          "description": "Prefer not to configure anything yourself? Tell the Agent to set it up in plain language — it adds sites, picks your project, saves credentials and runs the first audit for you."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "content": "Honest boundaries: Google's Indexing API only accepts JobPosting and BroadcastEvent pages; Baidu exposes a public API only for Normal Push (index volume and traffic open in the official console or are recorded as snapshots); Cloudflare's 31-day adaptive groups are sampled; GEO model probes are non-deterministic samples meant for trend tracking. Background tasks run only while Vetta is running."
+    }
+  ]
+}

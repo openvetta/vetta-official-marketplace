@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "多站点 SEO 与 AI 可见度",
+      "title": "看清搜索引擎和 AI 如何描述你的站点，再把拦路的问题修掉",
+      "description": "把每个品牌和网站放进同一个清爽的工作台。零配置即可完成技术 SEO 与 GEO 体检，直连 Cloudflare 看真实 Googlebot、Bingbot、Baiduspider 与 AI 爬虫流量，接入 Google Search Console、Bing 站长与百度，并把每条带证据的问题交给 Vetta Agent，附上明确的验收判据。",
+      "badges": [
+        "零配置体检",
+        "20 个爬虫放行矩阵",
+        "Google · Bing · 百度 · Cloudflare",
+        "宿主时钟后台巡检"
+      ]
+    },
+    {
+      "type": "showcase",
+      "showcase": {
+        "template": "chat-over-canvas",
+        "canvas": "generic",
+        "user_prompt": "帮我给 https://acme.dev 做一次完整的 SEO 和 GEO 体检，顺便看下 Cloudflare 上的 AI 爬虫流量，告诉我最该先修的 3 件事。",
+        "assistant_reply": "已完成 acme.dev 体检 —— SEO 74 / GEO 68。高优阻塞项：1）robots.txt 误拦了 OAI-SearchBot 和 PerplexityBot；2）首页缺少 rel=canonical；3）Cloudflare 记录 Googlebot 访问 /docs/legacy 的 404 比例达 14.2%。我可以基于你绑定的代码仓生成最小化补丁，改完后自动重跑体检验收。"
+      }
+    },
+    {
+      "type": "feature-grid",
+      "title": "工作台里有什么",
+      "items": [
+        {
+          "icon": "solar:shield-check-bold-duotone",
+          "title": "带证据的确定性体检",
+          "description": "覆盖 HTTP 状态与跳转链、响应头、robots.txt、20 个爬虫的搜索与训练分组矩阵、sitemap、canonical、JSON-LD、llms.txt 与可引用结构，每条问题都附原始证据，并能和上一次体检对比 Diff。"
+        },
+        {
+          "icon": "solar:radar-2-bold-duotone",
+          "title": "真实爬虫与 AI 机器人雷达",
+          "description": "通过 Cloudflare GraphQL Analytics 查看 Googlebot、Bingbot、Baiduspider 与 GPTBot、OAI-SearchBot、ClaudeBot、PerplexityBot 的真实抓取量、4xx/5xx 异常率、带宽及托管 robots.txt。"
+        },
+        {
+          "icon": "solar:global-bold-duotone",
+          "title": "Search Console、Bing、IndexNow 与百度",
+          "description": "Google 支持宿主托管 OAuth 账号、Service Account 或本机 gcloud；查看点击、展现、站点地图与 URL 收录检查、Bing 查询统计、PageSpeed/CrUX，并通过 IndexNow、Bing 与百度推送 URL。"
+        },
+        {
+          "icon": "solar:stars-minimalistic-bold-duotone",
+          "title": "品牌 GEO 可见度探针",
+          "description": "用 Vetta 里的模型采样真实买方提问，归档完整回答，对比竞品共现情况，并对每条被引用的链接做 HTTP 200 实证核验。"
+        },
+        {
+          "icon": "solar:magnifying-glass-bold-duotone",
+          "title": "实体发现力",
+          "description": "把站点、品牌、Agent、技能、插件、MCP 与 npm 包都当成可被发现的对象。直接搜索真实的 Vetta 能力目录，查看命中了哪些字段，并为缺失的关键词给出放置建议。"
+        },
+        {
+          "icon": "solar:magic-stick-3-bold-duotone",
+          "title": "后台巡检与 Agent 修复闭环",
+          "description": "体检与平台数据刷新由宿主时钟在 Vetta 运行期间自动执行；新增告警会发系统通知，点击直达对应站点和页签。任意问题都能交给 Vetta Agent，附带 Diff 与自动重验规则。"
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "在侧边栏打开 SEO 与 GEO",
+          "description": "输入任意公开网址即可添加站点，系统会按域名自动创建品牌，之后也可以把多个网站归到同一品牌下。"
+        },
+        {
+          "title": "按需连接，什么都不配也能用",
+          "description": "先跑零配置体检。需要更多数据时，用一个 API Token 接入 Cloudflare，或用 OAuth 登录 Google Search Console；绑定代码仓时可以直接从 Vetta 项目列表里选，或用系统文件夹选择器授权目录。"
+        },
+        {
+          "title": "让后台巡检持续盯着",
+          "description": "插件每 6 小时重跑一次体检，每 12 小时刷新已连接平台的数据。出现新告警时会发系统通知，点开就是对应的站点与页签。"
+        },
+        {
+          "title": "交给 Agent 修复并复验",
+          "description": "不想自己动手配置？用大白话告诉 Agent 就行——它会帮你添加站点、挑选项目、保存凭据，并跑完第一轮体检。"
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "content": "平台边界说明：Google Indexing API 官方仅接受招聘与直播结构化页面；百度仅对普通收录开放公开 API（索引量、流量请到官方后台查看或录入快照）；Cloudflare 的 31 天自适应统计为抽样数据；GEO 大模型探针属于非确定性采样，建议多轮观察趋势。后台任务仅在 Vetta 运行期间执行。"
+    }
+  ]
+}
