@@ -6,6 +6,8 @@ import {
   parseDeepSeekResults,
   parseExaMcpText,
   parseExaResults,
+  parseKeenablePage,
+  parseKeenableResults,
   parseSearxngResults,
   parseTavilyResults
 } from "../domain/provider-responses";
@@ -90,6 +92,8 @@ describe("provider responses", () => {
     expect(parseBochaResults({ data: null })).toEqual([]);
     expect(parseDeepSeekResults({ results: "nope" })).toEqual([]);
     expect(parseDeepSeekPage(null)).toEqual({ title: "", content: "" });
+    expect(parseKeenableResults({ results: "nope" })).toEqual([]);
+    expect(parseKeenablePage(null)).toEqual({ title: "", content: "" });
   });
 
   it("reads DeepSeek results, preferring the longer summary", () => {
@@ -125,5 +129,39 @@ describe("provider responses", () => {
       title: "Example",
       content: "# Example\n\nBody"
     });
+  });
+
+  it("reads Keenable results from snippet, not the empty description", () => {
+    const hits = parseKeenableResults({
+      query: "vetta",
+      results: [
+        {
+          title: "GitHub - openvetta/open-vetta",
+          url: "https://github.com/openvetta/open-vetta",
+          description: "",
+          snippet: "# Open Vetta\nAn open-source desktop AI agent\n\nfor real work.",
+          acquired_at: "2026-12-11T08:02:46Z"
+        },
+        { title: "", url: "https://example.com/untitled", description: "", snippet: "x".repeat(900) }
+      ]
+    });
+    expect(hits[0]).toEqual({
+      title: "GitHub - openvetta/open-vetta",
+      url: "https://github.com/openvetta/open-vetta",
+      snippet: "# Open Vetta An open-source desktop AI agent for real work."
+    });
+    expect(hits[1].title).toBe("example.com");
+    expect(hits[1].snippet).toHaveLength(600);
+  });
+
+  it("reads a Keenable page, or the reason it could not be read", () => {
+    expect(
+      parseKeenablePage({ results: [{ url: "https://example.com/", title: " Example ", content: "# Example\n\nBody\n", status: "ok" }] })
+    ).toEqual({ title: "Example", content: "# Example\n\nBody" });
+    expect(
+      parseKeenablePage({
+        results: [{ url: "https://example.invalid/", status: "failed", error: { status: 502, message: "The target page could not be reached." } }]
+      })
+    ).toEqual({ title: "", content: "", error: "The target page could not be reached." });
   });
 });

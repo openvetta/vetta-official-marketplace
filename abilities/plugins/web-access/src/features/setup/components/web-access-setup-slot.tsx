@@ -23,6 +23,7 @@ const KEY_MONOGRAMS: Array<[string, string]> = [
   ["tavilyApiKey", "T"],
   ["bochaApiKey", "Bo"],
   ["deepseekApiKey", "D"],
+  ["keenableApiKey", "K"],
   ["jinaApiKey", "J"]
 ];
 

@@ -1,9 +1,10 @@
 import { extractHtmlPage, looksLikeHtml, markdownToPlainText, truncateText } from "../domain/html-extract";
 import type { FetchOutcome } from "../domain/search-types";
-import { DEEPSEEK_SECRET_KEY, JINA_SECRET_KEY, type WebAccessSettings } from "../domain/settings";
+import { DEEPSEEK_SECRET_KEY, JINA_SECRET_KEY, KEENABLE_SECRET_KEY, type WebAccessSettings } from "../domain/settings";
 import { parseHttpUrl, privateHostReason } from "../domain/url-guard";
 import { deepseekFetch } from "./deepseek-client";
 import { exaMcpFetch } from "./exa-mcp-client";
+import { keenableFetch } from "./keenable-client";
 import { expectOk, type NetworkRequest } from "./network";
 
 export interface FetchDependencies {
@@ -146,6 +147,23 @@ async function deepseekRead(deps: FetchDependencies, url: string, maxChars: numb
   };
 }
 
+async function keenableRead(deps: FetchDependencies, url: string, maxChars: number): Promise<FetchOutcome> {
+  const key = (await deps.secret(KEENABLE_SECRET_KEY))?.trim() || undefined;
+  const page = await keenableFetch(deps.call, key, url);
+  if (page.error) throw new Error(`Keenable could not read the page: ${page.error}`);
+  if (!page.content) throw new Error("Keenable returned no readable content.");
+  const { content } = truncateText(page.content, maxChars);
+  return {
+    url,
+    finalUrl: url,
+    title: page.title || new URL(url).hostname,
+    reader: "keenable",
+    content,
+    truncated: content.length < page.content.length,
+    chars: content.length
+  };
+}
+
 interface HostedReader {
   label: string;
   run(): Promise<FetchOutcome>;
@@ -153,14 +171,16 @@ interface HostedReader {
 
 /**
  * Readers that send the URL off this machine. Automatic mode uses the free Exa
- * reader and Jina only as a fallback; the paid DeepSeek reader runs only when
- * the user picked it.
+ * reader and Jina only as a fallback; the paid DeepSeek reader and the Keenable
+ * reader run only when the user picked them.
  */
 function hostedReaders(deps: FetchDependencies, target: string, maxChars: number): HostedReader[] {
   const jina: HostedReader = { label: "Jina Reader", run: () => jinaFetch(deps, target, maxChars) };
   switch (deps.settings.fetchMode) {
     case "deepseek":
       return [{ label: "DeepSeek", run: () => deepseekRead(deps, target, maxChars) }];
+    case "keenable":
+      return [{ label: "Keenable", run: () => keenableRead(deps, target, maxChars) }];
     case "jina":
       return [jina];
     case "auto":
@@ -173,7 +193,7 @@ function hostedReaders(deps: FetchDependencies, target: string, maxChars: number
 /**
  * Reading order: the page itself, then Exa's free reader, then Jina. Every step
  * after the first leaves the machine, which is why `remoteFallback` can be off.
- * The Jina and DeepSeek modes skip the direct read and use only that reader.
+ * The Jina, DeepSeek and Keenable modes skip the direct read and use only that reader.
  */
 export async function fetchPage(
   deps: FetchDependencies,

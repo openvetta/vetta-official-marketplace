@@ -7,9 +7,10 @@ import {
   parseTavilyResults
 } from "../domain/provider-responses";
 import type { SearchHit, SearchOutcome, SearchProviderId, SearchRequest } from "../domain/search-types";
-import { PROVIDER_SECRET_KEYS, type WebAccessSettings } from "../domain/settings";
+import { KEENABLE_SECRET_KEY, PROVIDER_SECRET_KEYS, type WebAccessSettings } from "../domain/settings";
 import { deepseekSearch } from "./deepseek-client";
 import { exaMcpSearch } from "./exa-mcp-client";
+import { keenableSearch } from "./keenable-client";
 import { expectOk, parseBody, type NetworkRequest } from "./network";
 
 export interface SearchDependencies {
@@ -25,6 +26,7 @@ const PROVIDER_LABELS: Record<SearchProviderId, string> = {
   tavily: "Tavily",
   bocha: "Bocha",
   deepseek: "DeepSeek",
+  keenable: "Keenable",
   searxng: "SearXNG"
 };
 
@@ -119,6 +121,12 @@ async function searchBocha(deps: SearchDependencies, request: SearchRequest): Pr
   return parseBochaResults(parseBody(response.body));
 }
 
+/** The key is optional: without one the request goes to Keenable's public, rate-limited route. */
+async function searchKeenable(deps: SearchDependencies, request: SearchRequest): Promise<SearchHit[]> {
+  const key = (await deps.secret(KEENABLE_SECRET_KEY))?.trim() || undefined;
+  return keenableSearch(deps.call, key, request.query, request.count);
+}
+
 async function searchSearxng(deps: SearchDependencies, request: SearchRequest): Promise<SearchHit[]> {
   const base = deps.settings.searxngUrl.trim();
   if (!base) {
@@ -157,6 +165,8 @@ async function runProvider(
       return { hits: await searchBocha(deps, request) };
     case "deepseek":
       return { hits: await deepseekSearch(deps.call, await requireKey(deps, "deepseek"), request.query, request.count) };
+    case "keenable":
+      return { hits: await searchKeenable(deps, request) };
     case "searxng":
       return { hits: await searchSearxng(deps, request) };
   }

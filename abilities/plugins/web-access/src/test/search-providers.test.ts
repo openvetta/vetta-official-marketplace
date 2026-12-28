@@ -135,6 +135,98 @@ describe("search routing", () => {
     expect(order).toEqual(["bocha", "deepseek", "exa-mcp"]);
   });
 
+  it("searches Keenable without a key through its public endpoint", async () => {
+    const { call, calls } = makeCall(() =>
+      ok(
+        JSON.stringify({
+          results: [
+            { title: "Keenable docs", url: "https://docs.keenable.ai/", description: "", snippet: "Search API for agents." }
+          ]
+        })
+      )
+    );
+
+    const outcome = await searchWeb(
+      { call, settings: { ...settings, searchProvider: "keenable" }, secret: async () => undefined },
+      { query: "keenable search", count: 4 }
+    );
+
+    expect(outcome.provider).toBe("keenable");
+    expect(outcome.results).toEqual([{ title: "Keenable docs", url: "https://docs.keenable.ai/", snippet: "Search API for agents." }]);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({
+      url: "https://api.keenable.ai/v1/search/public",
+      method: "POST",
+      headers: { "X-Keenable-Title": "Vetta" },
+      json: { query: "keenable search", max_results: 4 }
+    });
+    expect(calls[0].headers).not.toHaveProperty("X-API-Key");
+  });
+
+  it("sends a saved Keenable key to the keyed endpoint", async () => {
+    const { call, calls } = makeCall(() => ok(JSON.stringify({ results: [] })));
+    await expect(
+      searchWeb(
+        {
+          call,
+          settings: { ...settings, searchProvider: "keenable" },
+          secret: async (key) => (key === "keenableApiKey" ? " kn-key " : undefined)
+        },
+        { query: "q", count: 2 }
+      )
+    ).rejects.toThrow(/Keenable returned no results/u);
+    expect(calls[0]).toMatchObject({
+      url: "https://api.keenable.ai/v1/search",
+      headers: { "X-API-Key": "kn-key", "X-Keenable-Title": "Vetta" }
+    });
+  });
+
+  it("tells a keyless Keenable user when to retry and that a key gives them their own quota", async () => {
+    const limited = (body: string) =>
+      makeCall(() => ({ ok: false, status: 429, statusText: "Too Many Requests", headers: { "retry-after": "840" }, body }));
+    const search = (call: ReturnType<typeof limited>["call"]) =>
+      searchWeb(
+        { call, settings: { ...settings, searchProvider: "keenable" }, secret: async () => undefined },
+        { query: "q", count: 2 }
+      );
+
+    const message = `Too many requests: ${"x".repeat(240)} Wait 840s, then retry.`;
+    const explained = limited(JSON.stringify({ error: "Rate limit exceeded", type: "rate_limit_error", message }));
+    await expect(search(explained.call)).rejects.toThrow(
+      `Keenable returned HTTP 429 (rate limited). ${message} Add a free Keenable API key in Web Access settings to use your own quota.`
+    );
+    expect(explained.calls).toHaveLength(1);
+
+    await expect(search(limited("").call)).rejects.toThrow(/HTTP 429 \(rate limited\)\. Retry after 840 seconds\. Add a free Keenable API key/u);
+  });
+
+  it("shows where to top up when a Keenable key is out of credits, without trying another provider", async () => {
+    const message = "Your organization has no requests left. Top up at https://app.keenable.ai/console/billing.";
+    const { call, calls } = makeCall(() => ({
+      ok: false,
+      status: 402,
+      statusText: "Payment Required",
+      headers: {},
+      body: JSON.stringify({ error: "Insufficient credits", code: "insufficient_credits", message })
+    }));
+    await expect(
+      searchWeb(
+        { call, settings: { ...settings, searchProvider: "keenable" }, secret: async () => "kn-key" },
+        { query: "q", count: 2 }
+      )
+    ).rejects.toThrow(`Keenable returned HTTP 402 (the account is out of quota). ${message}`);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("keeps Keenable out of the automatic chain even with a saved key", async () => {
+    const order = await resolveAutoOrder({
+      call: async () => ok(""),
+      settings,
+      secret: async (key) => (key === "keenableApiKey" ? "key" : undefined)
+    });
+    expect(order).toEqual(["exa-mcp"]);
+  });
+
   it("reports every provider's reason when nothing answers", async () => {
     const { call } = makeCall((request) => {
       if ((request.json as { method?: string })?.method === "initialize") return ok(sse({ result: {} }), { "mcp-session-id": "s" });
