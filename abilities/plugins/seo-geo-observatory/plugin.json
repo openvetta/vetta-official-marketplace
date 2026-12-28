@@ -1,0 +1,146 @@
+{
+  "id": "seo-geo-observatory",
+  "name": "%plugin.name%",
+  "version": "0.1.0",
+  "pluginApiVersion": "^2.23.0",
+  "entry": "dist/mf-manifest.json",
+  "moduleFederation": {
+    "remoteName": "seo_geo_observatory",
+    "expose": "./plugin"
+  },
+  "styles": [
+    "dist/style.css"
+  ],
+  "permissions": [
+    "ui.slot.workspace-view",
+    "ui.slot.activity-tab",
+    "ui.slot.ability-detail",
+    "ui.file-explorer.context-menu",
+    "workspace.read",
+    "projects.read",
+    "abilities.read",
+    "connections.manage",
+    "schedule.register",
+    "notifications.system",
+    "agent.tools.register",
+    "agent.toolHandler.execute",
+    "agent.skills.control",
+    "agent.session.read",
+    "agent.session.write",
+    "storage.read",
+    "storage.write",
+    "secrets.read",
+    "secrets.write",
+    "network.fetch",
+    "ai.models.list",
+    "ai.complete",
+    "fs.read",
+    "agent.command.run",
+    "shell.openExternal"
+  ],
+  "providers": {
+    "oauth": [
+      {
+        "id": "gsc",
+        "label": "%connections.oauthGscLabel%",
+        "authorizationUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+        "tokenUrl": "https://oauth2.googleapis.com/token",
+        "revocationUrl": "https://oauth2.googleapis.com/revoke",
+        "userInfoUrl": "https://openidconnect.googleapis.com/v1/userinfo",
+        "scopes": [
+          "openid",
+          "email",
+          "https://www.googleapis.com/auth/webmasters"
+        ],
+        "extraParams": {
+          "access_type": "offline",
+          "prompt": "consent"
+        }
+      }
+    ],
+    "cli": [
+      {
+        "id": "lighthouse",
+        "command": "lighthouse",
+        "optional": true,
+        "probe": {
+          "args": [
+            "--version"
+          ]
+        },
+        "install": {
+          "command": "npm",
+          "args": [
+            "install",
+            "-g",
+            "lighthouse"
+          ]
+        }
+      },
+      {
+        "id": "wrangler",
+        "command": "wrangler",
+        "optional": true,
+        "probe": {
+          "args": [
+            "--version"
+          ]
+        },
+        "install": {
+          "command": "npm",
+          "args": [
+            "install",
+            "-g",
+            "wrangler"
+          ]
+        }
+      }
+    ]
+  },
+  "network": {
+    "allowedHosts": [
+      "*"
+    ]
+  },
+  "commands": [
+    "gcloud",
+    "curl",
+    "npx"
+  ],
+  "agent": {
+    "skillPaths": [
+      "agent/skills/seo-geo-observatory",
+      "agent/skills/seo-geo-observatory-setup"
+    ],
+    "skillPresentation": {
+      "defaultVisibility": "visible",
+      "surfaces": {
+        "commandPalette": "visible",
+        "skillPicker": "visible",
+        "pluginDetail": "visible"
+      },
+      "skills": {
+        "seo-geo-observatory": {
+          "displayName": "%skill.main.name%",
+          "displayDescription": "%skill.main.description%"
+        },
+        "seo-geo-observatory-setup": {
+          "displayName": "%skill.setup.name%",
+          "displayDescription": "%skill.setup.description%"
+        }
+      }
+    }
+  },
+  "guidingWords": [
+    "%guidingWords.setup%",
+    "%guidingWords.audit%",
+    "%guidingWords.radar%",
+    "%guidingWords.probe%",
+    "%guidingWords.push%",
+    "%guidingWords.discoverability%"
+  ],
+  "description": "%plugin.description%",
+  "author": "Vetta",
+  "icon": "assets/icon.png",
+  "defaultLocale": "en"
+}

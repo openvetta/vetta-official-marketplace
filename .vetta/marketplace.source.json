@@ -1241,6 +1241,57 @@
         "path": "abilities/plugins/ppt-toolbox"
       },
       "minAppVersion": "0.5.59"
+    },
+    {
+      "type": "plugin",
+      "slug": "seo-geo-observatory",
+      "name": "SEO & GEO Observatory",
+      "description": "Multi-brand, multi-site SEO & GEO observatory: zero-config deterministic audits, background scheduled checks, Google/GSC OAuth, Bing, Baidu and Cloudflare telemetry, URL push center, AI visibility probes, entity discoverability and verified Agent fix handoff.",
+      "version": "0.1.0",
+      "configVersion": 1,
+      "license": "MIT",
+      "author": "Vetta",
+      "category": "Development",
+      "categoryI18n": {
+        "zh": "开发",
+        "en": "Development"
+      },
+      "tags": [
+        "seo",
+        "geo",
+        "aeo",
+        "search-console",
+        "bing",
+        "baidu",
+        "cloudflare",
+        "indexnow",
+        "ai-crawlers",
+        "observatory"
+      ],
+      "detail": {
+        "i18n": {
+          "zh": {
+            "name": "SEO 与 GEO 观测台",
+            "description": "多品牌多站点 SEO 与 GEO 观测工作台：零配置确定性体检、后台定时巡检、Google OAuth / 百度 / Bing / Cloudflare 实时观测、多通道 URL 推送中心、GEO AI 可见度探针、实体发现力与带验收的 Agent 修复闭环。",
+            "tags": [
+              "SEO",
+              "GEO",
+              "AEO",
+              "Google Search Console",
+              "Bing",
+              "百度",
+              "Cloudflare",
+              "IndexNow",
+              "AI爬虫",
+              "观测台"
+            ]
+          }
+        }
+      },
+      "source": {
+        "path": "abilities/plugins/seo-geo-observatory"
+      },
+      "minAppVersion": "0.6.75"
     }
   ]
 }
