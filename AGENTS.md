@@ -57,7 +57,7 @@ SDK 手册随 `@vetta-org/plugin-sdk` 装进各插件自己的 `node_modules`，
 实际编译的版本一致。**不要硬编码 node_modules 路径**，用上面的命令解析。
 
 > 现状：11 个插件统一钉 `@vetta-org/plugin-sdk@^0.3.14`、`@vetta-org/plugin-cli@^0.1.7`、
-> `@vetta-org/plugin-vite@^0.2.4`，用到 UI 组件的再按需加 `@vetta-org/ui@^0.1.1`（shimo 另加
+> `@vetta-org/plugin-vite@^0.2.4`，用到 UI 组件的再按需加 `@vetta-org/ui@^0.1.1`（side-chat 等另加
 > `@vetta-org/theme-ui@^0.1.2`），手册随包装好，`docs` 可直接用。升级 SDK 后用
 > `npx vetta-plugin-cli docs --check-latest` 核对手册是否落后；落后就按它打印的命令升级再重读。
 
