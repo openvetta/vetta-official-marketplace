@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "Google Drive",
+      "title": "在对话里使用你的 Google Drive",
+      "description": "找一份文档，对比表格里的数字，或者把写好的内容存成 Google 文档。使用你自己生成的凭据。",
+      "badges": [
+        "使用自己的凭据",
+        "不收费",
+        "不改动已有文件"
+      ]
+    },
+    {
+      "type": "showcase",
+      "showcase": {
+        "template": "chat-thread",
+        "user_prompt": "对比一下 Q3 计划和预算表，我们还在预算内吗？",
+        "assistant_reply": "计划里 Q3 的预算是 42 万，预算表显示已花和已定的共 38.95 万，还有余量，但差旅这一项已经超出 12%。两个文件都是这周更新的。"
+      }
+    },
+    {
+      "type": "feature-grid",
+      "items": [
+        {
+          "title": "搜索与读取",
+          "description": "整个硬盘都能搜：Google 文档、表格、演示文稿和文本文件；PDF 和 Office 文件会存到工作目录再读取。",
+          "icon": "solar:document-text-linear"
+        },
+        {
+          "title": "保存到硬盘",
+          "description": "把写好的内容存成 Google 文档，或把表格存成 Google 表格。",
+          "icon": "solar:add-circle-linear"
+        },
+        {
+          "title": "钥匙只在你手里",
+          "description": "凭据属于你的 Google 账号，别人用不了。",
+          "icon": "solar:key-linear"
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "生成凭据，只做一次",
+          "description": "侧边栏的 Google Drive 会打开对应的 Google 页面，勾选同意、点「继续」，再下载 JSON。"
+        },
+        {
+          "title": "选择下载的文件",
+          "description": "Vetta 会加密保存凭据，下载的文件可以删掉。"
+        },
+        {
+          "title": "登录后直接提问",
+          "description": "用同一个 Google 账号登录，保留权限勾选，然后在任何对话里提问。"
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "content": "Vetta 可以查看这个硬盘里的所有文件，也可以新建文件，但不能修改、分享或删除不是它创建的文件。文件从 Google 直接传到你的电脑，你让 AI 处理的内容会发给正在使用的模型。公司或学校账号可能不允许创建凭据。"
+    },
+    {
+      "type": "links",
+      "items": [
+        {
+          "label": "设置与排查说明",
+          "href": "https://github.com/openvetta/vetta-official-marketplace/tree/main/abilities/plugins/google-drive"
+        }
+      ]
+    }
+  ]
+}
