@@ -1117,6 +1117,51 @@
     },
     {
       "type": "plugin",
+      "slug": "dbx-observatory",
+      "name": "DBX Observatory",
+      "description": "Watch your DBX MySQL, MariaDB and PostgreSQL connections in Vetta: periodic read-only health, connection, lock and slow-query summaries without calling a model, and let the Agent read the results.",
+      "version": "0.1.0",
+      "configVersion": 1,
+      "license": "MIT",
+      "author": "Vetta",
+      "category": "Development",
+      "categoryI18n": {
+        "zh": "开发",
+        "en": "Development"
+      },
+      "tags": [
+        "dbx",
+        "database",
+        "mysql",
+        "postgresql",
+        "mariadb",
+        "monitoring",
+        "slow queries"
+      ],
+      "detail": {
+        "i18n": {
+          "zh": {
+            "name": "DBX 数据库观测台",
+            "description": "在 Vetta 里观测你在 DBX 中配置的 MySQL、MariaDB 和 PostgreSQL 连接：不调用模型，定时只读采集健康、连接数、锁等待和慢查询摘要，并让 Agent 查询观测结果。",
+            "tags": [
+              "DBX",
+              "数据库",
+              "MySQL",
+              "PostgreSQL",
+              "MariaDB",
+              "监控",
+              "慢查询"
+            ]
+          }
+        }
+      },
+      "source": {
+        "path": "abilities/plugins/dbx-observatory"
+      },
+      "minAppVersion": "0.6.75"
+    },
+    {
+      "type": "plugin",
       "slug": "google-drive",
       "name": "Google Drive",
       "description": "Search and read your Google Drive in conversation, and save new documents and sheets there. Uses your own Google credentials.",
