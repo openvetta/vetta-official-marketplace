@@ -16,6 +16,7 @@ Included palettes:
 | `monokai` | Monokai | light + dark |
 | `gruvbox` | Gruvbox | light + dark |
 | `high-contrast` | High Contrast | light + dark |
+| `zed` | Zed | light + dark |
 | `christmas` | Winter Christmas | light + dark |
 
 Winter Christmas comes with scenery. Selecting the theme also applies Christmas Eve to the new-session

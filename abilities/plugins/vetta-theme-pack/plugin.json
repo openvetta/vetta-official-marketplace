@@ -1,7 +1,7 @@
 {
   "id": "vetta-theme-pack",
   "name": "%plugin.name%",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "pluginApiVersion": "^2.22.0",
   "description": "%plugin.description%",
   "author": "Vetta",
@@ -51,6 +51,11 @@
       "id": "high-contrast",
       "label": "%theme.highContrast%",
       "path": "themes/high-contrast.json"
+    },
+    {
+      "id": "zed",
+      "label": "%theme.zed%",
+      "path": "themes/zed.json"
     },
     {
       "id": "christmas",
