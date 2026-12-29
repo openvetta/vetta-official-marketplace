@@ -1240,7 +1240,7 @@
       "slug": "web-access",
       "name": "Web Access",
       "description": "Search the web and read pages or PDFs inside a conversation — free by default, or with your own search and reader keys.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "configVersion": 1,
       "license": "MIT",
       "author": "Vetta",
@@ -1388,6 +1388,27 @@
           "artifact": {
             "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-web-access/web-access-1.2.0.vettapkg",
             "sha256": "592233cbbc0ea39edd01b6bd9cf066e7397fbbcfb07d0c37634f1a5fa4f95776"
+          }
+        },
+        {
+          "version": "1.3.0",
+          "minAppVersion": "0.6.13",
+          "pluginApiVersion": "^2.4.0",
+          "permissions": [
+            "agent.tools.register",
+            "agent.toolHandler.execute",
+            "ui.slot.workspace-view",
+            "ui.slot.ability-detail",
+            "storage.read",
+            "storage.write",
+            "secrets.read",
+            "secrets.write",
+            "network.fetch"
+          ],
+          "commands": [],
+          "artifact": {
+            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-web-access/web-access-1.3.0.vettapkg",
+            "sha256": "a3775b72cf930563953a62822cdf2acb69dbfe16203edfc84a5286f82937de94"
           }
         }
       ]
@@ -2179,5 +2200,5 @@
       ]
     }
   ],
-  "marketplaceVersion": "2026.12.29-1"
+  "marketplaceVersion": "2026.12.29-2"
 }

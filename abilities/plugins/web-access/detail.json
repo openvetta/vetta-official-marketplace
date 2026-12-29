@@ -40,7 +40,7 @@
         },
         {
           "title": "Automatic fallback",
-          "description": "Configured providers are tried first; an empty result or a rejected key falls through to the free one instead of ending the turn.",
+          "description": "Configured providers are tried first; an empty result or a rejected key falls through to the free ones, Exa and then Keenable, instead of ending the turn. A provider that hits its limit is moved to the back for a while, so later searches do not wait on it.",
           "icon": "solar:routing-2-linear"
         },
         {
@@ -75,7 +75,7 @@
     {
       "type": "callout",
       "tone": "info",
-      "content": "The free default search sends your query to Exa. Reading a page normally goes straight from your machine; if the page is JavaScript-heavy, blocks bots, or is a PDF, the URL is sent to Exa's reader (and to Jina when you configured it) unless you turn the fallback off. If you choose DeepSeek as the reader, every page URL is sent to DeepSeek. If you choose Keenable as the search provider or reader, your queries or page URLs are sent to Keenable, which logs them with the results and your IP address, with or without a key. Keenable sets no fixed retention period for these logs; zero data retention is only available to organizations that arrange it with Keenable (see its privacy policy below). Page content, keys and settings stay on this machine."
+      "content": "The free default search sends your query to Exa, and to Keenable if Exa and any provider you configured cannot answer. To keep queries away from Keenable, pick a specific search provider instead of Automatic. Reading a page normally goes straight from your machine; if the page is JavaScript-heavy, blocks bots, or is a PDF, the URL is sent to Exa's reader (and to Jina when you configured it) unless you turn the fallback off. If you choose DeepSeek as the reader, every page URL is sent to DeepSeek. If you choose Keenable as the reader, every page URL is sent to Keenable. Keenable logs the queries and page URLs it receives with the results and your IP address, with or without a key. Keenable sets no fixed retention period for these logs; zero data retention is only available to organizations that arrange it with Keenable (see its privacy policy below). Page content, keys and settings stay on this machine."
     },
     {
       "type": "links",
