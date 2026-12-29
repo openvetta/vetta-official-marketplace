@@ -2,7 +2,7 @@
   "name": "@vetta-marketplace/dbx-observatory-service",
   "private": true,
   "type": "module",
-  "description": "Local DBX observatory service bundled into dbx-service.cjs by ../scripts/build-service.mjs.",
+  "description": "Local DBX bridge bundled into dbx-service.cjs by ../scripts/build-service.mjs.",
   "scripts": {
     "check": "tsc -p .",
     "test": "vitest run"

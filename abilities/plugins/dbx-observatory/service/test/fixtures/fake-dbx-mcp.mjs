@@ -128,6 +128,32 @@ function handle(message) {
     });
     return;
   }
+  if (name === "dbx_execute_query") {
+    if (mode === "timeout") return;
+    if (mode === "exit-on-write") process.exit(1);
+    if (mode === "deny") {
+      toolResult(message.id, `Error [${process.env.FAKE_DBX_DENY_CODE}]: blocked by DBX`, true);
+      return;
+    }
+    if (mode === "env") {
+      const value = process.env.DBX_MCP_ALLOW_WRITES ?? "unset";
+      toolResult(message.id, { result: { columns: ["allow_writes"], rows: [[value]], affected_rows: 0, execution_time_ms: 0 } });
+      return;
+    }
+    toolResult(message.id, {
+      results: [
+        { columns: [], rows: [], affected_rows: 3, execution_time_ms: 2, statement_index: 0 },
+        {
+          columns: ["Error"],
+          rows: [["boom"]],
+          execution_error: true,
+          error_message: 'relation "nope" does not exist\nSQL text omitted from user-facing error; enable debug',
+          statement_index: 1,
+        },
+      ],
+    });
+    return;
+  }
   toolResult(message.id, `Error [INVALID_ARGUMENTS]: unknown tool ${String(name)}`, true);
 }
 
