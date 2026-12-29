@@ -1,0 +1,127 @@
+{
+  "id": "vetta-mail",
+  "name": "%plugin.name%",
+  "version": "0.1.0",
+  "pluginApiVersion": "^2.23.0",
+  "entry": "dist/mf-manifest.json",
+  "moduleFederation": {
+    "remoteName": "vetta_mail",
+    "expose": "./plugin"
+  },
+  "styles": [
+    "dist/style.css"
+  ],
+  "permissions": [
+    "agent.tools.register",
+    "agent.toolHandler.execute",
+    "ui.slot.workspace-view",
+    "ui.slot.message",
+    "storage.read",
+    "storage.write",
+    "secrets.read",
+    "secrets.write",
+    "shell.openExternal",
+    "notifications.system"
+  ],
+  "providers": {
+    "services": [
+      {
+        "id": "mail",
+        "runtime": {
+          "kind": "host-node",
+          "version": "0.1.0",
+          "entry": "mail-service.cjs",
+          "platforms": {
+            "win32-x64": {
+              "executable": "mail-service.cjs",
+              "artifacts": [
+                {
+                  "sha256": "79e585f92c024f4ef5bed9ac73a2f9feddd2937dd476b7644d4630b2e4351cc9",
+                  "archive": "file",
+                  "destination": "mail-service.cjs"
+                }
+              ]
+            },
+            "win32-arm64": {
+              "executable": "mail-service.cjs",
+              "artifacts": [
+                {
+                  "sha256": "79e585f92c024f4ef5bed9ac73a2f9feddd2937dd476b7644d4630b2e4351cc9",
+                  "archive": "file",
+                  "destination": "mail-service.cjs"
+                }
+              ]
+            },
+            "darwin-x64": {
+              "executable": "mail-service.cjs",
+              "artifacts": [
+                {
+                  "sha256": "79e585f92c024f4ef5bed9ac73a2f9feddd2937dd476b7644d4630b2e4351cc9",
+                  "archive": "file",
+                  "destination": "mail-service.cjs"
+                }
+              ]
+            },
+            "darwin-arm64": {
+              "executable": "mail-service.cjs",
+              "artifacts": [
+                {
+                  "sha256": "79e585f92c024f4ef5bed9ac73a2f9feddd2937dd476b7644d4630b2e4351cc9",
+                  "archive": "file",
+                  "destination": "mail-service.cjs"
+                }
+              ]
+            },
+            "linux-x64": {
+              "executable": "mail-service.cjs",
+              "artifacts": [
+                {
+                  "sha256": "79e585f92c024f4ef5bed9ac73a2f9feddd2937dd476b7644d4630b2e4351cc9",
+                  "archive": "file",
+                  "destination": "mail-service.cjs"
+                }
+              ]
+            },
+            "linux-arm64": {
+              "executable": "mail-service.cjs",
+              "artifacts": [
+                {
+                  "sha256": "79e585f92c024f4ef5bed9ac73a2f9feddd2937dd476b7644d4630b2e4351cc9",
+                  "archive": "file",
+                  "destination": "mail-service.cjs"
+                }
+              ]
+            }
+          }
+        },
+        "credentials": [
+          {
+            "id": "access",
+            "bytes": 32
+          }
+        ],
+        "process": {
+          "args": [],
+          "env": {
+            "VETTA_SERVICE_PORT": "${VETTA_SERVICE_PORT}",
+            "VETTA_MAIL_TOKEN": "${VETTA_SERVICE_SECRET_ACCESS}"
+          }
+        },
+        "health": {
+          "path": "/health",
+          "credentialId": "access",
+          "timeoutMs": 30000
+        }
+      }
+    ]
+  },
+  "guidingWords": [
+    "%guidingWords.today%",
+    "%guidingWords.find%",
+    "%guidingWords.reply%"
+  ],
+  "description": "%plugin.description%",
+  "author": "Vetta",
+  "icon": "solar:letter-bold",
+  "defaultLocale": "en"
+}

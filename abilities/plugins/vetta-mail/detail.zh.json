@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "邮箱",
+      "title": "在对话里处理你的邮件",
+      "description": "问问今天来了什么邮件，找一封旧邮件，或者让 Vetta 帮你写回复。它只准备草稿，点「发送」的永远是你。",
+      "badges": [
+        "不用注册，没有额外费用",
+        "支持大多数邮箱",
+        "由你点发送"
+      ]
+    },
+    {
+      "type": "showcase",
+      "showcase": {
+        "template": "chat-thread",
+        "user_prompt": "看看今天的未读邮件，有需要我回复的吗？",
+        "assistant_reply": "九封里有两封需要你处理：小陈问周五下午三点还行不行，印刷厂要你明天之前给最终文件。给小陈的回复我写好了，在下面，你看一下，没问题就点发送。"
+      }
+    },
+    {
+      "type": "feature-grid",
+      "items": [
+        {
+          "title": "查看与搜索",
+          "description": "按发件人、日期或关键词查一个或所有邮箱，并总结出重点。",
+          "icon": "solar:magnifier-linear"
+        },
+        {
+          "title": "草稿由你确认",
+          "description": "每封回复都以卡片展示收件人和全文，可以修改、发送或丢弃。",
+          "icon": "solar:pen-new-square-linear"
+        },
+        {
+          "title": "新邮件提醒",
+          "description": "Vetta 运行时，来信后很快就会提醒。每个账号都可以单独关闭。",
+          "icon": "solar:bell-linear"
+        },
+        {
+          "title": "多个邮箱",
+          "description": "支持 Gmail、QQ、163、126、iCloud、Yahoo、Fastmail，以及开放 IMAP/SMTP 的企业邮箱。",
+          "icon": "solar:inbox-linear"
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "填写邮箱地址",
+          "description": "在侧边栏打开「邮箱」，输入邮箱地址，服务器设置会自动填好。"
+        },
+        {
+          "title": "生成专用密码",
+          "description": "点一下按钮就能打开邮箱服务商的对应页面，复制生成的密码或授权码。Gmail 需要先开启两步验证。"
+        },
+        {
+          "title": "粘贴并连接",
+          "description": "Vetta 会检查收信和发信是否正常，通过后直接打开收件箱。"
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "content": "专用密码可以访问整个邮箱，会加密保存在本机，只用来连接你的邮箱服务商。你让 AI 处理的邮件内容会发给正在使用的模型。Outlook、Hotmail 以及部分公司和学校账号不支持这种登录方式。附件目前只能看到名称，还不能打开。"
+    },
+    {
+      "type": "links",
+      "items": [
+        {
+          "label": "设置与排查说明",
+          "href": "https://github.com/openvetta/vetta-official-marketplace/tree/main/abilities/plugins/vetta-mail"
+        },
+        {
+          "label": "了解 Google 应用专用密码",
+          "href": "https://support.google.com/accounts/answer/185833"
+        }
+      ]
+    }
+  ]
+}

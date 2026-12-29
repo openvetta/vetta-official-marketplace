@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "Mail",
+      "title": "Your inbox, answered in conversation",
+      "description": "Ask what came in, find an old message, or have a reply written for you. Vetta prepares the draft; it goes out only when you click Send.",
+      "badges": [
+        "No sign-up or extra cost",
+        "Most mailboxes",
+        "You click Send"
+      ]
+    },
+    {
+      "type": "showcase",
+      "showcase": {
+        "template": "chat-thread",
+        "user_prompt": "Go through today's unread mail. Does anything need an answer?",
+        "assistant_reply": "Two of the nine need you. Chen asks whether Friday 3 pm still works, and the printer wants the final file by tomorrow. I have drafted a short reply to Chen below; check it and click Send if it is right."
+      }
+    },
+    {
+      "type": "feature-grid",
+      "items": [
+        {
+          "title": "Read and search",
+          "description": "Look through one mailbox or all of them by sender, date or words, and get a summary with the facts that matter.",
+          "icon": "solar:magnifier-linear"
+        },
+        {
+          "title": "Drafts you approve",
+          "description": "Every reply appears as a card with the recipients and full text. Edit it, send it or discard it.",
+          "icon": "solar:pen-new-square-linear"
+        },
+        {
+          "title": "New mail alerts",
+          "description": "A notice appears shortly after mail arrives while Vetta is running. Switch it off for any account.",
+          "icon": "solar:bell-linear"
+        },
+        {
+          "title": "Several mailboxes",
+          "description": "Gmail, QQ, 163, 126, iCloud, Yahoo, Fastmail, and company mail that allows IMAP and SMTP.",
+          "icon": "solar:inbox-linear"
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Enter your address",
+          "description": "Open Mail in the sidebar and type your email address. The server settings are filled in for you."
+        },
+        {
+          "title": "Create an app password",
+          "description": "One button opens the right page at your provider. Copy the password it shows. Gmail needs 2-Step Verification switched on first."
+        },
+        {
+          "title": "Paste and connect",
+          "description": "Vetta checks receiving and sending, then your inbox opens."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "content": "An app password opens the whole mailbox. It is stored encrypted on this computer and used only to talk to your mail provider. The text of messages you ask about is sent to the AI model you are using. Outlook and Hotmail, and some work or school accounts, do not allow this kind of sign-in. Attachments are listed but cannot be opened yet."
+    },
+    {
+      "type": "links",
+      "items": [
+        {
+          "label": "Setup and troubleshooting",
+          "href": "https://github.com/openvetta/vetta-official-marketplace/tree/main/abilities/plugins/vetta-mail"
+        },
+        {
+          "label": "About Google app passwords",
+          "href": "https://support.google.com/accounts/answer/185833"
+        }
+      ]
+    }
+  ]
+}
