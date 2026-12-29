@@ -1156,6 +1156,53 @@
         "path": "abilities/plugins/google-drive"
       },
       "minAppVersion": "0.6.75"
+    },
+    {
+      "type": "plugin",
+      "slug": "vetta-mail",
+      "name": "Mail",
+      "description": "Read, search and answer your email in conversation. Works with Gmail, QQ, 163, iCloud and most other mailboxes; nothing is sent until you click Send.",
+      "version": "0.1.0",
+      "configVersion": 1,
+      "license": "MIT",
+      "author": "Vetta",
+      "category": "Productivity",
+      "categoryI18n": {
+        "zh": "效率",
+        "en": "Productivity"
+      },
+      "tags": [
+        "email",
+        "gmail",
+        "inbox",
+        "imap",
+        "smtp",
+        "qq-mail",
+        "163",
+        "icloud"
+      ],
+      "detail": {
+        "i18n": {
+          "zh": {
+            "name": "邮箱",
+            "description": "在对话里收信、搜索和回复邮件。支持 Gmail、QQ、163、iCloud 等大多数邮箱，发送前都由你点确认。",
+            "tags": [
+              "邮件",
+              "邮箱",
+              "Gmail",
+              "收件箱",
+              "QQ 邮箱",
+              "163 邮箱",
+              "iCloud",
+              "IMAP"
+            ]
+          }
+        }
+      },
+      "source": {
+        "path": "abilities/plugins/vetta-mail"
+      },
+      "minAppVersion": "0.6.75"
     }
   ]
 }
