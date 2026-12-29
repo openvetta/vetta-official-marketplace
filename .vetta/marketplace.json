@@ -1553,8 +1553,8 @@
       "type": "plugin",
       "slug": "vetta-theme-pack",
       "name": "Vetta Theme Pack",
-      "description": "Ten palettes for Vetta — GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro, Monokai, Gruvbox, High Contrast and Winter Christmas — each with a light and a dark side, plus Christmas backgrounds and a snow globe.",
-      "version": "1.3.1",
+      "description": "Eleven palettes for Vetta — GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro, Monokai, Gruvbox, High Contrast, Zed and Winter Christmas — each with a light and a dark side, plus Christmas backgrounds and a snow globe.",
+      "version": "1.4.0",
       "configVersion": 1,
       "license": "MIT",
       "author": "Vetta",
@@ -1576,6 +1576,7 @@
         "monokai",
         "gruvbox",
         "high contrast",
+        "zed",
         "christmas",
         "winter"
       ],
@@ -1583,7 +1584,7 @@
         "i18n": {
           "zh": {
             "name": "Vetta 主题包扩展",
-            "description": "GitHub、Nord、Ayu、Tokyo Night、德古拉、One Dark Pro、Monokai、Gruvbox、高对比与冬季圣诞十组配色，浅色与深色都齐；另附圣诞背景、纹理与雪景球，装上即用。",
+            "description": "GitHub、Nord、Ayu、Tokyo Night、德古拉、One Dark Pro、Monokai、Gruvbox、高对比、Zed 与冬季圣诞十一组配色，浅色与深色都齐；另附圣诞背景、纹理与雪景球，装上即用。",
             "tags": [
               "主题",
               "配色",
@@ -1597,6 +1598,7 @@
               "Monokai",
               "Gruvbox",
               "高对比",
+              "Zed",
               "圣诞",
               "冬季"
             ]
@@ -1660,6 +1662,17 @@
           "artifact": {
             "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-vetta-theme-pack/vetta-theme-pack-1.3.1.vettapkg",
             "sha256": "fa4b6e785221b3ec99519aef4e64151b8f47bbe07c69f083f0d410fa9d6538fe"
+          }
+        },
+        {
+          "version": "1.4.0",
+          "minAppVersion": "0.6.70",
+          "pluginApiVersion": "^2.22.0",
+          "permissions": [],
+          "commands": [],
+          "artifact": {
+            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-vetta-theme-pack/vetta-theme-pack-1.4.0.vettapkg",
+            "sha256": "96c913270e0fdbd76010c188081aaa738e7ac58cfbf53752d35c6c1eab07d07e"
           }
         }
       ]
@@ -2180,5 +2193,5 @@
       ]
     }
   ],
-  "marketplaceVersion": "2026.12.29-8"
+  "marketplaceVersion": "2026.12.29-9"
 }
