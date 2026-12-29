@@ -10,6 +10,8 @@ import { registerObservatorySchedules } from "./services/observatory-scheduler";
 import { registerObservatoryTools } from "./tools/register-tools";
 
 const WORKBENCH_VIEW_ID = "observatory";
+// Omitting `icon` makes the host fall back to the marketplace PNG from plugin.json.
+const NAV_ICON_CLASS = "icon-[solar--radar-2-linear]";
 
 export default definePlugin({
   activate(ctx) {
@@ -63,6 +65,7 @@ export default definePlugin({
         ctx.fileExplorer.registerContextMenuAction({
           id: "bind-folder-to-site",
           label: "%nav.contextMenuBind%",
+          icon: <span className={`${NAV_ICON_CLASS} size-4`} aria-hidden />,
           when: { resourceType: "directory" },
           run: async ({ entry, workspaceRoot }) => {
             await store.ensureLoaded();
@@ -98,6 +101,7 @@ export default definePlugin({
           id: WORKBENCH_VIEW_ID,
           label: "%nav.label%",
           description: "%nav.description%",
+          icon: NAV_ICON_CLASS,
           component: WorkbenchView,
           sidebar: true,
         }),
@@ -112,6 +116,7 @@ export default definePlugin({
         ctx.ui.registerActivityTab({
           id: "site-seo-geo",
           label: "%nav.activityTab%",
+          icon: <span className={`${NAV_ICON_CLASS} size-4`} aria-hidden />,
           scope_use: ["project", "conversation"],
           initiallyVisible: false,
           component: ActivityComponent,

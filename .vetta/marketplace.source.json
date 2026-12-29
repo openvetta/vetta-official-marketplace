@@ -1247,7 +1247,7 @@
       "slug": "seo-geo-observatory",
       "name": "SEO & GEO Observatory",
       "description": "Multi-brand, multi-site SEO & GEO observatory: zero-config deterministic audits, background scheduled checks, Google/GSC OAuth, Bing, Baidu and Cloudflare telemetry, URL push center, AI visibility probes, entity discoverability and verified Agent fix handoff.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "configVersion": 1,
       "license": "MIT",
       "author": "Vetta",
