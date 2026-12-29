@@ -5,13 +5,12 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   DbxMcpClient,
-  DbxMcpError,
   extractDbxErrorCode,
   mapDbxToolError,
   sanitizeErrorMessage,
   type DbxMcpClientOptions,
 } from "../src/dbx-mcp-client";
-import { normalizeEngine } from "../src/contract";
+import { DbxError } from "../src/service-error";
 
 const fixture = fileURLToPath(new URL("./fixtures/fake-dbx-mcp.mjs", import.meta.url));
 const clients: DbxMcpClient[] = [];
@@ -49,30 +48,30 @@ describe("DbxMcpClient", () => {
       port: 5432,
       database: "fixture_app",
       groupPath: ["Fixtures", "Primary"],
-      note: "test only",
     });
-    expect(normalizeEngine(connections[0]!.dbType)).toBe("postgres");
-    expect(normalizeEngine(connections[1]!.dbType)).toBeNull();
-    expect(normalizeEngine(connections[2]!.dbType)).toBe("mariadb");
   });
 
   it("returns query results and matches concurrent requests by id", async () => {
     const client = createClient("delayed");
     const [slow, fast] = await Promise.all([
-      client.query("fixture-postgres", "SELECT 'slow'"),
-      client.query("fixture-postgres", "SELECT 'fast'"),
+      client.query({ connectionId: "fixture-postgres", sql: "SELECT 'slow'" }),
+      client.query({ connectionId: "fixture-postgres", sql: "SELECT 'fast'" }),
     ]);
     expect(slow).toEqual({
-      columns: ["tag", "value"],
+      columns: [{ name: "tag", type: null }, { name: "value", type: null }],
       rows: [["slow", 1]],
-      execution_time_ms: 120,
+      affectedRows: 0,
+      executionMs: 120,
       truncated: false,
+      error: null,
     });
     expect(fast).toEqual({
-      columns: ["tag", "value"],
+      columns: [{ name: "tag", type: null }, { name: "value", type: null }],
       rows: [["fast", 2]],
-      execution_time_ms: 20,
+      affectedRows: 0,
+      executionMs: 20,
       truncated: false,
+      error: null,
     });
   });
 
@@ -80,12 +79,12 @@ describe("DbxMcpClient", () => {
     const client = createClient("deny", { FAKE_DBX_DENY_CODE: "CONNECTION_OUT_OF_SCOPE" });
     let caught: unknown;
     try {
-      await client.query("fixture-postgres", "SELECT 1");
+      await client.query({ connectionId: "fixture-postgres", sql: "SELECT 1" });
     } catch (error) {
       caught = error;
     }
-    expect(caught).toBeInstanceOf(DbxMcpError);
-    const error = caught as DbxMcpError;
+    expect(caught).toBeInstanceOf(DbxError);
+    const error = caught as DbxError;
     expect(error.code).toBe("connection_denied");
     expect(error.upstreamCode).toBe("CONNECTION_OUT_OF_SCOPE");
     expect(error.message).not.toContain("supersecret");
@@ -95,8 +94,8 @@ describe("DbxMcpClient", () => {
 
   it("maps READ_ONLY_QUERY_REJECTED and DBX_NOT_RUNNING", async () => {
     const readonlyClient = createClient("deny", { FAKE_DBX_DENY_CODE: "READ_ONLY_QUERY_REJECTED" });
-    await expect(readonlyClient.query("fixture-postgres", "DELETE FROM t")).rejects.toMatchObject({
-      code: "connection_denied",
+    await expect(readonlyClient.query({ connectionId: "fixture-postgres", sql: "DELETE FROM t" })).rejects.toMatchObject({
+      code: "not_read_only",
       upstreamCode: "READ_ONLY_QUERY_REJECTED",
     });
 
@@ -107,9 +106,38 @@ describe("DbxMcpClient", () => {
     });
   });
 
+  it("reports each statement of a script, keeping the ones that were already applied", async () => {
+    const statements = await createClient("normal").execute({ connectionId: "fixture-postgres", sql: "a; b" });
+    expect(statements.map(({ affectedRows, error }) => ({ affectedRows, error }))).toEqual([
+      { affectedRows: 3, error: null },
+      { affectedRows: 0, error: 'relation "nope" does not exist' },
+    ]);
+  });
+
+  it("never claims a write failed when no answer came back", async () => {
+    const write = { connectionId: "fixture-postgres", sql: "UPDATE t SET a = 1 WHERE id = 1" };
+    await expect(createClient("timeout", {}, { requestTimeoutMs: 120 }).execute(write)).rejects.toMatchObject({
+      code: "write_outcome_unknown",
+    });
+    await expect(createClient("exit-on-write").execute(write)).rejects.toMatchObject({ code: "write_outcome_unknown" });
+  });
+
+  it("tells DBX policy blocks apart so the user knows which switch to look for", async () => {
+    const run = (code: string) =>
+      createClient("deny", { FAKE_DBX_DENY_CODE: code }).execute({ connectionId: "fixture-postgres", sql: "DROP TABLE t" });
+    await expect(run("SQL_BLOCKED")).rejects.toMatchObject({ code: "high_risk_blocked", message: "blocked by DBX" });
+    await expect(run("MCP_READ_ONLY")).rejects.toMatchObject({ code: "read_only" });
+    await expect(run("CONNECTION_OUT_OF_SCOPE")).rejects.toMatchObject({ code: "connection_denied" });
+  });
+
+  it("leaves the write permission to DBX's own settings", async () => {
+    const [statement] = await createClient("env").execute({ connectionId: "fixture-postgres", sql: "x" });
+    expect(statement?.rows).toEqual([["unset"]]);
+  });
+
   it("times out a query that never answers", async () => {
     const client = createClient("timeout", {}, { requestTimeoutMs: 120 });
-    await expect(client.query("fixture-postgres", "SELECT 1")).rejects.toMatchObject({
+    await expect(client.query({ connectionId: "fixture-postgres", sql: "SELECT 1" })).rejects.toMatchObject({
       code: "query_failed",
     });
   });
@@ -119,12 +147,12 @@ describe("DbxMcpClient", () => {
     try {
       const marker = join(dir, "crashed");
       const client = createClient("crash-once", { FAKE_DBX_MARKER: marker });
-      await expect(client.query("fixture-postgres", "SELECT 1")).rejects.toMatchObject({
+      await expect(client.query({ connectionId: "fixture-postgres", sql: "SELECT 1" })).rejects.toMatchObject({
         code: "dbx_mcp_failed",
       });
       expect(client.getStatus().state).toBe("error");
       const startedAt = Date.now();
-      const result = await client.query("fixture-postgres", "SELECT 1");
+      const result = await client.query({ connectionId: "fixture-postgres", sql: "SELECT 1" });
       expect(Date.now() - startedAt).toBeGreaterThanOrEqual(25);
       expect(result.rows).toEqual([[1, "1"]]);
       expect(client.getStatus().state).toBe("ready");
@@ -152,9 +180,9 @@ describe("DbxMcpClient", () => {
         restartBackoffMaxMs: 80,
       });
       clients.push(client);
-      await expect(client.query("fixture-postgres", "SELECT 1")).rejects.toMatchObject({ code: "dbx_mcp_failed" });
+      await expect(client.query({ connectionId: "fixture-postgres", sql: "SELECT 1" })).rejects.toMatchObject({ code: "dbx_mcp_failed" });
       expect(locateCalls).toBe(1);
-      await expect(client.query("fixture-postgres", "SELECT 1")).resolves.toMatchObject({ rows: [[1, "1"]] });
+      await expect(client.query({ connectionId: "fixture-postgres", sql: "SELECT 1" })).resolves.toMatchObject({ rows: [[1, "1"]] });
       expect(locateCalls).toBe(2);
     } finally {
       await rm(dir, { recursive: true, force: true });
@@ -176,21 +204,21 @@ describe("DbxMcpClient", () => {
       restartBackoffMaxMs: 40,
     });
     clients.push(client);
-    await expect(client.query("fixture-postgres", "SELECT 1")).rejects.toMatchObject({ code: "dbx_mcp_failed" });
+    await expect(client.query({ connectionId: "fixture-postgres", sql: "SELECT 1" })).rejects.toMatchObject({ code: "dbx_mcp_failed" });
     expect(locateCalls).toBe(1);
-    await expect(client.query("fixture-postgres", "SELECT 1")).rejects.toMatchObject({ code: "dbx_mcp_failed" });
+    await expect(client.query({ connectionId: "fixture-postgres", sql: "SELECT 1" })).rejects.toMatchObject({ code: "dbx_mcp_failed" });
     expect(locateCalls).toBe(2);
   });
 
   it("rejects pending work and kills the child on close", async () => {
     const client = createClient("timeout", {}, { requestTimeoutMs: 5_000 });
-    const pending = client.query("fixture-postgres", "SELECT 1");
+    const pending = client.query({ connectionId: "fixture-postgres", sql: "SELECT 1" });
     const rejected = expect(pending).rejects.toMatchObject({ code: "dbx_mcp_failed" });
     await new Promise((resolve) => setTimeout(resolve, 80));
     await client.close();
     await rejected;
     expect(client.getStatus().state).toBe("closed");
-    await expect(client.query("fixture-postgres", "SELECT 1")).rejects.toMatchObject({
+    await expect(client.query({ connectionId: "fixture-postgres", sql: "SELECT 1" })).rejects.toMatchObject({
       code: "dbx_mcp_failed",
     });
     await client.close();

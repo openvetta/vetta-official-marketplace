@@ -3,58 +3,46 @@
   "blocks": [
     {
       "type": "hero",
-      "eyebrow": "MySQL、MariaDB、PostgreSQL · 只读",
-      "title": "不用打开数据库客户端，也能看清数据库现在怎么样",
-      "description": "DBX 观测台观测你在 DBX 里已经配置好的 MySQL、MariaDB 和 PostgreSQL 连接。Vetta 开着的时候，它按间隔读取健康、连接、锁和慢查询数据，在本机留下历史，生产库需要处理时给你提醒。它只读，不会改动你的数据。",
+      "eyebrow": "使用你在 DBX 里的连接",
+      "title": "问一句拿到数据，在会话里直接摆弄",
+      "description": "Agent 查询你在 DBX 里配置好的数据库，给你能操作的表格，而不是一段粘贴的文字。要改数据时，你先看到 SQL，再决定执不执行。",
       "badges": [
-        "只读",
-        "后台不调用模型",
-        "历史存在本机",
-        "只有生产库发提醒"
+        "拖列、排序、筛选",
+        "图表",
+        "写入前确认"
       ]
     },
     {
       "type": "showcase",
       "showcase": {
-        "template": "chat-over-canvas",
-        "canvas": "generic",
-        "user_prompt": "今天上午 10 点半前后订单库特别慢，是怎么回事？",
-        "assistant_reply": "10 点到 11 点这段时间，订单库（PostgreSQL）的响应时间从平时涨到了大约十倍，但每秒查询数基本没变，所以不是流量变大。有两条线索对得上：缓存命中率掉了，另外 SELECT … FROM orders WHERE customer_id = $1 这条查询模板的平均耗时明显变长。10 点 20 分之后没有等锁记录，所以不太像锁阻塞。customer_id 上缺索引或索引没被用上，这三件事都能解释；可以在 DBX 里看一眼这张表，需要的话我再把这个时间段跟你其他连接对比一遍。"
+        "template": "chat-thread",
+        "user_prompt": "这个月哪些城市的订单收入最高？数据在 shop 库里。",
+        "assistant_reply": "下面的表格按城市列出了收入和订单数。上海最高，杭州订单少一些，但客单价更高。把城市那一列拖到画图区，就能看到对比图。"
       }
     },
     {
       "type": "feature-grid",
-      "title": "工作区里能看到什么",
+      "title": "会话里能做什么",
       "items": [
         {
-          "icon": "solar:database-linear",
-          "title": "每个连接一页",
-          "description": "响应时间、运行时长、已用连接数、活跃和空闲会话、每秒事务数与查询数、回滚占比、缓存命中率、死锁、临时磁盘写入、数据库大小和复制延迟。没读到的值显示「—」，不会拿 0 冒充。"
+          "icon": "solar:sort-by-time-linear",
+          "title": "能操作的表格",
+          "description": "点表头排序，拖动表头换列的位置，筛选数据，点开一行看完整的 JSON。"
         },
         {
           "icon": "solar:chart-2-linear",
-          "title": "历史与趋势",
-          "description": "每一轮采集都存这台电脑上。趋势图能看最近 1 小时、24 小时或 7 天；Vetta 关过或某一轮失败的地方会断开，不会画成一条平线。"
+          "title": "拖一下就出图",
+          "description": "把一列拖到画图区就能生成图表，柱状、折线、环形随时切换。"
         },
         {
-          "icon": "solar:lock-keyhole-minimalistic-linear",
-          "title": "谁在堵谁",
-          "description": "有会话等锁时，记下等待的会话、挡住它的会话、已经等了多久、阻塞事务开了多久。SQL 原文和行里的数据都不会被带走。"
+          "icon": "solar:shield-check-linear",
+          "title": "修改由你确认",
+          "description": "增删改和改表结构都会等你确认，SQL 不合适可以先改再执行。"
         },
         {
-          "icon": "solar:hourglass-line-linear",
-          "title": "最耗时的查询模板",
-          "description": "最慢的那些语句，给出调用次数、总耗时、平均和最大耗时、扫描行数、临时磁盘占用，按总耗时排序。保存前会去掉具体值，只留查询长什么样，不留它碰到的数据。"
-        },
-        {
-          "icon": "solar:server-square-linear",
-          "title": "容量与增长",
-          "description": "各数据库大小、最大的表、行数估算，以及 PostgreSQL 的死元组和占比，方便看出哪张表在两次清理之间越长越大。"
-        },
-        {
-          "icon": "solar:bell-bing-linear",
-          "title": "只在需要时提醒",
-          "description": "规则覆盖：连接不可用、响应变慢、连接数快满、会话开着事务不动、长事务、等锁、死锁、缓存命中率偏低、临时磁盘写入偏高、死元组堆积、复制延迟。只有你标成「生产」的连接才发系统通知。"
+          "icon": "solar:code-square-linear",
+          "title": "方便开发调试",
+          "description": "原地改 SQL 重跑，查看执行计划，浏览表结构，复制成 CSV、JSON 或 Markdown。"
         }
       ]
     },
@@ -62,31 +50,28 @@
       "type": "steps",
       "items": [
         {
-          "title": "先装好 DBX，并在里面开启 MCP",
-          "description": "DBX 观测台通过 dbx-mcp 读取你在 DBX 里的连接列表。装好 DBX，在它的设置里开启 MCP 并允许访问连接。DBX 装在自定义位置的话，在插件的「设置 → 高级」里填 dbx-mcp 路径。"
+          "title": "安装 DBX",
+          "description": "在里面添加数据库连接。Vetta 直接使用这些连接，看不到密码。"
         },
         {
-          "title": "打开 DBX 观测台，逐个打开想看的连接",
-          "description": "连接默认是关着的。打开值得观测的那几个，把重要的标成「生产」，这样才会同时收到提醒。"
+          "title": "检查连接",
+          "description": "打开 Vetta 的「设置 → 更多选项 → DBX配置」，应该能看到你的连接。"
         },
         {
-          "title": "等第一轮采集，或者点「立即采集」",
-          "description": "第一轮就有了当前值；每秒事务数、每秒查询数和回滚占比要等第二轮。默认每 5 分钟采集一次，Vetta 完全退出后就不再采集。"
-        },
-        {
-          "title": "看着不对就问 Agent",
-          "description": "插件自带「DBX 数据库健康排查」技能和 5 个只读工具，Agent 会读已经存下来的结果：概况、指标历史、慢查询、容量和锁阻塞。它们不执行 SQL，也不会触发采集。"
+          "title": "向 Agent 提问",
+          "description": "说出 DBX 里的连接名，以及想看什么、想改什么。"
         }
       ]
     },
     {
-      "type": "markdown",
-      "content": "## 使用前要知道的事\n\n- **需要先安装 DBX 和它的 MCP。** 这个插件自己没有数据库客户端，只读 DBX 已经管理好的连接。\n- **每个连接默认关闭，由你逐个开启。** 只有标成「生产」的连接才会发提醒。\n- **只读。** 不写入、不杀会话、不改设置、不执行改表语句。临时查询和修复留在 DBX 或你自己的工具里做。\n- **每次采集都会占用 DBX 的 MCP 调用历史，而且关不掉。** 按默认 5 分钟一轮算，一个开启的连接每天大约 360 到 460 条。DBX 的 MCP 历史保留条数如果偏小，可以在 DBX 的「设置 → 数据」里调高。\n- **Vetta 完全退出后不采集。** 重新打开后会接着记，趋势图上会看到中间断开。\n- **只保存查询模板。** 保存前会去掉具体值，错误信息也会清掉连接串和凭据，所以密码和业务数据不会落到插件文件里。\n- **实测过的是 MySQL 8.0 和 PostgreSQL 16。** MySQL 5.7、MariaDB 和其他 PostgreSQL 版本按同样的文档查询适配，但没有对着真实服务器实测过。金仓、Redis、MongoDB、SQLite 暂不支持。\n- **PostgreSQL 的最耗时查询需要 `pg_stat_statements`。** 需要数据库管理员安装并预加载它，账号也要有读取权限。没开也能采集其他数据，插件会说明缺了什么。\n\n"
+      "type": "callout",
+      "tone": "warning",
+      "content": "Agent 读到的数据会发给你使用的模型，并保留在会话里，涉及敏感数据请留意。Vetta 不能撤销已执行的修改，重要数据请先备份。"
     },
     {
       "type": "callout",
       "tone": "info",
-      "content": "DBX 观测台是独立的 Vetta 插件。使用 DBX 的名称和图标只是为了说明它跟谁配合，不代表 DBX 官方出品或认可。需要拍板的事仍然归你：插件和 Agent 能指出问题在哪，修复动作留在 DBX 或你自己的工具里。"
+      "content": "一次查询最多加载 1000 行。删表这类高风险 SQL 默认会被 DBX 拦下，需要在 DBX 的「设置 → MCP」里放开。已用 PostgreSQL 16 和 SQLite 实测，其他数据库取决于 DBX 的支持。这是独立插件，不是 DBX 官方出品。"
     }
   ]
 }

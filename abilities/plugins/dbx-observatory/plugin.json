@@ -1,7 +1,7 @@
 {
   "id": "dbx-observatory",
   "name": "%plugin.name%",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "pluginApiVersion": "^2.23.0",
   "entry": "dist/mf-manifest.json",
   "moduleFederation": {
@@ -13,14 +13,16 @@
   ],
   "permissions": [
     "ui.slot.workspace-view",
+    "ui.slot.tool-call",
     "notifications.system",
+    "agent.session.write",
     "agent.tools.register",
     "agent.toolHandler.execute",
     "agent.skills.control"
   ],
   "agent": {
     "skillPaths": [
-      "agent/skills/dbx-observatory"
+      "agent/skills/dbx-databases"
     ],
     "skillPresentation": {
       "defaultVisibility": "visible",
@@ -30,7 +32,7 @@
         "pluginDetail": "visible"
       },
       "skills": {
-        "dbx-observatory": {
+        "dbx-databases": {
           "displayName": "%skill.main.name%",
           "displayDescription": "%skill.main.description%"
         }
@@ -43,14 +45,14 @@
         "id": "dbx",
         "runtime": {
           "kind": "host-node",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "entry": "dbx-service.cjs",
           "platforms": {
             "win32-x64": {
               "executable": "dbx-service.cjs",
               "artifacts": [
                 {
-                  "sha256": "b507a287797a04680754e240cdcec133d9424b288f39fd5877d2a521aadf725f",
+                  "sha256": "d9713ca835db487ba4492dd869a191f05746a067a7ff3f62c3e1ddb92fcc7a16",
                   "archive": "file",
                   "destination": "dbx-service.cjs"
                 }
@@ -60,7 +62,7 @@
               "executable": "dbx-service.cjs",
               "artifacts": [
                 {
-                  "sha256": "b507a287797a04680754e240cdcec133d9424b288f39fd5877d2a521aadf725f",
+                  "sha256": "d9713ca835db487ba4492dd869a191f05746a067a7ff3f62c3e1ddb92fcc7a16",
                   "archive": "file",
                   "destination": "dbx-service.cjs"
                 }
@@ -70,7 +72,7 @@
               "executable": "dbx-service.cjs",
               "artifacts": [
                 {
-                  "sha256": "b507a287797a04680754e240cdcec133d9424b288f39fd5877d2a521aadf725f",
+                  "sha256": "d9713ca835db487ba4492dd869a191f05746a067a7ff3f62c3e1ddb92fcc7a16",
                   "archive": "file",
                   "destination": "dbx-service.cjs"
                 }
@@ -80,7 +82,7 @@
               "executable": "dbx-service.cjs",
               "artifacts": [
                 {
-                  "sha256": "b507a287797a04680754e240cdcec133d9424b288f39fd5877d2a521aadf725f",
+                  "sha256": "d9713ca835db487ba4492dd869a191f05746a067a7ff3f62c3e1ddb92fcc7a16",
                   "archive": "file",
                   "destination": "dbx-service.cjs"
                 }
@@ -90,7 +92,7 @@
               "executable": "dbx-service.cjs",
               "artifacts": [
                 {
-                  "sha256": "b507a287797a04680754e240cdcec133d9424b288f39fd5877d2a521aadf725f",
+                  "sha256": "d9713ca835db487ba4492dd869a191f05746a067a7ff3f62c3e1ddb92fcc7a16",
                   "archive": "file",
                   "destination": "dbx-service.cjs"
                 }
@@ -100,7 +102,7 @@
               "executable": "dbx-service.cjs",
               "artifacts": [
                 {
-                  "sha256": "b507a287797a04680754e240cdcec133d9424b288f39fd5877d2a521aadf725f",
+                  "sha256": "d9713ca835db487ba4492dd869a191f05746a067a7ff3f62c3e1ddb92fcc7a16",
                   "archive": "file",
                   "destination": "dbx-service.cjs"
                 }
