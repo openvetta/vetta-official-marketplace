@@ -254,7 +254,7 @@ describe("connections", () => {
     renderWorkspace(api);
 
     expect(await screen.findByText("Reading the connection list")).toBeTruthy();
-    expect(connectionCalls).toEqual([false]);
+    await waitFor(() => expect(connectionCalls).toEqual([false]));
 
     await act(async () => {
       loaded = true;
@@ -282,6 +282,7 @@ describe("connections", () => {
 
   it("only says there are no connections after the automatic read finishes empty", async () => {
     const { api: baseApi } = createSettingsBackedApi(DEFAULT_SETTINGS, "normal");
+    let connectionCalls = 0;
     let resolveConnections!: (value: ConnectionsResponse) => void;
     const api: ObservatoryApi = {
       ...baseApi,
@@ -290,6 +291,7 @@ describe("connections", () => {
         return { ...overview, connections: [] };
       },
       connections() {
+        connectionCalls += 1;
         return new Promise<ConnectionsResponse>((resolve) => {
           resolveConnections = resolve;
         });
@@ -299,6 +301,7 @@ describe("connections", () => {
 
     expect(await screen.findByText("Reading the connection list")).toBeTruthy();
     expect(screen.queryByText("No connections found in DBX")).toBeNull();
+    await waitFor(() => expect(connectionCalls).toBe(1));
     await act(async () => {
       resolveConnections({
         connections: [],
