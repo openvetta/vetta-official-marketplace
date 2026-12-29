@@ -2099,7 +2099,70 @@
           }
         }
       ]
+    },
+    {
+      "type": "plugin",
+      "slug": "google-drive",
+      "name": "Google Drive",
+      "description": "Search and read your Google Drive in conversation, and save new documents and sheets there. Uses your own Google credentials.",
+      "version": "0.1.0",
+      "configVersion": 1,
+      "license": "MIT",
+      "author": "Vetta",
+      "category": "Productivity",
+      "categoryI18n": {
+        "zh": "效率",
+        "en": "Productivity"
+      },
+      "tags": [
+        "google-drive",
+        "google-docs",
+        "google-sheets",
+        "documents",
+        "cloud-storage"
+      ],
+      "detail": {
+        "i18n": {
+          "zh": {
+            "name": "Google Drive",
+            "description": "在对话里搜索、读取你的 Google Drive，并把内容存成新的文档或表格。使用你自己的 Google 凭据。",
+            "tags": [
+              "谷歌硬盘",
+              "云端硬盘",
+              "Google 文档",
+              "Google 表格",
+              "文档",
+              "网盘"
+            ]
+          }
+        }
+      },
+      "source": {
+        "path": "abilities/plugins/google-drive"
+      },
+      "releases": [
+        {
+          "version": "0.1.0",
+          "minAppVersion": "0.6.75",
+          "pluginApiVersion": "^2.23.0",
+          "permissions": [
+            "agent.tools.register",
+            "agent.toolHandler.execute",
+            "connections.manage",
+            "fs.read",
+            "fs.write",
+            "network.fetch",
+            "shell.openExternal",
+            "ui.slot.workspace-view"
+          ],
+          "commands": [],
+          "artifact": {
+            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-google-drive/google-drive-0.1.0.vettapkg",
+            "sha256": "5ff13f2ba3956b603041e0a5d036f2d3a260cde9105db9af1052dd9954be459a"
+          }
+        }
+      ]
     }
   ],
-  "marketplaceVersion": "2026.12.29-4"
+  "marketplaceVersion": "2026.12.29-5"
 }

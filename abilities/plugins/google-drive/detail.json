@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "Google Drive",
+      "title": "Your Google Drive, in conversation",
+      "description": "Find a document, compare numbers in a sheet, or save a finished text as a Google Doc. It runs on credentials you create for yourself.",
+      "badges": [
+        "Your own credentials",
+        "No cost",
+        "Existing files stay unchanged"
+      ]
+    },
+    {
+      "type": "showcase",
+      "showcase": {
+        "template": "chat-thread",
+        "user_prompt": "Compare the Q3 plan with the budget sheet. Are we still on track?",
+        "assistant_reply": "The plan allows 420,000 for Q3. The budget sheet shows 389,500 spent or committed, so there is room, but travel is already 12% over its own line. Both files were last changed this week."
+      }
+    },
+    {
+      "type": "feature-grid",
+      "items": [
+        {
+          "title": "Search and read",
+          "description": "All of your Drive: Google Docs, Sheets and Slides, text files, and PDF or Office files saved to your working folder.",
+          "icon": "solar:document-text-linear"
+        },
+        {
+          "title": "Save to Drive",
+          "description": "Turn a finished text into a Google Doc, or a table into a Google Sheet.",
+          "icon": "solar:add-circle-linear"
+        },
+        {
+          "title": "Only you hold the key",
+          "description": "The credentials belong to your Google account and work for nobody else.",
+          "icon": "solar:key-linear"
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "items": [
+        {
+          "title": "Create credentials, once",
+          "description": "Google Drive in the sidebar opens the right Google page. Agree, click Continue, then Download JSON."
+        },
+        {
+          "title": "Choose the file",
+          "description": "Vetta stores the credentials encrypted. You can delete the download."
+        },
+        {
+          "title": "Sign in and ask",
+          "description": "Use the same Google account and leave the permissions ticked, then ask in any conversation."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "content": "Vetta can view every file in the connected Drive and create new ones. It cannot change, share or delete files it did not create. Files go straight from Google to your computer; what you ask about is sent to the AI model you are using. A work or school account may not allow you to create credentials."
+    },
+    {
+      "type": "links",
+      "items": [
+        {
+          "label": "Setup and troubleshooting",
+          "href": "https://github.com/openvetta/vetta-official-marketplace/tree/main/abilities/plugins/google-drive"
+        }
+      ]
+    }
+  ]
+}
