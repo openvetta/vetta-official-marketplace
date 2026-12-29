@@ -1,4 +1,4 @@
-import { headerValue, parseBody, type NetworkRequest } from "./network";
+import { headerValue, parseBody, ProviderError, type NetworkRequest } from "./network";
 
 /**
  * Exa publishes a keyless MCP endpoint. It is the default because a new user can
@@ -41,7 +41,11 @@ async function openSession(call: NetworkRequest): Promise<string> {
     timeoutMs: 30_000
   });
   if (!response.ok) {
-    throw new Error(`Free Exa search could not start a session (HTTP ${response.status} ${response.statusText}).`);
+    throw new ProviderError(
+      `Free Exa search could not start a session (HTTP ${response.status} ${response.statusText}).`,
+      response.status,
+      response.headers
+    );
   }
   const id = headerValue(response.headers, "mcp-session-id").trim();
   if (!id) throw new Error("Free Exa search did not return a session id.");
@@ -76,13 +80,19 @@ export function readJsonRpcPayload(body: string): unknown {
   );
 }
 
+/** Exa reports its free-tier limit inside a successful HTTP response, so only the text tells. */
+function toolError(message: string): Error {
+  const text = `Free Exa search failed: ${message}`;
+  return /rate limit/iu.test(message) ? new ProviderError(text, 429) : new Error(text);
+}
+
 function unwrapToolText(payload: unknown): string {
   if (typeof payload !== "object" || payload === null) throw new Error("Free Exa search returned an unreadable response.");
   const record = payload as Record<string, unknown>;
   const error = record.error as Record<string, unknown> | undefined;
   if (error && typeof error === "object") {
     const message = typeof error.message === "string" ? error.message : "unknown error";
-    throw new Error(`Free Exa search failed: ${message}`);
+    throw toolError(message);
   }
   const result = record.result as Record<string, unknown> | undefined;
   if (!result) throw new Error("Free Exa search returned no result.");
@@ -92,7 +102,7 @@ function unwrapToolText(payload: unknown): string {
     .filter((value): value is string => typeof value === "string")
     .join("\n\n")
     .trim();
-  if (result.isError === true) throw new Error(`Free Exa search failed: ${text || "unknown error"}`);
+  if (result.isError === true) throw toolError(text || "unknown error");
   if (!text) throw new Error("Free Exa search returned an empty answer.");
   return text;
 }
@@ -108,9 +118,11 @@ async function callTool(call: NetworkRequest, name: string, args: Record<string,
       timeoutMs
     });
     if (!response.ok) {
-      const error = new Error(`Free Exa ${name} returned HTTP ${response.status} ${response.statusText}.`) as Error & {
-        retryableSession?: boolean;
-      };
+      const error = new ProviderError(
+        `Free Exa ${name} returned HTTP ${response.status} ${response.statusText}.`,
+        response.status,
+        response.headers
+      ) as ProviderError & { retryableSession?: boolean };
       error.retryableSession = response.status === 400 || response.status === 404;
       throw error;
     }

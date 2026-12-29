@@ -27,9 +27,17 @@ Both tools are available in `conversation`, `project`, `im-claw`, `automation`, 
 | SearXNG | `searxng` | instance URL with JSON API | `<base>/search?format=json` |
 
 `searchProvider: "auto"` (the default) tries a configured SearXNG instance first, then Exa, Tavily,
-Brave, Bocha and DeepSeek when their keys exist, and ends at the free Exa endpoint. A provider that answers
-with an empty list is treated as "not answered" and the chain continues. Keenable is not part of
-this chain, with or without a key; it is used only when it is the selected provider.
+Brave, Bocha and DeepSeek when their keys exist, then the free Exa endpoint, and ends at Keenable's
+keyless endpoint. With a saved `keenableApiKey`, Keenable moves ahead of free Exa. A provider that
+answers with an empty list is treated as "not answered" and the chain continues. To keep queries away
+from Keenable, select a specific provider instead of `auto`.
+
+A provider that fails in this chain moves to the back of the order for a while: the `Retry-After` time
+(at most one hour) or 5 minutes for a rate limit, 30 minutes for a rejected key or spent quota, and
+1 minute for a server or network error. It is still tried if nothing else answers. The pause is kept in
+memory, ends early when the key or address changes, and is ignored by the test search in settings. The
+whole chain shares 80 seconds, split over the providers left to try, so a hanging provider cannot use up
+the tool's 90-second timeout.
 
 Reading a page (`fetchMode`):
 
@@ -52,8 +60,8 @@ Keenable search and page reading work without a key. Keyless calls currently sha
 requests per hour and 10 requests per second per IP address, together with all other keyless traffic
 from that address (shared networks, VPNs, proxies). `keenableApiKey` is optional: a free key gives you
 your own quota instead, 100,000 requests per month at 10 requests per second with no hourly cap. When
-that monthly allowance is used up, Keenable answers `402` until it renews or you add credits. Keenable
-is not in the automatic chain, so when it fails the error is shown and no other provider is tried.
+that monthly allowance is used up, Keenable answers `402` until it renews or you add credits. When
+Keenable is the selected provider and fails, the error is shown and no other provider is tried.
 Current limits: <https://keenable.ai/pricing>. Every Keenable request carries an
 `X-Keenable-Title: Vetta` header.
 

@@ -5,8 +5,8 @@ import { describeStatus, errorMessageFromBody, headerValue, parseBody, type Netw
 /**
  * Keenable's search and page reader work without a key on the public routes,
  * which are rate limited per IP. A saved key switches to the keyed routes and
- * uses that account's own quota instead. Neither is part of an automatic chain: both run only
- * when the user picks Keenable.
+ * uses that account's own quota instead. Search is also the last resort of the automatic
+ * chain; the page reader runs only when the user picks Keenable.
  */
 export const KEENABLE_SEARCH_ENDPOINT = "https://api.keenable.ai/v1/search";
 export const KEENABLE_PUBLIC_SEARCH_ENDPOINT = "https://api.keenable.ai/v1/search/public";
@@ -22,8 +22,8 @@ const headers = (apiKey: string | undefined): Record<string, string> => ({
 
 /**
  * Keenable's error body puts the useful sentence (when to retry, where to top
- * up) in `message`, after a short `error` label. There is no fallback provider
- * behind Keenable, so 429 and 402 also say what the user can do next.
+ * up) in `message`, after a short `error` label. Nothing is tried after
+ * Keenable, so 429 and 402 also say what the user can do next.
  */
 async function callKeenable(call: NetworkRequest, apiKey: string | undefined, request: NetworkCall): Promise<NetworkResult> {
   const result = await call(request);

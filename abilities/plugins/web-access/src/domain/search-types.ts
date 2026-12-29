@@ -1,7 +1,7 @@
 /** A search provider the plugin can talk to. */
 export type SearchProviderId = "exa-mcp" | "exa" | "brave" | "tavily" | "bocha" | "deepseek" | "keenable" | "searxng";
 
-/** `auto` walks the configured providers in preference order and ends at the free one. */
+/** `auto` walks the configured providers in preference order and ends at the free ones. */
 export type SearchProviderChoice = SearchProviderId | "auto";
 
 export type FetchMode = "auto" | "direct" | "jina" | "deepseek" | "keenable";

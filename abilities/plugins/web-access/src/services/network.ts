@@ -35,6 +35,20 @@ export function headerValue(headers: Record<string, string>, name: string): stri
   return "";
 }
 
+/** A provider refused the request; the status tells automatic mode how long to avoid it. */
+export class ProviderError extends Error {
+  readonly status: number;
+  readonly retryAfterSeconds?: number;
+
+  constructor(message: string, status: number, headers: Record<string, string> = {}) {
+    super(message);
+    this.name = "ProviderError";
+    this.status = status;
+    const retryAfter = headerValue(headers, "Retry-After").trim();
+    if (/^\d+$/u.test(retryAfter)) this.retryAfterSeconds = Number(retryAfter);
+  }
+}
+
 /**
  * The host returns non-2xx responses instead of throwing; callers need the body
  * to tell a bad key apart from a rate limit, but the message shown to the user
@@ -46,7 +60,11 @@ export async function expectOk(call: NetworkRequest, request: NetworkCall, provi
 
   const reason = describeStatus(result.status);
   const detail = summarizeBody(result.body);
-  throw new Error(`${providerLabel} returned HTTP ${result.status} ${result.statusText}${reason ? ` (${reason})` : ""}.${detail ? ` ${detail}` : ""}`);
+  throw new ProviderError(
+    `${providerLabel} returned HTTP ${result.status} ${result.statusText}${reason ? ` (${reason})` : ""}.${detail ? ` ${detail}` : ""}`,
+    result.status,
+    result.headers
+  );
 }
 
 export function describeStatus(status: number): string {
