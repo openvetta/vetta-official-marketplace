@@ -9,7 +9,7 @@ Multi-brand, multi-site SEO & GEO observatory plugin for Vetta Desktop.
   - Deterministic `SEO Health` and `GEO Readiness` scores are computed purely from HTTP responses, headers, `robots.txt`, 20 Search/AI crawlers, `sitemap.xml`, HTML structure, JSON-LD, and `llms.txt` v2.1.
   - Non-deterministic GEO visibility probes use Vetta's `ctx.ai.complete` + `ModelPicker`, archive full raw answers, and HTTP-200 verify every cited URL.
 - **Host integrations** (Plugin API `^2.23.0`):
-  - **Background tasks**: `ctx.schedule.register` — 6-hourly audit sweep and 12-hourly platform refresh, with system notifications (`ctx.ui.notify({ system: true })`) that deep-link into the workspace view via `openView` / `openWorkspaceView(viewId, { params })`.
+  - **Background tasks**: `ctx.schedule.register` — audit sweep (default 6-hourly) and platform refresh (default 12-hourly). Timing lives in the plugin's `scheduleSettings` state and is applied by re-registering the same task id; the host's own on/off switch stays authoritative and read-only for the plugin. Runs come with system notifications (`ctx.ui.notify({ system: true })`) that deep-link into the workspace view via `openView` / `openWorkspaceView(viewId, { params })`.
   - **OAuth**: `ctx.connections` + `plugin.json#providers.oauth` (Google Search Console, user-supplied client id/secret) with automatic token refresh; service accounts and manual tokens remain available.
   - **Projects & folders**: `ctx.projects` / `ctx.spaces` for Vetta sidebar projects, `ctx.fs.pickDirectory` grants (`grantId` persisted in `repoBinding`) and `onDidChangeGrants`.
   - **Abilities catalog**: `ctx.abilities.list({ query })` powers real discoverability search with `matchedFields`.

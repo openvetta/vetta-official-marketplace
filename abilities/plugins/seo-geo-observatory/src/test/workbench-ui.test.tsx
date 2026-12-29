@@ -1,11 +1,12 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { PluginContext } from "@vetta-org/plugin-sdk";
+import type { PluginContext, PluginScheduleStatus, PluginScheduleTask } from "@vetta-org/plugin-sdk";
 import { ObservatoryStore } from "../domain/observatory-store";
 import { SiteActivityTab } from "../features/activity-panel/components/site-activity-tab";
 import { ObservatoryWorkbench } from "../features/workbench/components/observatory-workbench";
+import { registerObservatorySchedules } from "../services/observatory-scheduler";
 
 vi.mock("@vetta-org/plugin-sdk", async () => {
   const actual = await vi.importActual<Record<string, unknown>>("@vetta-org/plugin-sdk");
@@ -278,6 +279,86 @@ describe("ObservatoryWorkbench Vetta-native UI flows", () => {
     expect(screen.getByText("disc.title")).toBeTruthy();
     expect(screen.getByText("disc.emptyTitle")).toBeTruthy();
     expect(screen.getByPlaceholderText("disc.queryPlaceholder")).toBeTruthy();
+  });
+
+  it("changes background task timing without a site and respects the host's own switch", async () => {
+    const user = userEvent.setup();
+    const { ctx } = createInteractiveCtx();
+    const tasks = new Map<string, PluginScheduleTask>();
+    const emitters = new Map<string, (status: PluginScheduleStatus) => void>();
+    const runNow = vi.fn(async () => true);
+    const statusOf = (id: string, disabled = false): PluginScheduleStatus => ({
+      id,
+      label: id,
+      state: "idle",
+      disabled,
+      lastRunAt: null,
+      lastFinishedAt: null,
+      lastStatus: null,
+      lastError: null,
+      nextRunAt: null,
+      progress: null,
+    });
+    Object.assign(ctx, {
+      schedule: {
+        register: (task: PluginScheduleTask) => {
+          tasks.set(task.id, task);
+          return {
+            runNow,
+            cancel: vi.fn(),
+            getStatus: async () => statusOf(task.id),
+            onDidChange: (listener: (status: PluginScheduleStatus) => void) => {
+              emitters.set(task.id, listener);
+              return { dispose: () => undefined };
+            },
+            dispose: () => undefined,
+          };
+        },
+      },
+    });
+    const store = new ObservatoryStore(ctx);
+    const schedules = registerObservatorySchedules(ctx, store, { workbenchViewId: "observatory" });
+
+    render(
+      <ObservatoryWorkbench
+        ctx={ctx}
+        store={store}
+        schedules={schedules}
+        pluginId="seo-geo-observatory"
+        viewId="observatory"
+      />,
+    );
+    await user.click(screen.getByRole("tab", { name: "tabs.schedules" }));
+    expect(screen.getByText("schedule.noSites")).toBeTruthy();
+
+    const frequency = screen.getByLabelText("schedule.auditLabel schedule.frequency");
+    await user.selectOptions(frequency, "24");
+    await waitFor(() => expect(tasks.get("observatory-audit")?.every).toEqual({ hours: 24 }));
+
+    await user.selectOptions(frequency, "daily");
+    const time = await screen.findByLabelText("schedule.auditLabel schedule.dailyTime");
+    await user.clear(time);
+    await user.type(time, "07:30");
+    expect(tasks.get("observatory-audit")?.cron).toBe("0 9 * * *");
+    await user.tab();
+    await waitFor(() => expect(tasks.get("observatory-audit")?.cron).toBe("30 7 * * *"));
+
+    await user.click(screen.getByRole("switch", { name: "schedule.auditLabel schedule.autoRun" }));
+    await waitFor(() => expect(tasks.get("observatory-audit")).not.toHaveProperty("cron"));
+    expect(store.getState().scheduleSettings.audit).toEqual({
+      enabled: false,
+      timing: { kind: "daily", time: "07:30" },
+    });
+
+    await user.click(screen.getByRole("button", { name: "schedule.refreshLabel schedule.runNow" }));
+    expect(runNow).toHaveBeenCalledTimes(1);
+
+    act(() => emitters.get("observatory-refresh")?.(statusOf("observatory-refresh", true)));
+    expect(screen.getByText("schedule.disabledByHost")).toBeTruthy();
+    const hostOff = screen.getByRole("switch", { name: "schedule.refreshLabel schedule.autoRun" });
+    expect(hostOff.getAttribute("aria-checked")).toBe("false");
+    expect(hostOff).toHaveProperty("disabled", true);
+    schedules.dispose();
   });
 
   it("switches site and tab from deep-link params", async () => {

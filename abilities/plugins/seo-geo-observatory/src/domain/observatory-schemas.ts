@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ObservatoryPersistedState } from "./observatory-types";
+import { ScheduleSettingsSchema } from "./schedule-settings";
 
 export const CompetitorSchema = z.object({
   id: z.string().min(1),
@@ -143,6 +144,7 @@ export const PersistedStateSchema = z.object({
   repoReports: z.record(z.any()).default({}),
   dismissedAlertIds: z.array(z.string()).default([]),
   entities: z.array(DiscoverableEntitySchema).default([]),
+  scheduleSettings: ScheduleSettingsSchema,
 });
 
 export function createEmptyPersistedState(): ObservatoryPersistedState {
@@ -161,6 +163,7 @@ export function createEmptyPersistedState(): ObservatoryPersistedState {
     repoReports: {},
     dismissedAlertIds: [],
     entities: [],
+    scheduleSettings: {},
   };
 }
 

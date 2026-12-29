@@ -74,7 +74,7 @@ description: Beginner-friendly, step-by-step interactive setup guide for SEO & G
    - 给用户看一眼确认或微调后，调用 `seo_manage_brands_sites(action="update_brand", ...)` 和 `seo_manage_geo_prompts(action="add_prompts", ...)` 写入，并马上调 `geo_probe_visibility` 跑第一批探针展示效果！
 
 ### 第 4 步：告诉他们后台会自己盯着
-配置完可以顺口告诉用户：插件会在 Vetta 打开时每 6 小时自动重跑体检、每 12 小时刷新已连接平台的数据；发现新告警时会发系统通知，点通知会直接打开对应的站点页签。**Vetta 完全退出后不会运行**，不要承诺 24 小时监控。
+配置完可以顺口告诉用户：插件会在 Vetta 打开时默认每 6 小时自动重跑体检、每 12 小时刷新已连接平台的数据，频率、每天固定时间和开关都可以在工作台的「后台任务」页签里改；发现新告警时会发系统通知，点通知会直接打开对应的站点页签。**Vetta 完全退出后不会运行**，不要承诺 24 小时监控。
 
 ## 全部可用配置与观测工具清单
 

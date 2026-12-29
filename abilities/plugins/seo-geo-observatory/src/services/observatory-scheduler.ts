@@ -1,11 +1,19 @@
 import type {
+  Disposable,
   PluginContext,
   PluginScheduleHandle,
   PluginScheduleProgress,
   PluginScheduleRunContext,
+  PluginScheduleStatus,
 } from "@vetta-org/plugin-sdk";
 import type { ObservatoryStore } from "../domain/observatory-store";
 import type { ObservatoryAlert, SiteProfile } from "../domain/observatory-types";
+import {
+  resolveScheduleSetting,
+  SCHEDULE_TASK_KEYS,
+  toScheduleTrigger,
+  type ScheduleTaskKey,
+} from "../domain/schedule-settings";
 import { refreshSiteObservatory } from "./observatory-orchestrator";
 import { runLiveSiteAudit } from "./safe-http-client";
 
@@ -140,17 +148,26 @@ function notifySweepAlerts(
   }
 }
 
+export type ScheduleStatuses = Partial<Record<ScheduleTaskKey, PluginScheduleStatus>>;
+
 export interface ObservatorySchedules {
-  audit?: PluginScheduleHandle;
-  refresh?: PluginScheduleHandle;
-  runAuditNow(): Promise<boolean>;
-  runRefreshNow(): Promise<boolean>;
+  /** False when the host has no scheduler or the permission is missing. */
+  readonly available: boolean;
+  /** Same reference until a status changes. */
+  getStatuses(): ScheduleStatuses;
+  subscribe(listener: () => void): () => void;
+  runNow(key: ScheduleTaskKey): Promise<boolean>;
   dispose(): void;
 }
 
+const TASKS: Record<ScheduleTaskKey, { id: string; labelKey: string; sweep: typeof runAuditSweep }> = {
+  audit: { id: "observatory-audit", labelKey: "schedule.auditLabel", sweep: runAuditSweep },
+  refresh: { id: "observatory-refresh", labelKey: "schedule.refreshLabel", sweep: runRefreshSweep },
+};
+
 /**
- * Register the two background tasks on the host clock (`ctx.schedule.register`):
- * a 6-hourly deterministic audit and a 12-hourly platform data refresh.
+ * Register the two background tasks on the host clock (`ctx.schedule.register`) and keep their timing
+ * in step with the user's settings in the store, including changes made in another window.
  * Tasks only run while Vetta is running; missed runs catch up once.
  */
 export function registerObservatorySchedules(
@@ -158,8 +175,16 @@ export function registerObservatorySchedules(
   store: ObservatoryStore,
   options: { workbenchViewId: string },
 ): ObservatorySchedules {
-  const handles: PluginScheduleHandle[] = [];
   const { workbenchViewId } = options;
+  const registered = new Map<ScheduleTaskKey, { handle: PluginScheduleHandle; statusListener: Disposable }>();
+  const appliedTriggers = new Map<ScheduleTaskKey, string>();
+  const listeners = new Set<() => void>();
+  let statuses: ScheduleStatuses = {};
+
+  const setStatus = (key: ScheduleTaskKey, status: PluginScheduleStatus) => {
+    statuses = { ...statuses, [key]: status };
+    for (const listener of listeners) listener();
+  };
 
   const handleManualProgress = (reason: "schedule" | "manual") => {
     if (reason !== "manual") return null;
@@ -177,84 +202,96 @@ export function registerObservatorySchedules(
     };
   };
 
-  const registerSweep = (
-    id: "observatory-audit" | "observatory-refresh",
-    labelKey: string,
-    every: { hours: number },
-    run: (sweepOptions: SweepOptions) => Promise<SweepSummary>,
-  ): PluginScheduleHandle | undefined => {
-    if (!ctx.permissions.has("schedule.register") || typeof ctx.schedule?.register !== "function") return undefined;
-    try {
-      const handle = ctx.schedule.register({
-        id,
-        label: `%${labelKey}%`,
-        every,
-        catchUp: "once",
-        retry: { attempts: 1, delayMs: 60_000 },
-        timeoutMs: 20 * 60_000,
-        run: async (context: PluginScheduleRunContext) => {
-          const update = handleManualProgress(context.reason);
-          const summary = await run({
-            signal: context.signal,
-            reason: context.reason,
-            reportProgress: (progress) => {
-              context.reportProgress(progress);
-              update?.(progress);
-            },
-          });
-          update?.({ fraction: 1 }, true, summary.errors.length > 0 && summary.sitesProcessed === 0 ? "error" : "success");
-          if (summary.newAlertNotices.length > 0) {
-            notifySweepAlerts(ctx, summary.newAlertNotices, workbenchViewId, {
-              system: context.reason === "schedule",
-            });
-          }
-          if (summary.sitesProcessed === 0 && summary.errors.length > 0) {
-            throw new Error(summary.errors.map((e) => e.message).join("; "));
-          }
-        },
-      });
-      handles.push(handle);
-      return handle;
-    } catch {
-      return undefined;
+  const runTask = async (key: ScheduleTaskKey, context: PluginScheduleRunContext): Promise<void> => {
+    const update = handleManualProgress(context.reason);
+    const summary = await TASKS[key].sweep(ctx, store, {
+      signal: context.signal,
+      reason: context.reason,
+      reportProgress: (progress) => {
+        context.reportProgress(progress);
+        update?.(progress);
+      },
+    });
+    update?.({ fraction: 1 }, true, summary.errors.length > 0 && summary.sitesProcessed === 0 ? "error" : "success");
+    if (summary.newAlertNotices.length > 0) {
+      notifySweepAlerts(ctx, summary.newAlertNotices, workbenchViewId, { system: context.reason === "schedule" });
+    }
+    if (summary.sitesProcessed === 0 && summary.errors.length > 0) {
+      throw new Error(summary.errors.map((e) => e.message).join("; "));
     }
   };
 
-  const audit = registerSweep("observatory-audit", "schedule.auditLabel", { hours: 6 }, (sweepOptions) =>
-    runAuditSweep(ctx, store, sweepOptions),
-  );
-  const refresh = registerSweep("observatory-refresh", "schedule.refreshLabel", { hours: 12 }, (sweepOptions) =>
-    runRefreshSweep(ctx, store, sweepOptions),
-  );
+  const release = (key: ScheduleTaskKey) => {
+    const entry = registered.get(key);
+    registered.delete(key);
+    entry?.statusListener.dispose();
+    entry?.handle.dispose();
+  };
+
+  /**
+   * Re-registering the same id in the same tick replaces the timing only: the host keeps the run
+   * history, the user's switch and a run that is already in progress.
+   */
+  const applySettings = () => {
+    if (!ctx.permissions.has("schedule.register") || typeof ctx.schedule?.register !== "function") return;
+    for (const key of SCHEDULE_TASK_KEYS) {
+      const trigger = toScheduleTrigger(resolveScheduleSetting(store.getState().scheduleSettings, key));
+      const signature = JSON.stringify(trigger);
+      if (appliedTriggers.get(key) === signature) continue;
+      appliedTriggers.set(key, signature);
+      release(key);
+      try {
+        const handle = ctx.schedule.register({
+          id: TASKS[key].id,
+          label: `%${TASKS[key].labelKey}%`,
+          ...trigger,
+          catchUp: "once",
+          retry: { attempts: 1, delayMs: 60_000 },
+          timeoutMs: 20 * 60_000,
+          run: (context) => runTask(key, context),
+        });
+        registered.set(key, { handle, statusListener: handle.onDidChange((status) => setStatus(key, status)) });
+        void handle.getStatus().then(
+          (status) => {
+            if (registered.get(key)?.handle === handle) setStatus(key, status);
+          },
+          () => undefined,
+        );
+      } catch {
+        // The host rejected the task; manual sweeps still work without it.
+      }
+    }
+  };
+
+  // Saved settings load asynchronously. The host waits 15s before the first automatic run,
+  // so registering with the defaults first does not start a task the user turned off.
+  applySettings();
+  const unsubscribeStore = store.subscribe(applySettings);
 
   return {
-    audit,
-    refresh,
-    async runAuditNow() {
-      if (audit) return audit.runNow();
-      const summary = await runAuditSweep(ctx, store, { reason: "manual" });
-      if (summary.newAlertNotices.length > 0) {
-        notifySweepAlerts(ctx, summary.newAlertNotices, workbenchViewId, { system: false });
-      }
-      return true;
+    get available() {
+      return registered.size > 0;
     },
-    async runRefreshNow() {
-      if (refresh) return refresh.runNow();
-      const summary = await runRefreshSweep(ctx, store, { reason: "manual" });
+    getStatuses: () => statuses,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    async runNow(key) {
+      const entry = registered.get(key);
+      if (entry) return entry.handle.runNow();
+      const summary = await TASKS[key].sweep(ctx, store, { reason: "manual" });
       if (summary.newAlertNotices.length > 0) {
         notifySweepAlerts(ctx, summary.newAlertNotices, workbenchViewId, { system: false });
       }
       return true;
     },
     dispose() {
-      for (const handle of handles) {
-        handle.dispose();
-      }
-      handles.length = 0;
+      unsubscribeStore();
+      for (const key of SCHEDULE_TASK_KEYS) release(key);
+      listeners.clear();
     },
-  } satisfies ObservatorySchedules;
-}
-
-export function disposeSchedules(schedules: ObservatorySchedules | null): void {
-  schedules?.dispose();
+  };
 }
