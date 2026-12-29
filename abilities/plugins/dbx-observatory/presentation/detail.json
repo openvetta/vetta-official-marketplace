@@ -3,58 +3,46 @@
   "blocks": [
     {
       "type": "hero",
-      "eyebrow": "MySQL, MariaDB & PostgreSQL · read-only",
-      "title": "See what your database is doing, without opening a database client",
-      "description": "DBX Observatory watches the MySQL, MariaDB and PostgreSQL connections you already set up in DBX. While Vetta is open it reads health, connection, lock and slow-query numbers on a schedule, keeps a local history, and reminds you when a production database needs attention. It only reads — it never changes your data.",
+      "eyebrow": "Works with your DBX connections",
+      "title": "Ask for data, then play with it in the conversation",
+      "description": "The Agent queries the databases you set up in DBX and shows live tables instead of pasted text. When it needs to change something, you see the SQL and decide.",
       "badges": [
-        "Read-only",
-        "No model calls in the background",
-        "Local history",
-        "Reminders for production only"
+        "Drag, sort, filter",
+        "Charts",
+        "Confirm before writing"
       ]
     },
     {
       "type": "showcase",
       "showcase": {
-        "template": "chat-over-canvas",
-        "canvas": "generic",
-        "user_prompt": "The orders database felt slow around 10:30 this morning. What happened?",
-        "assistant_reply": "In the 10:00–11:00 window the Orders database (PostgreSQL) went from a steady response time to roughly ten times that, while queries per second stayed flat — so it was not extra traffic. Two signals line up: the cache hit rate fell, and one query template, SELECT … FROM orders WHERE customer_id = $1, got much slower on average. There were no lock waits after 10:20, so blocking is unlikely. A missing or unused index on customer_id would explain all three; check that table in DBX, and I can compare the same window across your other connections."
+        "template": "chat-thread",
+        "user_prompt": "Which cities brought in the most revenue this month? Orders are in the shop database.",
+        "assistant_reply": "The table below has revenue and order count by city. Shanghai leads, and Hangzhou has fewer orders but a higher average. Drag the city column onto the chart area to compare them visually."
       }
     },
     {
       "type": "feature-grid",
-      "title": "What the workspace shows",
+      "title": "In the conversation",
       "items": [
         {
-          "icon": "solar:database-linear",
-          "title": "One page per connection",
-          "description": "Response time, uptime, connections in use, active and idle sessions, transactions and queries per second, rollback share, cache hit rate, deadlocks, temporary disk writes, database size and replication lag. A value that could not be read shows as — instead of a misleading 0."
+          "icon": "solar:sort-by-time-linear",
+          "title": "Tables you can work with",
+          "description": "Click a header to sort, drag it to move the column, filter rows, and open a row to read long JSON."
         },
         {
           "icon": "solar:chart-2-linear",
-          "title": "History and trends",
-          "description": "Every collection round is stored on this computer. Trend charts cover the last hour, 24 hours or 7 days, and the line visibly breaks where Vetta was closed or a round failed, so a gap never looks like a flat line."
+          "title": "Charts by dragging",
+          "description": "Drag a column onto the chart area, then switch between bars, lines and a doughnut."
         },
         {
-          "icon": "solar:lock-keyhole-minimalistic-linear",
-          "title": "Who is blocking whom",
-          "description": "When sessions wait on locks, the plugin records the waiting session, the sessions blocking it, how long it has waited and how old the blocking transaction is. No SQL text and no row values leave the database."
+          "icon": "solar:shield-check-linear",
+          "title": "You approve changes",
+          "description": "Inserts, updates, deletes and structure changes wait for you. Edit the SQL first if it is not quite right."
         },
         {
-          "icon": "solar:hourglass-line-linear",
-          "title": "Slowest query templates",
-          "description": "Calls, total/mean/max time, rows examined and temporary disk use for the slowest statements, ranked by total time. Literal values are stripped before saving, so you see the shape of a query, never the data it touched."
-        },
-        {
-          "icon": "solar:server-square-linear",
-          "title": "Capacity and growth",
-          "description": "Database sizes, the largest tables, row estimates, and PostgreSQL dead tuples with their ratio — handy for spotting a table that grows between cleanups."
-        },
-        {
-          "icon": "solar:bell-bing-linear",
-          "title": "Reminders only where they matter",
-          "description": "Rules for unavailable connections, slow responses, near-full connections, idle-in-transaction sessions, long transactions, lock waits, deadlocks, low cache hits, temporary disk writes, dead tuples and replication lag. Only connections you mark as production send a system notification."
+          "icon": "solar:code-square-linear",
+          "title": "Made for developers",
+          "description": "Edit and rerun the query in place, read the execution plan, browse table structures, and copy as CSV, JSON or Markdown."
         }
       ]
     },
@@ -62,31 +50,28 @@
       "type": "steps",
       "items": [
         {
-          "title": "Install DBX and turn on its MCP",
-          "description": "DBX Observatory reads your DBX connection list through dbx-mcp. Install DBX, turn on MCP in its settings and allow access to connections. If DBX lives in a custom folder, enter the dbx-mcp path under the plugin's Settings → Advanced."
+          "title": "Install DBX",
+          "description": "Add your database connections there. Vetta uses them without seeing the passwords."
         },
         {
-          "title": "Open DBX Observatory and turn on the connections you want",
-          "description": "Connections start switched off. Turn on the ones worth watching, and mark the ones that matter as Production so they also send reminders."
+          "title": "Check the connection",
+          "description": "Open Vetta Settings → More options → DBX Settings. Your connections should be listed."
         },
         {
-          "title": "Wait for the first round, or sample now",
-          "description": "The first collection fills in current values; transactions/s, queries/s and rollback share appear after the second round. Collection repeats every 5 minutes by default and stops when Vetta is fully quit."
-        },
-        {
-          "title": "Ask the Agent when something looks wrong",
-          "description": "The bundled DBX Database Health Check skill and five read-only Agent tools read the stored results for you: overview, metric history, slow queries, capacity and lock blocking. They never run SQL and never start a collection."
+          "title": "Ask the Agent",
+          "description": "Mention the database by its name in DBX and say what you want to see or change."
         }
       ]
     },
     {
-      "type": "markdown",
-      "content": "## Before you start\n\n- **DBX and dbx-mcp are required.** This plugin has no database client of its own; it only reads the connections DBX already manages.\n- **Every connection is opt-in.** Connections are off until you switch them on, and only connections marked as Production send reminders.\n- **It is read-only.** It never writes, kills sessions, changes settings or runs DDL. Ad-hoc queries and fixes stay in DBX or your own tools.\n- **Collection uses DBX's MCP call history, and that cannot be turned off.** With the default 5-minute interval, one enabled connection uses roughly 360–460 calls per day. If DBX's MCP history limit is small, raise it in DBX under Settings → Data.\n- **Nothing is collected while Vetta is fully quit.** History resumes when you reopen Vetta; the trend chart shows the gap.\n- **Only query templates are stored.** Literal values are removed before saving, and error text is cleaned of connection strings and credentials, so passwords and business data never land in the plugin's files.\n- **Tested on MySQL 8.0 and PostgreSQL 16.** MySQL 5.7, MariaDB and other PostgreSQL versions follow the same documented queries but were not tested against real servers. Kingbase, Redis, MongoDB and SQLite are not supported.\n- **PostgreSQL slow queries need `pg_stat_statements`.** A database administrator has to install and preload it (and the account must be allowed to read it). Without it the plugin still collects everything else and explains what is missing.\n\n"
+      "type": "callout",
+      "tone": "warning",
+      "content": "Rows the Agent reads are sent to the model you use and stay in the conversation. Take care with sensitive data. Changes cannot be undone by Vetta, so back up important data first."
     },
     {
       "type": "callout",
       "tone": "info",
-      "content": "DBX Observatory is an independent Vetta plugin. The DBX name and icon only describe what it works with; it is not made or endorsed by DBX. Anything that needs a decision stays with you: the plugin and the Agent can point at a problem, but the fix belongs in DBX or your own tooling."
+      "content": "One query loads up to 1,000 rows. DBX blocks high-risk SQL, such as dropping a table, until you allow it in DBX under Settings → MCP. Tested with PostgreSQL 16 and SQLite; other databases depend on DBX's support. This is an independent plugin, not made or endorsed by DBX."
     }
   ]
 }

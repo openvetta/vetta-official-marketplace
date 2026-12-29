@@ -1118,10 +1118,10 @@
     {
       "type": "plugin",
       "slug": "dbx-observatory",
-      "name": "DBX Observatory",
-      "description": "Watch your DBX MySQL, MariaDB and PostgreSQL connections in Vetta: periodic read-only health, connection, lock and slow-query summaries without calling a model, and let the Agent read the results.",
-      "version": "0.1.0",
-      "configVersion": 1,
+      "name": "DBX Database",
+      "description": "Query and change your DBX databases by talking to the Agent, with sortable tables, charts and a confirmation card right in the conversation.",
+      "version": "0.2.0",
+      "configVersion": 2,
       "license": "MIT",
       "author": "Vetta",
       "category": "Development",
@@ -1132,25 +1132,25 @@
       "tags": [
         "dbx",
         "database",
+        "sql",
         "mysql",
         "postgresql",
-        "mariadb",
-        "monitoring",
-        "slow queries"
+        "query",
+        "chart"
       ],
       "detail": {
         "i18n": {
           "zh": {
-            "name": "DBX 数据库观测台",
-            "description": "在 Vetta 里观测你在 DBX 中配置的 MySQL、MariaDB 和 PostgreSQL 连接：不调用模型，定时只读采集健康、连接数、锁等待和慢查询摘要，并让 Agent 查询观测结果。",
+            "name": "DBX 数据库",
+            "description": "让 Agent 查询和修改你在 DBX 里的数据库，在会话里直接排序、拖列、看图表，写入前先由你确认。",
             "tags": [
               "DBX",
               "数据库",
+              "SQL",
               "MySQL",
               "PostgreSQL",
-              "MariaDB",
-              "监控",
-              "慢查询"
+              "查询",
+              "图表"
             ]
           }
         }

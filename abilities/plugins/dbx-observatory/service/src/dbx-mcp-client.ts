@@ -3,43 +3,32 @@ import { accessSync, constants as fsConstants, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 import {
-  normalizeEngine,
-  type DbxConnectionRecord,
+  MAX_ROWS,
+  SERVICE_VERSION,
+  type DbxConnection,
+  type DbxErrorCode,
   type DbxMcpState,
   type DbxMcpStatus,
-  type DbxQueryOptions,
-  type DbxQueryResult,
-  type ObservatoryErrorCode,
+  type ExecuteRequest,
+  type ExplainRequest,
+  type ExplainResponse,
+  type QueryRequest,
+  type SchemaMatch,
   type ServiceFailure,
+  type StatementResult,
+  type TableDetail,
+  type TableSummary,
 } from "./contract";
+import { DbxError } from "./service-error";
+import { toPlan } from "./plan-tree";
+import { toMatches, toStatement, toStatements, toTableDetails, toTables } from "./tool-payloads";
 
-const IS_WINDOWS = process.platform === "win32";
 const DEFAULT_INITIALIZE_TIMEOUT_MS = 10_000;
 const DEFAULT_REQUEST_TIMEOUT_MS = 30_000;
 const DEFAULT_CLOSE_GRACE_MS = 2_000;
 const DEFAULT_RESTART_BACKOFF_BASE_MS = 500;
 const DEFAULT_RESTART_BACKOFF_MAX_MS = 30_000;
 const MAX_ERROR_MESSAGE_CHARS = 500;
-
-export class DbxMcpError extends Error {
-  readonly code: ObservatoryErrorCode;
-  readonly upstreamCode?: string;
-
-  constructor(code: ObservatoryErrorCode, message: string, options: { upstreamCode?: string; cause?: unknown } = {}) {
-    super(message, options.cause === undefined ? undefined : { cause: options.cause });
-    this.name = "DbxMcpError";
-    this.code = code;
-    if (options.upstreamCode) this.upstreamCode = options.upstreamCode;
-  }
-
-  toFailure(): ServiceFailure {
-    return {
-      code: this.code,
-      message: this.message,
-      ...(this.upstreamCode ? { upstreamCode: this.upstreamCode } : {}),
-    };
-  }
-}
 
 export interface LocatedDbxMcp {
   path: string;
@@ -56,7 +45,7 @@ export interface LocateDbxMcpOptions {
 export interface DbxMcpClientOptions {
   /** User-provided path, tried before the default locations. */
   customPath?: string | null;
-  /** Extra environment variables for dbx-mcp. DBX_MCP_ALLOW_WRITES is always forced to "0". */
+  /** Extra environment variables for dbx-mcp. Write permission follows the user's own DBX MCP settings. */
   env?: Record<string, string | undefined>;
   /** Test hook: skip locating dbx-mcp and run this binary directly. */
   binary?: LocatedDbxMcp;
@@ -71,9 +60,14 @@ export interface DbxMcpClientOptions {
   locate?: (customPath: string | null) => LocatedDbxMcp;
 }
 
+export interface SchemaScope {
+  database?: string;
+  schema?: string;
+}
+
 interface PendingRequest {
   method: string;
-  failureCode: ObservatoryErrorCode;
+  failureCode: DbxErrorCode;
   resolve: (value: unknown) => void;
   reject: (error: Error) => void;
   timer: ReturnType<typeof setTimeout>;
@@ -107,19 +101,17 @@ export function sanitizeErrorMessage(raw: string): string {
   return text;
 }
 
+const READ_ONLY_CODES = new Set(["MCP_READ_ONLY", "CONNECTION_READ_ONLY"]);
 const DENIED_CODES = new Set([
-  "MCP_READ_ONLY",
-  "READ_ONLY_QUERY_REJECTED",
   "CONNECTION_OUT_OF_SCOPE",
   "DATABASE_OUT_OF_SCOPE",
   "TOOL_OUT_OF_SCOPE",
-  "SQL_BLOCKED",
   "TOOL_BLOCKED",
-  "CONNECTION_READ_ONLY",
   "PERMISSION_DENIED",
 ]);
 const MCP_FAILED_CODES = new Set([
   "DBX_NOT_RUNNING",
+  "MCP_POLICY_UNAVAILABLE",
   "SECRET_KEY_UNAVAILABLE",
   "KEYRING_ACCESS_FAILED",
   "DATA_MIGRATION_REQUIRED",
@@ -146,7 +138,8 @@ export function extractDbxErrorCode(text: string): string | null {
     const candidate = match[1];
     if (
       candidate &&
-      (DENIED_CODES.has(candidate) ||
+      (READ_ONLY_CODES.has(candidate) ||
+        DENIED_CODES.has(candidate) ||
         MCP_FAILED_CODES.has(candidate) ||
         CONNECTION_FAILED_CODES.has(candidate) ||
         QUERY_FAILED_CODES.has(candidate))
@@ -159,22 +152,28 @@ export function extractDbxErrorCode(text: string): string | null {
 
 export function mapDbxToolError(
   text: string,
-  defaultCode: ObservatoryErrorCode,
+  defaultCode: DbxErrorCode,
   toolName: string,
-): DbxMcpError {
+): DbxError {
   const upstreamCode = extractDbxErrorCode(text);
-  let code: ObservatoryErrorCode = defaultCode;
+  let code: DbxErrorCode = defaultCode;
   if (upstreamCode) {
-    if (DENIED_CODES.has(upstreamCode)) code = "connection_denied";
+    if (READ_ONLY_CODES.has(upstreamCode)) code = "read_only";
+    else if (upstreamCode === "SQL_BLOCKED") code = "high_risk_blocked";
+    else if (upstreamCode === "READ_ONLY_QUERY_REJECTED") code = "not_read_only";
+    else if (DENIED_CODES.has(upstreamCode)) code = "connection_denied";
     else if (MCP_FAILED_CODES.has(upstreamCode)) code = "dbx_mcp_failed";
     else if (CONNECTION_FAILED_CODES.has(upstreamCode)) code = "connection_failed";
     else if (QUERY_FAILED_CODES.has(upstreamCode)) code = "query_failed";
   }
-  if (!upstreamCode && /\b(connection refused|connection failed|could not connect|failed to connect|authentication failed|access denied for user|no route to host|unknown database)\b/iu.test(text)) {
+  if ((!upstreamCode || upstreamCode === "DBX_TOOL_ERROR") && /\b(connection refused|connection failed|could not connect|failed to connect|authentication failed|access denied for user|no route to host|unknown database)\b/iu.test(text)) {
     code = "connection_failed";
   }
-  const reason = sanitizeErrorMessage(text) || `dbx-mcp rejected ${toolName}.`;
-  return new DbxMcpError(code, reason, upstreamCode ? { upstreamCode } : {});
+  const cleaned = text
+    .replace(/^\s*Error\s*\[[A-Z0-9_]+\]:\s*/u, "")
+    .replace(/\s*SQL text omitted from user-facing error;[^\n]*/u, "");
+  const reason = sanitizeErrorMessage(cleaned) || `dbx-mcp rejected ${toolName}.`;
+  return new DbxError(code, reason, upstreamCode ? { upstreamCode } : {});
 }
 
 function expandHome(path: string, home: string): string {
@@ -234,20 +233,20 @@ export function locateDbxMcp(options: LocateDbxMcpOptions = {}): LocatedDbxMcp {
     seen.add(candidate.path);
     if (!isExecutableFile(candidate.path, platform)) {
       if (candidate.explicit) {
-        throw new DbxMcpError("dbx_mcp_missing", "The configured dbx-mcp path is not an executable file.");
+        throw new DbxError("dbx_mcp_missing", "The configured dbx-mcp path is not an executable file.");
       }
       continue;
     }
     const version = readDbxMcpVersion(candidate.path);
     if (!version) {
       if (candidate.explicit) {
-        throw new DbxMcpError("dbx_mcp_missing", "The configured dbx-mcp did not answer --version.");
+        throw new DbxError("dbx_mcp_missing", "The configured dbx-mcp did not answer --version.");
       }
       continue;
     }
     return { path: candidate.path, version };
   }
-  throw new DbxMcpError(
+  throw new DbxError(
     "dbx_mcp_missing",
     "dbx-mcp was not found. Install DBX Desktop or set the dbx-mcp path in the plugin settings.",
   );
@@ -304,7 +303,7 @@ function parseConnectionsPayload(value: unknown): unknown[] {
   return [];
 }
 
-export function normalizeConnectionRecord(raw: unknown): DbxConnectionRecord | null {
+export function normalizeConnectionRecord(raw: unknown): DbxConnection | null {
   const record = asRecord(raw);
   if (!record) return null;
   const id = optionalString(record.id);
@@ -319,30 +318,6 @@ export function normalizeConnectionRecord(raw: unknown): DbxConnectionRecord | n
     port: optionalNumber(record.port),
     database: optionalString(record.database),
     groupPath: normalizeGroupPath(record.group_path ?? record.groupPath),
-    note: optionalString(record.note),
-  };
-}
-
-function parseQueryPayload(value: unknown): DbxQueryResult {
-  const record = asRecord(value);
-  if (!record) throw new DbxMcpError("query_failed", "dbx-mcp returned an invalid query result.");
-  const columns = Array.isArray(record.columns)
-    ? record.columns.map((column) => (typeof column === "string" ? column : String(column)))
-    : [];
-  const rawRows = Array.isArray(record.rows) ? record.rows : [];
-  const rows = rawRows.map((row): unknown[] => {
-    if (Array.isArray(row)) return row;
-    const rowRecord = asRecord(row);
-    if (rowRecord) return columns.map((column) => rowRecord[column] ?? null);
-    return [row];
-  });
-  const executionTime = optionalNumber(record.execution_time_ms);
-  if (executionTime === null) throw new DbxMcpError("query_failed", "dbx-mcp returned a query result without execution_time_ms.");
-  return {
-    columns,
-    rows,
-    execution_time_ms: executionTime,
-    truncated: record.truncated === true,
   };
 }
 
@@ -382,7 +357,7 @@ export class DbxMcpClient {
     this.closeGraceMs = options.closeGraceMs ?? DEFAULT_CLOSE_GRACE_MS;
     this.restartBackoffBaseMs = options.restartBackoffBaseMs ?? DEFAULT_RESTART_BACKOFF_BASE_MS;
     this.restartBackoffMaxMs = options.restartBackoffMaxMs ?? DEFAULT_RESTART_BACKOFF_MAX_MS;
-    this.clientInfo = options.clientInfo ?? { name: "vetta-dbx-observatory", version: "0.1.0" };
+    this.clientInfo = options.clientInfo ?? { name: "vetta-dbx", version: SERVICE_VERSION };
     if (options.binary) this.located = options.binary;
   }
 
@@ -405,9 +380,9 @@ export class DbxMcpClient {
         this.lastError = null;
       } catch (error) {
         const failure =
-          error instanceof DbxMcpError
+          error instanceof DbxError
             ? error
-            : new DbxMcpError("dbx_mcp_missing", sanitizeErrorMessage(messageOf(error)));
+            : new DbxError("dbx_mcp_missing", sanitizeErrorMessage(messageOf(error)));
         this.state = "missing";
         this.lastError = failure.toFailure();
       }
@@ -415,7 +390,7 @@ export class DbxMcpClient {
     return this.getStatus();
   }
 
-  async listConnections(): Promise<DbxConnectionRecord[]> {
+  async listConnections(): Promise<DbxConnection[]> {
     await this.ensureReady();
     const result = await this.callTool("dbx_list_connections", {}, this.requestTimeoutMs, "dbx_mcp_failed");
     const structured = result.structuredContent;
@@ -432,41 +407,61 @@ export class DbxMcpClient {
     }
     return raw
       .map((entry) => normalizeConnectionRecord(entry))
-      .filter((entry): entry is DbxConnectionRecord => entry !== null);
+      .filter((entry): entry is DbxConnection => entry !== null);
   }
 
-  async query(connectionId: string, sql: string, options: DbxQueryOptions = {}): Promise<DbxQueryResult> {
-    if (!connectionId.trim()) throw new DbxMcpError("invalid_request", "A connection id is required.");
-    if (!sql.trim()) throw new DbxMcpError("invalid_request", "A SQL statement is required.");
-    const args: Record<string, unknown> = { connection_id: connectionId, sql };
-    if (options.database !== undefined) args.database = options.database;
-    if (options.maxRows !== undefined) {
-      const maxRows = Math.min(1_000, Math.max(1, Math.trunc(options.maxRows)));
-      args.max_rows = maxRows;
-    }
-    if (options.timeoutSecs !== undefined) {
-      const timeoutSecs = Math.min(3_600, Math.max(1, Math.trunc(options.timeoutSecs)));
-      args.timeout_secs = timeoutSecs;
-    }
-    await this.ensureReady();
-    const timeoutMs = Math.max(
-      this.requestTimeoutMs,
-      options.timeoutSecs !== undefined ? options.timeoutSecs * 1_000 + 10_000 : 0,
-    );
-    const result = await this.callTool("dbx_query", args, timeoutMs, "query_failed");
+  /** Runs one read-only statement. dbx-mcp itself rejects anything that could write. */
+  async query(request: QueryRequest): Promise<StatementResult> {
+    const result = await this.runSql("dbx_query", request, {
+      max_rows: Math.min(MAX_ROWS, Math.max(1, Math.trunc(request.maxRows ?? MAX_ROWS))),
+    });
     const structured = asRecord(result.structuredContent);
-    let payload: unknown = structured?.result ?? structured;
-    if (!asRecord(payload) || !Array.isArray(asRecord(payload)?.columns)) {
-      const text = contentText(result);
-      if (text) {
-        try {
-          payload = JSON.parse(text);
-        } catch {
-          // Keep the original payload so parseQueryPayload reports a clear error.
-        }
-      }
+    const statement = toStatement(structured?.result ?? structured);
+    if (!statement) throw new DbxError("query_failed", "dbx-mcp returned an invalid query result.");
+    return statement;
+  }
+
+  /**
+   * Runs a statement or script that may write. Never retried: once the request has been sent,
+   * a missing answer is reported as an unknown outcome instead of a failure.
+   */
+  async execute(request: ExecuteRequest): Promise<StatementResult[]> {
+    const result = await this.runSql("dbx_execute_query", request, { max_rows: MAX_ROWS }, "write_outcome_unknown");
+    const statements = toStatements(result.structuredContent);
+    if (statements.length === 0) {
+      throw new DbxError("write_outcome_unknown", "dbx-mcp answered without a readable result.");
     }
-    return parseQueryPayload(payload);
+    return statements;
+  }
+
+  async explain(request: ExplainRequest): Promise<ExplainResponse> {
+    return toPlan((await this.runSql("dbx_explain_query", request)).structuredContent);
+  }
+
+  async listDatabases(connectionId: string): Promise<string[]> {
+    const result = await this.readTool("dbx_list_databases", { connection_id: connectionId });
+    const databases = asRecord(result.structuredContent)?.databases;
+    return Array.isArray(databases) ? databases.filter((name): name is string => typeof name === "string") : [];
+  }
+
+  async listTables(connectionId: string, scope: SchemaScope): Promise<TableSummary[]> {
+    const result = await this.readTool("dbx_list_tables", { connection_id: connectionId, ...scope });
+    return toTables(result.structuredContent);
+  }
+
+  async describeTables(connectionId: string, scope: SchemaScope, tables: string[]): Promise<TableDetail[]> {
+    const result = await this.readTool("dbx_get_schema_context", {
+      connection_id: connectionId,
+      ...scope,
+      tables,
+      max_tables: tables.length,
+    });
+    return toTableDetails(result.structuredContent);
+  }
+
+  async searchSchema(connectionId: string, scope: SchemaScope, keyword: string): Promise<SchemaMatch[]> {
+    const result = await this.readTool("dbx_search_schema", { connection_id: connectionId, ...scope, keyword, limit: 100 });
+    return toMatches(result.structuredContent);
   }
 
   /** Ends the child process and rejects in-flight requests. The client cannot be reused afterwards. */
@@ -475,7 +470,7 @@ export class DbxMcpClient {
     this.closed = true;
     this.state = "closed";
     this.nextRestartAt = 0;
-    this.rejectAllPending(new DbxMcpError("dbx_mcp_failed", "The dbx-mcp client was closed."));
+    this.rejectAllPending(new DbxError("dbx_mcp_failed", "The dbx-mcp client was closed."));
     const child = this.child;
     this.child = null;
     if (!child) return;
@@ -517,6 +512,26 @@ export class DbxMcpClient {
     });
   }
 
+  private async readTool(name: string, args: Record<string, unknown>): Promise<JsonRecord> {
+    await this.ensureReady();
+    return this.callTool(name, args, this.requestTimeoutMs, "query_failed");
+  }
+
+  private async runSql(
+    tool: string,
+    request: ExecuteRequest,
+    extra: Record<string, unknown> = {},
+    transportFailure: DbxErrorCode = "query_failed",
+  ): Promise<JsonRecord> {
+    const args: Record<string, unknown> = { connection_id: request.connectionId, sql: request.sql, ...extra };
+    if (request.database !== undefined) args.database = request.database;
+    if (request.timeoutSec !== undefined) args.timeout_secs = request.timeoutSec;
+    await this.ensureReady();
+    // Leave DBX time to report its own timeout before giving up on the answer.
+    const timeoutMs = Math.max(this.requestTimeoutMs, request.timeoutSec === undefined ? 0 : request.timeoutSec * 1_000 + 10_000);
+    return this.callTool(tool, args, timeoutMs, "query_failed", transportFailure);
+  }
+
   private locate(): LocatedDbxMcp {
     if (this.options.locate) return this.options.locate(this.options.customPath ?? null);
     return locateDbxMcp({
@@ -539,7 +554,7 @@ export class DbxMcpClient {
   }
 
   private async ensureReady(): Promise<void> {
-    if (this.closed) throw new DbxMcpError("dbx_mcp_failed", "The dbx-mcp client is closed.");
+    if (this.closed) throw new DbxError("dbx_mcp_failed", "The dbx-mcp client is closed.");
     if (this.child && this.state === "ready") return;
     if (this.startPromise) return this.startPromise;
     this.startPromise = this.startProcess().finally(() => {
@@ -549,10 +564,10 @@ export class DbxMcpClient {
   }
 
   private async startProcess(): Promise<void> {
-    if (this.closed) throw new DbxMcpError("dbx_mcp_failed", "The dbx-mcp client is closed.");
+    if (this.closed) throw new DbxError("dbx_mcp_failed", "The dbx-mcp client is closed.");
     const waitMs = this.nextRestartAt - Date.now();
     if (waitMs > 0) await sleep(waitMs);
-    if (this.closed) throw new DbxMcpError("dbx_mcp_failed", "The dbx-mcp client is closed.");
+    if (this.closed) throw new DbxError("dbx_mcp_failed", "The dbx-mcp client is closed.");
 
     let located = this.located;
     if (!located) {
@@ -560,9 +575,9 @@ export class DbxMcpClient {
         located = this.locate();
       } catch (error) {
         const failure =
-          error instanceof DbxMcpError
+          error instanceof DbxError
             ? error
-            : new DbxMcpError("dbx_mcp_missing", sanitizeErrorMessage(messageOf(error)));
+            : new DbxError("dbx_mcp_missing", sanitizeErrorMessage(messageOf(error)));
         this.state = "missing";
         this.lastError = failure.toFailure();
         throw failure;
@@ -571,7 +586,7 @@ export class DbxMcpClient {
     }
 
     const args = this.options.args ?? ["--stdio"];
-    const env: NodeJS.ProcessEnv = { ...process.env, ...this.options.env, DBX_MCP_ALLOW_WRITES: "0" };
+    const env: NodeJS.ProcessEnv = { ...process.env, ...this.options.env };
     for (const [key, value] of Object.entries(env)) if (value === undefined) delete env[key];
 
     let child: ChildProcessWithoutNullStreams;
@@ -583,7 +598,7 @@ export class DbxMcpClient {
         windowsHide: true,
       }) as ChildProcessWithoutNullStreams;
     } catch (error) {
-      const failure = new DbxMcpError(
+      const failure = new DbxError(
         "dbx_mcp_failed",
         `Could not start dbx-mcp: ${sanitizeErrorMessage(messageOf(error))}`,
         { cause: error },
@@ -601,7 +616,7 @@ export class DbxMcpClient {
       } catch {
         // Already gone.
       }
-      throw new DbxMcpError("dbx_mcp_failed", "The dbx-mcp client is closed.");
+      throw new DbxError("dbx_mcp_failed", "The dbx-mcp client is closed.");
     }
 
     this.child = child;
@@ -623,7 +638,7 @@ export class DbxMcpClient {
         "dbx_mcp_failed",
       );
       if (!asRecord(initialized)) {
-        throw new DbxMcpError("dbx_mcp_failed", "dbx-mcp returned an invalid initialize response.");
+        throw new DbxError("dbx_mcp_failed", "dbx-mcp returned an invalid initialize response.");
       }
       this.sendNotification("notifications/initialized");
       this.state = "ready";
@@ -632,9 +647,9 @@ export class DbxMcpClient {
       this.nextRestartAt = 0;
     } catch (error) {
       const failure =
-        error instanceof DbxMcpError
+        error instanceof DbxError
           ? error
-          : new DbxMcpError(
+          : new DbxError(
               "dbx_mcp_failed",
               `Could not initialize dbx-mcp: ${sanitizeErrorMessage(messageOf(error))}`,
               { cause: error },
@@ -685,7 +700,7 @@ export class DbxMcpClient {
       if (this.child !== child) return;
       this.child = null;
       this.state = "error";
-      const failure = new DbxMcpError(
+      const failure = new DbxError(
         "dbx_mcp_failed",
         `dbx-mcp could not run: ${sanitizeErrorMessage(messageOf(error))}`,
         { cause: error },
@@ -702,7 +717,7 @@ export class DbxMcpClient {
       this.state = "error";
       const detail = this.lastStderr.trim();
       const status = code !== null ? `code ${code}` : signal ?? "unknown signal";
-      const failure = new DbxMcpError(
+      const failure = new DbxError(
         "dbx_mcp_failed",
         `dbx-mcp exited unexpectedly (${status}).${detail ? ` ${sanitizeErrorMessage(detail)}` : ""}`,
       );
@@ -740,7 +755,7 @@ export class DbxMcpClient {
     const errorRecord = asRecord(record.error);
     if (errorRecord) {
       const reason = optionalString(errorRecord.message) ?? "dbx-mcp reported an error";
-      pending.reject(new DbxMcpError(pending.failureCode, sanitizeErrorMessage(reason)));
+      pending.reject(new DbxError(pending.failureCode, sanitizeErrorMessage(reason)));
       return;
     }
     pending.resolve(record.result);
@@ -750,16 +765,16 @@ export class DbxMcpClient {
     method: string,
     params: unknown,
     timeoutMs: number,
-    failureCode: ObservatoryErrorCode,
+    failureCode: DbxErrorCode,
   ): Promise<unknown> {
     const child = this.child;
-    if (!child) return Promise.reject(new DbxMcpError(failureCode, "dbx-mcp is not running."));
+    if (!child) return Promise.reject(new DbxError(failureCode, "dbx-mcp is not running."));
     const id = this.nextId++;
     return new Promise<unknown>((resolve, reject) => {
       const timer = setTimeout(() => {
         if (!this.pending.has(id)) return;
         this.pending.delete(id);
-        reject(new DbxMcpError(failureCode, `dbx-mcp did not answer ${method} in time.`));
+        reject(new DbxError(failureCode, `dbx-mcp did not answer ${method} in time.`));
       }, timeoutMs);
       this.pending.set(id, { method, failureCode, resolve, reject, timer });
       const line = `${JSON.stringify({ jsonrpc: "2.0", id, method, params })}\n`;
@@ -769,7 +784,7 @@ export class DbxMcpClient {
         if (!pending) return;
         clearTimeout(pending.timer);
         this.pending.delete(id);
-        reject(new DbxMcpError(failureCode, `Could not write to dbx-mcp: ${sanitizeErrorMessage(error.message)}`));
+        reject(new DbxError(failureCode, `Could not write to dbx-mcp: ${sanitizeErrorMessage(error.message)}`));
       });
     });
   }
@@ -792,11 +807,19 @@ export class DbxMcpClient {
     name: string,
     args: Record<string, unknown>,
     timeoutMs: number,
-    failureCode: ObservatoryErrorCode,
+    failureCode: DbxErrorCode,
+    transportFailure: DbxErrorCode = failureCode,
   ): Promise<JsonRecord> {
-    const raw = await this.sendRequestRaw("tools/call", { name, arguments: args }, timeoutMs, failureCode);
+    let raw: unknown;
+    try {
+      raw = await this.sendRequestRaw("tools/call", { name, arguments: args }, timeoutMs, failureCode);
+    } catch (error) {
+      // The request may already have reached the database when the process dies or stops answering.
+      if (transportFailure === failureCode) throw error;
+      throw new DbxError(transportFailure, sanitizeErrorMessage(messageOf(error)), { cause: error });
+    }
     const result = asRecord(raw);
-    if (!result) throw new DbxMcpError(failureCode, `dbx-mcp returned an invalid response for ${name}.`);
+    if (!result) throw new DbxError(transportFailure, `dbx-mcp returned an invalid response for ${name}.`);
     const isError = result.isError === true || result.is_error === true;
     if (isError) throw mapDbxToolError(contentText(result), failureCode, name);
     return result;
@@ -809,9 +832,4 @@ export class DbxMcpClient {
     }
     this.pending.clear();
   }
-}
-
-/** Whether the raw DBX db_type is one this version collects. */
-export function supportsEngine(dbType: string): boolean {
-  return normalizeEngine(dbType) !== null;
 }

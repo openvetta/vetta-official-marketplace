@@ -1,22 +1,12 @@
-import type { ObservatoryErrorCode } from "../../../service/src/contract";
+import type { ToolErrorCode } from "../../domain/tool-payload";
 import type { Translator } from "./translator";
 
-const FAILURE_KEYS: Record<ObservatoryErrorCode, string> = {
-  dbx_mcp_missing: "failure.dbx_mcp_missing",
-  dbx_mcp_failed: "failure.dbx_mcp_failed",
-  connection_denied: "failure.connection_denied",
-  connection_failed: "failure.connection_failed",
-  query_failed: "failure.query_failed",
-  unsupported_engine: "failure.unsupported_engine",
-  invalid_request: "failure.invalid_request",
-  unauthorized: "failure.unauthorized",
-  not_implemented: "failure.not_implemented",
-  not_found: "failure.not_found",
-  unknown: "failure.unknown",
-};
+/** Codes where the database's own words help more than ours. */
+const SHOW_MESSAGE = new Set<ToolErrorCode>(["query_failed", "unknown", "invalid_request", "connection_failed", "dbx_mcp_failed"]);
 
-/** Human explanation of a service failure code; raw codes never reach the page. */
-export function failureText(code: ObservatoryErrorCode | string, t: Translator): string {
-  const key = FAILURE_KEYS[code as ObservatoryErrorCode] ?? FAILURE_KEYS.unknown;
-  return t(key);
+export function failureCopy(
+  { code, message }: { code: ToolErrorCode; message: string },
+  t: Translator,
+): { title: string; detail: string | null } {
+  return { title: t(`failure.${code}`), detail: SHOW_MESSAGE.has(code) ? message : null };
 }

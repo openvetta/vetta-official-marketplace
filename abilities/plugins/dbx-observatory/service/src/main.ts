@@ -1,8 +1,7 @@
 import { join } from "node:path";
 import { DbxMcpClient } from "./dbx-mcp-client";
+import { DbxService } from "./dbx-service";
 import { createDbxHttpServer } from "./http-router";
-import { createMetricsCollector } from "./metrics-collector";
-import { ObservatoryService } from "./observatory-service";
 
 const port = Number(process.env.VETTA_SERVICE_PORT);
 const token = process.env.VETTA_DBX_TOKEN;
@@ -14,17 +13,7 @@ if (!Number.isInteger(port) || port <= 0 || !token) {
 delete process.env.VETTA_DBX_TOKEN;
 
 const dataDir = process.env.VETTA_SERVICE_DATA_DIR ?? join(process.cwd(), "service-data");
-let service: ObservatoryService;
-const collector = createMetricsCollector((connectionId, sql, options) =>
-  service.queryDatabase(connectionId, sql, options),
-);
-service = new ObservatoryService({
-  dataDir,
-  version: "0.1.0",
-  collector,
-  createClient: (customPath) => new DbxMcpClient({ customPath }),
-});
-void service.start().catch(() => undefined);
+const service = new DbxService({ dataDir, createClient: (customPath) => new DbxMcpClient({ customPath }) });
 
 const server = createDbxHttpServer(service, token);
 server.listen(port, "127.0.0.1");
