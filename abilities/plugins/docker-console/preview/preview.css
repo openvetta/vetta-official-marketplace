@@ -1,0 +1,245 @@
+@import "tailwindcss";
+@plugin "@iconify/tailwind4";
+@source "../src/**/*.{ts,tsx}";
+@source "../node_modules/@vetta-org/ui/src/**/*.{ts,tsx}";
+@source "../node_modules/@vetta-org/theme-ui/src/{shared/{SegmentedControl,ScrollFade,StageDialogContent},settings/{MotionSelect,SettingChrome}}.tsx";
+@custom-variant dark (&:is([data-mode="dark"] *));
+@custom-variant data-open (&:is([data-state="open"]));
+@custom-variant data-closed (&:is([data-state="closed"]));
+/* Public host-theme contract for Tailwind-based plugins.
+   Values stay owned by the host and inherit at runtime; this file only exposes
+   stable semantic aliases to each plugin's independent Tailwind compiler. */
+@theme inline {
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-background: var(--background);
+	--color-border: var(--border);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-chart-1: var(--chart-1);
+	--color-chart-2: var(--chart-2);
+	--color-chart-3: var(--chart-3);
+	--color-chart-4: var(--chart-4);
+	--color-chart-5: var(--chart-5);
+	--color-destructive: var(--destructive);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-foreground: var(--foreground);
+	--color-input: var(--input);
+	--color-input-bar-bg: var(--input-bar-bg);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-panel: var(--panel);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-ring: var(--ring);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+}
+
+/* ─── Dark mode (default) ─── */
+:root,
+[data-mode="dark"] {
+	color-scheme: dark;
+
+	--background: rgb(20, 22, 30);
+	--foreground: rgb(220, 224, 234);
+	--card: rgb(26, 28, 36);
+	--card-foreground: rgb(220, 224, 234);
+	--popover: rgb(50, 53, 67);
+	--popover-foreground: rgb(220, 224, 234);
+	--primary: rgb(99, 102, 241);
+	--primary-foreground: rgb(255, 255, 255);
+	--secondary: rgb(38, 38, 40);
+	--secondary-foreground: rgb(220, 224, 234);
+	--muted: rgb(30, 30, 32);
+	--muted-foreground: rgb(138, 144, 160);
+	--panel: rgb(30, 30, 32);
+	--accent: rgb(40, 44, 62);
+	--accent-foreground: rgb(220, 224, 234);
+	--destructive: rgb(255, 91, 91);
+	--destructive-foreground: rgb(0, 0, 0);
+	--border: rgb(42, 45, 56);
+	--input: rgb(48, 51, 64);
+	/* AI 输入栏底色：深色跟随 card，浅色为纯白 */
+	--input-bar-bg: rgb(26, 28, 36);
+	--ring: rgb(129, 132, 248);
+	--chart-1: rgb(255, 174, 4);
+	--chart-2: rgb(38, 113, 244);
+	--chart-3: rgb(116, 116, 116);
+	--chart-4: rgb(82, 82, 82);
+	--chart-5: rgb(228, 228, 228);
+	/* 上下文构成分段：等亮度、等饱和，只靠色相区分，
+	   避免相邻分段因明度差被读成“一高一低”。 */
+	--context-segment-1: oklch(0.72 0.12 268);
+	--context-segment-2: oklch(0.72 0.12 215);
+	--context-segment-3: oklch(0.72 0.12 165);
+	--context-segment-4: oklch(0.72 0.12 95);
+	--context-segment-5: oklch(0.72 0.12 25);
+	/* 设置侧栏入口的彩色图标底：等亮度、等饱和，只靠色相区分，
+	   深浅主题共用（亮度卡在 0.6 附近，才能端稳白前景的图标）。 */
+	--settings-icon-1: oklch(0.62 0.17 268);
+	--settings-icon-2: oklch(0.63 0.15 232);
+	--settings-icon-3: oklch(0.62 0.13 205);
+	--settings-icon-4: oklch(0.62 0.15 160);
+	--settings-icon-5: oklch(0.62 0.15 135);
+	--settings-icon-6: oklch(0.66 0.16 80);
+	--settings-icon-7: oklch(0.64 0.18 45);
+	--settings-icon-8: oklch(0.62 0.19 350);
+
+
+	/* Windows 上前面的 macOS 字体都不存在：不显式写 Segoe UI / 微软雅黑 UI 的话会退回通用 sans-serif，
+	   Electron 没有中文版 Chrome 的地区默认字体，中英文可能落到发虚的字体上。 */
+	--font-sans: -apple-system, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI",
+		"Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+	--font-serif: Georgia, serif;
+	--font-mono: "SF Mono", "Fira Code", monospace;
+	--radius: 0.5rem;
+
+	--shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
+	--shadow-xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
+	--shadow-sm: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
+		0px 1px 2px -1px hsl(0 0% 0% / 0.18);
+	--shadow: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
+		0px 1px 2px -1px hsl(0 0% 0% / 0.18);
+	--shadow-md: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
+		0px 2px 4px -1px hsl(0 0% 0% / 0.18);
+	--shadow-lg: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
+		0px 4px 6px -1px hsl(0 0% 0% / 0.18);
+	--shadow-xl: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
+		0px 8px 10px -1px hsl(0 0% 0% / 0.18);
+	--shadow-2xl: 0px 1px 2px 0px hsl(0 0% 0% / 0.45);
+
+	--tool-call-shimmer-base: color-mix(
+		in srgb,
+		var(--muted-foreground) 85%,
+		var(--foreground)
+	);
+	--tool-call-shimmer-peak: color-mix(
+		in srgb,
+		var(--foreground) 72%,
+		var(--primary)
+	);
+
+	/* 终端 ANSI 16 色。终端语义色不能复用 UI 的 token（前景/主色只有几档），
+	   但同样必须是 token 而不是散落在组件里的字面量：xterm 只吃具体色值，
+	   由 `terminal-theme.ts` 把这些变量解析后喂给它。 */
+	--term-black: rgb(45, 48, 58);
+	--term-red: rgb(237, 118, 118);
+	--term-green: rgb(129, 199, 132);
+	--term-yellow: rgb(229, 192, 123);
+	--term-blue: rgb(122, 162, 247);
+	--term-magenta: rgb(187, 154, 247);
+	--term-cyan: rgb(125, 207, 255);
+	--term-white: rgb(192, 197, 209);
+	--term-bright-black: rgb(90, 95, 110);
+	--term-bright-red: rgb(247, 145, 145);
+	--term-bright-green: rgb(158, 216, 161);
+	--term-bright-yellow: rgb(239, 210, 150);
+	--term-bright-blue: rgb(151, 184, 255);
+	--term-bright-magenta: rgb(205, 180, 250);
+	--term-bright-cyan: rgb(160, 223, 255);
+	--term-bright-white: rgb(230, 234, 243);
+}
+
+
+/* ─── Light mode ─── */
+[data-mode="light"] {
+	color-scheme: light;
+
+	--background: rgb(255, 255, 255);
+	--foreground: rgb(0, 0, 0);
+	--card: rgb(250, 250, 250);
+	--card-foreground: rgb(0, 0, 0);
+	--popover: rgb(255, 255, 255);
+	--popover-foreground: rgb(0, 0, 0);
+	--primary: rgb(79, 70, 229);
+	--primary-foreground: rgb(255, 255, 255);
+	--secondary: rgb(235, 235, 235);
+	--secondary-foreground: rgb(0, 0, 0);
+	--muted: rgb(242, 242, 242);
+	--muted-foreground: rgb(82, 82, 82);
+	--panel: rgb(250, 250, 250);
+	--accent: rgb(226, 232, 248);
+	--accent-foreground: rgb(0, 0, 0);
+	--destructive: rgb(229, 75, 79);
+	--destructive-foreground: rgb(255, 255, 255);
+	--border: rgb(230, 230, 230);
+	--input: rgb(230, 230, 230);
+	--input-bar-bg: rgb(255, 255, 255);
+	--ring: rgb(79, 70, 229);
+	--chart-1: rgb(255, 174, 4);
+	--chart-2: rgb(45, 98, 239);
+	--chart-3: rgb(164, 164, 164);
+	--chart-4: rgb(228, 228, 228);
+	--chart-5: rgb(116, 116, 116);
+	--context-segment-1: oklch(0.62 0.14 268);
+	--context-segment-2: oklch(0.62 0.14 215);
+	--context-segment-3: oklch(0.62 0.14 165);
+	--context-segment-4: oklch(0.62 0.14 95);
+	--context-segment-5: oklch(0.62 0.14 25);
+
+	--shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
+	--shadow-xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
+	--shadow-sm: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
+		0px 1px 2px -1px hsl(0 0% 0% / 0.18);
+	--shadow: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
+		0px 1px 2px -1px hsl(0 0% 0% / 0.18);
+	--shadow-md: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
+		0px 2px 4px -1px hsl(0 0% 0% / 0.18);
+	--shadow-lg: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
+		0px 4px 6px -1px hsl(0 0% 0% / 0.18);
+	--shadow-xl: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
+		0px 8px 10px -1px hsl(0 0% 0% / 0.18);
+	--shadow-2xl: 0px 1px 2px 0px hsl(0 0% 0% / 0.45);
+
+	--tool-call-shimmer-base: color-mix(
+		in srgb,
+		var(--muted-foreground) 85%,
+		var(--foreground)
+	);
+	--tool-call-shimmer-peak: color-mix(
+		in srgb,
+		var(--foreground) 72%,
+		var(--primary)
+	);
+
+	/* 终端 ANSI 16 色（浅色）：整体压暗以保证白底上的对比度。 */
+	--term-black: rgb(60, 64, 76);
+	--term-red: rgb(193, 60, 60);
+	--term-green: rgb(45, 138, 62);
+	--term-yellow: rgb(158, 118, 20);
+	--term-blue: rgb(38, 96, 204);
+	--term-magenta: rgb(130, 78, 196);
+	--term-cyan: rgb(23, 130, 176);
+	--term-white: rgb(110, 116, 130);
+	--term-bright-black: rgb(130, 136, 150);
+	--term-bright-red: rgb(214, 84, 84);
+	--term-bright-green: rgb(58, 158, 76);
+	--term-bright-yellow: rgb(178, 138, 32);
+	--term-bright-blue: rgb(58, 116, 224);
+	--term-bright-magenta: rgb(150, 98, 216);
+	--term-bright-cyan: rgb(30, 150, 200);
+	--term-bright-white: rgb(40, 44, 54);
+}
+
+@theme inline {
+	--font-sans: var(--font-sans);
+	--font-mono: var(--font-mono);
+	--font-serif: var(--font-serif);
+
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) + 4px);
+
+	--shadow-2xs: var(--shadow-2xs);
+	--shadow-xs: var(--shadow-xs);
+	--shadow-sm: var(--shadow-sm);
+	--shadow: var(--shadow);
+	--shadow-md: var(--shadow-md);
+	--shadow-lg: var(--shadow-lg);
+	--shadow-xl: var(--shadow-xl);
+	--shadow-2xl: var(--shadow-2xl);
+}

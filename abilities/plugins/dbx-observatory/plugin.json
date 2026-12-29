@@ -1,0 +1,137 @@
+{
+  "id": "dbx-observatory",
+  "name": "%plugin.name%",
+  "version": "0.1.0",
+  "pluginApiVersion": "^2.23.0",
+  "entry": "dist/mf-manifest.json",
+  "moduleFederation": {
+    "remoteName": "dbx_observatory",
+    "expose": "./plugin"
+  },
+  "styles": [
+    "dist/style.css"
+  ],
+  "permissions": [
+    "ui.slot.workspace-view",
+    "notifications.system",
+    "agent.tools.register",
+    "agent.toolHandler.execute",
+    "agent.skills.control"
+  ],
+  "agent": {
+    "skillPaths": [
+      "agent/skills/dbx-observatory"
+    ],
+    "skillPresentation": {
+      "defaultVisibility": "visible",
+      "surfaces": {
+        "commandPalette": "visible",
+        "skillPicker": "visible",
+        "pluginDetail": "visible"
+      },
+      "skills": {
+        "dbx-observatory": {
+          "displayName": "%skill.main.name%",
+          "displayDescription": "%skill.main.description%"
+        }
+      }
+    }
+  },
+  "providers": {
+    "services": [
+      {
+        "id": "dbx",
+        "runtime": {
+          "kind": "host-node",
+          "version": "0.1.0",
+          "entry": "dbx-service.cjs",
+          "platforms": {
+            "win32-x64": {
+              "executable": "dbx-service.cjs",
+              "artifacts": [
+                {
+                  "sha256": "b507a287797a04680754e240cdcec133d9424b288f39fd5877d2a521aadf725f",
+                  "archive": "file",
+                  "destination": "dbx-service.cjs"
+                }
+              ]
+            },
+            "win32-arm64": {
+              "executable": "dbx-service.cjs",
+              "artifacts": [
+                {
+                  "sha256": "b507a287797a04680754e240cdcec133d9424b288f39fd5877d2a521aadf725f",
+                  "archive": "file",
+                  "destination": "dbx-service.cjs"
+                }
+              ]
+            },
+            "darwin-x64": {
+              "executable": "dbx-service.cjs",
+              "artifacts": [
+                {
+                  "sha256": "b507a287797a04680754e240cdcec133d9424b288f39fd5877d2a521aadf725f",
+                  "archive": "file",
+                  "destination": "dbx-service.cjs"
+                }
+              ]
+            },
+            "darwin-arm64": {
+              "executable": "dbx-service.cjs",
+              "artifacts": [
+                {
+                  "sha256": "b507a287797a04680754e240cdcec133d9424b288f39fd5877d2a521aadf725f",
+                  "archive": "file",
+                  "destination": "dbx-service.cjs"
+                }
+              ]
+            },
+            "linux-x64": {
+              "executable": "dbx-service.cjs",
+              "artifacts": [
+                {
+                  "sha256": "b507a287797a04680754e240cdcec133d9424b288f39fd5877d2a521aadf725f",
+                  "archive": "file",
+                  "destination": "dbx-service.cjs"
+                }
+              ]
+            },
+            "linux-arm64": {
+              "executable": "dbx-service.cjs",
+              "artifacts": [
+                {
+                  "sha256": "b507a287797a04680754e240cdcec133d9424b288f39fd5877d2a521aadf725f",
+                  "archive": "file",
+                  "destination": "dbx-service.cjs"
+                }
+              ]
+            }
+          }
+        },
+        "credentials": [
+          {
+            "id": "access",
+            "bytes": 32
+          }
+        ],
+        "process": {
+          "args": [],
+          "env": {
+            "VETTA_SERVICE_PORT": "${VETTA_SERVICE_PORT}",
+            "VETTA_SERVICE_DATA_DIR": "${VETTA_SERVICE_DATA_DIR}",
+            "VETTA_DBX_TOKEN": "${VETTA_SERVICE_SECRET_ACCESS}"
+          }
+        },
+        "health": {
+          "path": "/health",
+          "credentialId": "access",
+          "timeoutMs": 30000
+        }
+      }
+    ]
+  },
+  "description": "%plugin.description%",
+  "author": "Vetta",
+  "icon": "assets/icon.png",
+  "defaultLocale": "en"
+}
