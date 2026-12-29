@@ -327,91 +327,6 @@
     },
     {
       "type": "bundle",
-      "slug": "shimo",
-      "name": "Shimo",
-      "description": "An immersive bilingual reading workspace for books, poetry and study notes in Vetta, with Shimo reading Skills shipped inside the reader plugin.",
-      "version": "1.0.0",
-      "configVersion": 1,
-      "license": "MIT",
-      "author": "Vetta",
-      "category": "Education",
-      "categoryI18n": {
-        "zh": "学习",
-        "en": "Education"
-      },
-      "tags": [
-        "reading",
-        "poetry",
-        "pdf",
-        "pinyin",
-        "notes",
-        "bilingual"
-      ],
-      "detail": {
-        "i18n": {
-          "zh": {
-            "name": "拾墨",
-            "description": "在 Vetta 中沉浸式阅读书籍与诗歌，划选内容即可提问、解析、标注拼音并保存阅读记录。",
-            "tags": [
-              "阅读",
-              "诗歌",
-              "PDF",
-              "拼音",
-              "笔记",
-              "中英文"
-            ]
-          }
-        }
-      },
-      "source": {
-        "path": "abilities/bundles/shimo"
-      },
-      "config": {
-        "members": [
-          {
-            "type": "plugin",
-            "slug": "shimo-reader",
-            "source": {
-              "path": "abilities/plugins/shimo"
-            },
-            "version": "1.0.23",
-            "releases": [
-              {
-                "version": "1.0.23",
-                "minAppVersion": "0.5.59",
-                "pluginApiVersion": "^2.1.0",
-                "permissions": [
-                  "ui.slot.workspace-view",
-                  "ui.slot.activity-tab",
-                  "ui.file-explorer.context-menu",
-                  "agent.skills.control",
-                  "fs.write",
-                  "storage.read",
-                  "storage.write",
-                  "ai.models.list",
-                  "ai.complete",
-                  "ai.ocr.recognize"
-                ],
-                "commands": [],
-                "artifact": {
-                  "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-shimo-reader/shimo-reader-1.0.23.vettapkg",
-                  "sha256": "ea68aa12a89aac3a24f5f17a09392414d6b24ee1c1a846e289991dee7dffcede"
-                }
-              }
-            ]
-          },
-          {
-            "type": "skill",
-            "slug": "pdf",
-            "source": {
-              "path": "abilities/skills/pdf"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "type": "bundle",
       "slug": "cloudflare-developer-platform",
       "name": "Cloudflare Developer Platform",
       "description": "Build, review, deploy and operate Cloudflare projects with official guidance, live documentation and optional account access.",
@@ -792,61 +707,6 @@
           }
         ]
       }
-    },
-    {
-      "type": "plugin",
-      "slug": "vetta-tihu",
-      "name": "Pelican Ride",
-      "description": "A bicycle-riding pelican mini game in the activity panel. Chat with the AI to change its speed, make it jump, ring the bell or switch between day, dusk, night and rain.",
-      "version": "0.3.0",
-      "configVersion": 1,
-      "license": "MIT",
-      "author": "Vetta",
-      "category": "Entertainment",
-      "categoryI18n": {
-        "zh": "娱乐",
-        "en": "Entertainment"
-      },
-      "tags": [
-        "game",
-        "pelican",
-        "animation",
-        "fun"
-      ],
-      "detail": {
-        "i18n": {
-          "zh": {
-            "name": "鹈鹕骑车",
-            "description": "活动面板里骑自行车的鹈鹕小游戏。和 AI 对话即可调速度、让它跳跃、按铃铛，或切换白天、黄昏、天黑与下雨场景。",
-            "tags": [
-              "游戏",
-              "鹈鹕",
-              "动画",
-              "趣味"
-            ]
-          }
-        }
-      },
-      "source": {
-        "path": "abilities/plugins/vetta-tihu"
-      },
-      "releases": [
-        {
-          "version": "0.3.0",
-          "minAppVersion": "0.5.59",
-          "pluginApiVersion": "^2.0.0",
-          "permissions": [
-            "ui.slot.activity-tab",
-            "agent.tools.register",
-            "agent.toolHandler.execute"
-          ],
-          "commands": [],
-          "artifact": {
-            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-vetta-tihu/vetta-tihu-0.3.0.vettapkg",
-            "sha256": "c644aaa57cd3b22b0a71050fefa12862218b9462bdcadd21d7332a2c4f87e5ab"
-          }
-        }
-      ]
     },
     {
       "type": "plugin",
@@ -2241,5 +2101,5 @@
       ]
     }
   ],
-  "marketplaceVersion": "2026.12.29-3"
+  "marketplaceVersion": "2026.12.29-4"
 }
