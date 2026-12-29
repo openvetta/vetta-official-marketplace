@@ -88,7 +88,7 @@ export default definePlugin({
       );
     }
 
-    // Background tasks registered on the host clock (audit every 6h, platform refresh every 12h)
+    // Background tasks registered on the host clock (audit every 6h, platform refresh every 12h unless the user changed it)
     const schedules = registerObservatorySchedules(ctx, store, { workbenchViewId: WORKBENCH_VIEW_ID });
     disposables.push({ dispose: () => schedules.dispose() });
 

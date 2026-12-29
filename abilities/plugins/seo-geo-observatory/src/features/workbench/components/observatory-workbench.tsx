@@ -9,6 +9,7 @@ import {
 import { SegmentedControl } from "@vetta-org/theme-ui/plugin-ui";
 import { Button } from "@vetta-org/ui";
 import type { ObservatoryStore } from "../../../domain/observatory-store";
+import type { ScheduleTaskKey } from "../../../domain/schedule-settings";
 import type {
   AuditFinding,
   BaiduConsoleSnapshot,
@@ -48,12 +49,13 @@ import { CrawlerRadarWorkspace } from "../../crawler-radar/components/crawler-ra
 import { DiscoverabilityWorkspace } from "../../discoverability/components/discoverability-workspace";
 import { GeoVisibilityLab } from "../../geo-lab/components/geo-visibility-lab";
 import { OverviewDashboard } from "../../overview/components/overview-dashboard";
+import { SchedulesWorkspace } from "../../schedules/components/schedules-workspace";
 import { SearchPushWorkspace } from "../../search-push/components/search-push-workspace";
 import { useObservatoryStore } from "../hooks/use-observatory-store";
 import { AddSiteDialog, type EditorDialogState } from "./add-site-dialog";
 import { SiteSwitcherMenu } from "./site-switcher-menu";
 
-const WORKBENCH_TABS = ["overview", "audit", "searchPush", "crawlerRadar", "geoLab", "discoverability", "connections"] as const;
+const WORKBENCH_TABS = ["overview", "audit", "searchPush", "crawlerRadar", "geoLab", "discoverability", "connections", "schedules"] as const;
 type WorkbenchTab = (typeof WORKBENCH_TABS)[number];
 
 function isWorkbenchTab(value: string | undefined): value is WorkbenchTab {
@@ -190,12 +192,23 @@ export function ObservatoryWorkbench({ ctx, store, schedules, params, viewId }: 
     }
   };
 
+  const handleRunSchedule = async (key: ScheduleTaskKey) => {
+    if (!schedules) return;
+    try {
+      if (!(await schedules.runNow(key))) {
+        ctx.ui.notify({ message: t("overview.refreshInProgress"), variant: "info" });
+      }
+    } catch (error) {
+      ctx.ui.notify({ message: t(key === "audit" ? "errors.auditFailed" : "errors.refreshFailed"), error });
+    }
+  };
+
   const handleRefreshAll = async () => {
     if (!activeSite) return;
     setBusyRefresh(true);
     try {
-      if (schedules?.refresh) {
-        const started = await schedules.runRefreshNow();
+      if (schedules?.available) {
+        const started = await schedules.runNow("refresh");
         if (!started) {
           ctx.ui.notify({ message: t("overview.refreshInProgress"), variant: "info" });
         }
@@ -468,6 +481,7 @@ export function ObservatoryWorkbench({ ctx, store, schedules, params, viewId }: 
               { key: "geoLab", label: t("tabs.geoLab") },
               { key: "discoverability", label: t("tabs.discoverability") },
               { key: "connections", label: t("tabs.connections") },
+              { key: "schedules", label: t("tabs.schedules") },
             ]}
           />
           {activeSite ? (
@@ -479,7 +493,23 @@ export function ObservatoryWorkbench({ ctx, store, schedules, params, viewId }: 
         </div>
 
         <div className="min-h-[50vh]">
-          {!activeSite && tab !== "geoLab" && tab !== "discoverability" ? (
+          {tab === "schedules" ? (
+            schedules?.available ? (
+              <SchedulesWorkspace
+                schedules={schedules}
+                settings={state.scheduleSettings}
+                siteCount={state.sites.length}
+                onChange={(key, setting) => void store.updateScheduleSetting(key, setting)}
+                onRunNow={(key) => void handleRunSchedule(key)}
+              />
+            ) : (
+              <EmptyStatePanel
+                iconClass="icon-[solar--clock-circle-linear]"
+                title={t("schedule.unavailableTitle")}
+                description={t("schedule.unavailableDesc")}
+              />
+            )
+          ) : !activeSite && tab !== "geoLab" && tab !== "discoverability" ? (
             <EmptyStatePanel
               iconClass="icon-[solar--radar-2-linear]"
               title={t("wizard.emptyTitle")}

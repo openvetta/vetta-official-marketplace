@@ -19,6 +19,7 @@ import type {
   SiteProfile,
 } from "./observatory-types";
 import type { DiscoverableEntity } from "./discoverability-types";
+import type { ScheduleSetting, ScheduleTaskKey } from "./schedule-settings";
 
 export const STATE_FILE = "observatory-state.json";
 const MAX_AUDITS_PER_SITE = 25;
@@ -230,6 +231,13 @@ export class ObservatoryStore {
     this.state = updater(this.state);
     this.emit();
     return this.schedulePersist();
+  }
+
+  async updateScheduleSetting(key: ScheduleTaskKey, setting: ScheduleSetting): Promise<void> {
+    await this.update((prev) => ({
+      ...prev,
+      scheduleSettings: { ...prev.scheduleSettings, [key]: setting },
+    }));
   }
 
   getActiveSite(): SiteProfile | null {

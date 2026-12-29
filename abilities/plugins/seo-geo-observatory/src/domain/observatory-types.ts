@@ -1,4 +1,5 @@
 import type { DiscoverableEntity } from "./discoverability-types";
+import type { ScheduleSettings } from "./schedule-settings";
 
 export type Severity = "blocker" | "major" | "minor";
 export type FindingStatus = "pass" | "warn" | "fail" | "info" | "skipped";
@@ -511,4 +512,6 @@ export interface ObservatoryPersistedState {
   dismissedAlertIds: string[];
   /** Saved DiscoverableEntity records (agents, skills, MCPs, custom entities). */
   entities: DiscoverableEntity[];
+  /** User timing for the background tasks; a missing entry uses the default. */
+  scheduleSettings: ScheduleSettings;
 }

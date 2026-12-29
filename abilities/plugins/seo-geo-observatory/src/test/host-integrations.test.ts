@@ -476,7 +476,7 @@ describe("Scheduled background sweeps and system notifications", () => {
       return {
         runNow,
         cancel: vi.fn(),
-        getStatus: vi.fn(),
+        getStatus: vi.fn(async () => ({ id: task.id })),
         onDidChange: vi.fn(() => ({ dispose: () => undefined })),
         dispose: vi.fn(),
       };
@@ -502,7 +502,7 @@ describe("Scheduled background sweeps and system notifications", () => {
     expect(auditTask.every).toEqual({ hours: 6 });
     expect(auditTask.catchUp).toBe("once");
 
-    await schedules.runAuditNow();
+    await schedules.runNow("audit");
     expect(runNow).toHaveBeenCalledTimes(1);
 
     const runContext: PluginScheduleRunContext = {
@@ -521,6 +521,56 @@ describe("Scheduled background sweeps and system notifications", () => {
     expect(systemNotice![0].openView?.params).toMatchObject({ site: site.id, tab: "audit" });
 
     schedules.dispose();
+  });
+
+  it("applies saved timing after load and re-registers only the task whose timing changed", async () => {
+    const live = new Map<string, PluginScheduleTask>();
+    const register = vi.fn((task: PluginScheduleTask) => {
+      if (live.has(task.id)) throw new Error(`Schedule already registered: ${task.id}`);
+      live.set(task.id, task);
+      return {
+        runNow: vi.fn(async () => true),
+        cancel: vi.fn(),
+        getStatus: vi.fn(async () => ({ id: task.id, disabled: false })),
+        onDidChange: vi.fn(() => ({ dispose: () => undefined })),
+        dispose: () => live.delete(task.id),
+      };
+    });
+    const saved = {
+      schemaVersion: 1,
+      scheduleSettings: {
+        audit: { enabled: false, timing: { kind: "every", hours: 6 } },
+        refresh: { enabled: true, timing: { kind: "every", hours: "broken" } },
+      },
+    };
+    const ctx = createBaseCtx({
+      schedule: { register },
+      storage: {
+        readFile: vi.fn(async () => JSON.stringify(saved)),
+        writeFile: vi.fn(async (p: string) => ({ revision: "1", changedPaths: [p] })),
+      },
+    });
+    const store = new ObservatoryStore(ctx);
+    const schedules = registerObservatorySchedules(ctx, store, { workbenchViewId: "observatory" });
+    await store.ensureLoaded();
+
+    // Turned off: still registered for runNow(), but without a trigger. The unreadable entry uses its default.
+    expect(live.get("observatory-audit")).not.toHaveProperty("every");
+    expect(live.get("observatory-audit")).not.toHaveProperty("cron");
+    expect(live.get("observatory-refresh")?.every).toEqual({ hours: 12 });
+
+    register.mockClear();
+    await store.updateScheduleSetting("audit", { enabled: true, timing: { kind: "daily", time: "08:05" } });
+    expect(register).toHaveBeenCalledTimes(1);
+    expect(live.get("observatory-audit")?.cron).toBe("5 8 * * *");
+
+    await store.addSite({ url: "https://acme.dev" });
+    expect(register).toHaveBeenCalledTimes(1);
+
+    schedules.dispose();
+    expect(live.size).toBe(0);
+    await store.updateScheduleSetting("audit", { enabled: true, timing: { kind: "every", hours: 1 } });
+    expect(register).toHaveBeenCalledTimes(1);
   });
 
   it("sweeps sites directly when the host has no scheduler", async () => {

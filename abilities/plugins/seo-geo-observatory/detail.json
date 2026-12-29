@@ -71,7 +71,7 @@
         },
         {
           "title": "Let background audits keep watch",
-          "description": "Every 6 hours the plugin re-audits your sites and every 12 hours refreshes connected platform data. New alerts raise a system notification that opens the exact site and tab."
+          "description": "While Vetta is running, the plugin re-audits your sites every 6 hours and refreshes connected platform data every 12 hours. Change the frequency, pick a daily time or turn either one off in the Background tasks tab. New alerts raise a system notification that opens the exact site and tab."
         },
         {
           "title": "Ask the Agent to fix and re-verify",
