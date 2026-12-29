@@ -2,11 +2,7 @@
 
 Official ability marketplace for the Vetta desktop application's GitHub ability source.
 
-The catalog includes document skills, Notion, Cloudflare, Xiaohongshu, X API and
-[Zhihu Research](abilities/bundles/zhihu-research/README.md). Zhihu Research combines a research
-guide with a separately installable search connection, using `klarkxy/zhihu-search` without
-modifying its Python implementation. Its MCP requires uv on PATH and a Zhihu Access Secret;
-Vetta collects the secret during installation. This is not a zero-runtime-dependency integration.
+The catalog includes document skills, Notion and Cloudflare.
 
 The Feishu ability is a CLI Provider plugin. Enabling it asks Desktop to probe and, when needed,
 install the official `@larksuite/cli`; its detail-page slot shows the real lifecycle and turns the
@@ -123,15 +119,12 @@ Use a fresh output directory for each build (`--output DIR`). For incremental bu
 Detail pages explain the outcome, show a conversation example and describe a short Vetta workflow.
 Keep command lines and integration internals in linked technical notes, not in the primary detail
 page. Disclose real prerequisites, credential requirements and important limits before the user
-starts; do not promise automatic setup the client does not provide. The bilingual Zhihu detail
+starts; do not promise automatic setup the client does not provide. The bilingual Cloudflare detail
 files demonstrate this separation, with content regression tests for the user-facing contract.
 
 ## Third-party licenses
 
-The root license does not replace third-party package licenses. The adapted Zhihu guide retains
-the upstream [SATA 2.0 license](abilities/skills/zhihu-search/LICENSE) and
-[provenance](abilities/skills/zhihu-search/upstream.json). Review its star/thank-author condition
-before redistribution. Thanks to Klarkxy; this repository does not act on a user's GitHub account.
+The root license does not replace third-party package licenses.
 
 The Cloudflare skills retain the upstream Apache-2.0 license and record their exact source paths and
 pinned revision in package-level `upstream.json` files, beginning with

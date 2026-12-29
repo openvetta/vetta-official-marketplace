@@ -21,8 +21,8 @@ abilities/plugins/<slug>/
 │   ├── runtime-contract.ts             # 宿主能力的最小类型边界
 │   ├── runtime.ts                      # 受管服务生命周期适配
 │   ├── domain/                         # 领域模型、协议解析和持久化
-│   │   ├── xiaohongshu-accounts.ts
-│   │   └── xiaohongshu-accounts.test.ts
+│   │   ├── account-state.ts
+│   │   └── account-state.test.ts
 │   ├── tools/                          # ctx.agent.registerTool 注册的 Agent 工具
 │   │   ├── register-tools.ts           # 统一装配并返回 Disposable 清理句柄
 │   │   └── <tool-name>.ts              # 一个 Agent 工具及其参数/handler
@@ -37,7 +37,7 @@ abilities/plugins/<slug>/
 │   │   │   ├── account-avatar.tsx
 │   │   │   ├── modal-dialog.tsx
 │   │   │   ├── status-line.tsx
-│   │   │   └── xhs-logo.tsx
+│   │   │   └── account-logo.tsx
 │   │   ├── state/                      # 跨功能状态类型和状态映射
 │   │   │   └── status.ts
 │   │   ├── styles/                     # Tailwind class 组合和设计令牌
@@ -64,7 +64,7 @@ abilities/plugins/<slug>/
 
 - `plugin.json` 声明插件身份、权限、MCP 绑定和受管服务；第三方协议路径仍属于插件源码，不放入宿主。
 - `runtime.ts` 只处理服务安装、启动、停止、健康状态和宿主服务 API 适配。
-- `runtime-contract.ts` 只描述宿主桥接的最小类型，不把小红书等具体业务协议写进宿主 SDK。
+- `runtime-contract.ts` 只描述宿主桥接的最小类型，不把具体业务协议写进宿主 SDK。
 - `domain/` 负责外部响应收窄、持久化 schema、账号/会话状态转换和领域错误。Cookie、Token 等敏感数据只能通过 secrets 或服务数据目录保存，不写入日志。
 - `tools/` 专门放通过 `ctx.agent.registerTool()` 注册给 Agent 的工具。每个工具声明稳定的 `id`、描述、参数 schema、`scope_use` 和 handler；`register-tools.ts` 负责统一注册并在插件停用时释放句柄。二维码渲染、请求解码等普通实现不属于该目录，应放在所属 feature 的 `services/`。
 - `features/<feature>/hooks` 负责异步状态机和副作用，`components` 负责可见状态、交互和可访问语义。组件文件不应同时承担完整的异步状态机；当流程变长时先抽 hook。
@@ -80,13 +80,13 @@ abilities/plugins/<slug>/
 features/
 ├── account-connection/
 │   ├── components/
-│   │   ├── xhs-setup-slot.tsx          # 详情页插槽
+│   │   ├── accounts-setup-slot.tsx          # 详情页插槽
 │   │   └── qr-login-dialog.tsx         # 扫码登录弹窗
 │   └── services/
 │       └── qr-code.ts                  # 登录 feature 的普通服务适配
 └── account-management/
     ├── components/
-    │   ├── xhs-accounts-view.tsx       # 账号工作区
+    │   ├── accounts-view.tsx       # 账号工作区
     │   ├── account-card-item.tsx       # 单个账号卡片
     │   ├── delete-account-dialog.tsx   # 删除确认弹窗
     │   └── rename-account-dialog.tsx   # 备注编辑弹窗
@@ -97,7 +97,7 @@ shared/components/
 ├── account-avatar.tsx
 ├── modal-dialog.tsx
 ├── status-line.tsx
-└── xhs-logo.tsx
+└── account-logo.tsx
 
 tools/                                  # 只有确实注册 Agent 工具时才创建
 ├── register-tools.ts

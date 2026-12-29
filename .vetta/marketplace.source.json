@@ -411,73 +411,6 @@
       }
     },
     {
-      "type": "plugin",
-      "slug": "xiaohongshu",
-      "name": "Xiaohongshu Accounts",
-      "description": "Manage multiple Xiaohongshu accounts and run built-in MCP tasks concurrently through the account selected for each task.",
-      "version": "1.1.22",
-      "configVersion": 1,
-      "license": "Apache-2.0",
-      "author": "Vetta / xpzouying",
-      "category": "Social",
-      "categoryI18n": {
-        "zh": "社交",
-        "en": "Social"
-      },
-      "tags": [
-        "xiaohongshu",
-        "rednote",
-        "social",
-        "content",
-        "automation"
-      ],
-      "detail": {
-        "i18n": {
-          "zh": {
-            "name": "小红书账号",
-            "description": "在 Vetta 中管理多个小红书账号，Agent 可自动选择账号并同时执行内置 MCP 任务。"
-          }
-        }
-      },
-      "source": {
-        "path": "abilities/plugins/xiaohongshu"
-      },
-      "minAppVersion": "0.5.59"
-    },
-    {
-      "type": "mcp",
-      "slug": "x-api-mcp",
-      "name": "X API",
-      "description": "Search X posts, users, trends and news through the official hosted X API MCP server.",
-      "version": "1.0.0",
-      "configVersion": 1,
-      "author": "X Developer Platform",
-      "category": "Social",
-      "categoryI18n": {
-        "zh": "社交",
-        "en": "Social"
-      },
-      "tags": [
-        "x",
-        "twitter",
-        "social",
-        "search",
-        "news",
-        "api"
-      ],
-      "detail": {
-        "i18n": {
-          "zh": {
-            "name": "X API",
-            "description": "通过官方托管的 X API MCP 服务搜索帖子、用户、趋势和新闻。"
-          }
-        }
-      },
-      "source": {
-        "path": "abilities/mcp/x-api-mcp"
-      }
-    },
-    {
       "type": "mcp",
       "slug": "deed-page",
       "name": "deed.page",
@@ -514,61 +447,6 @@
       },
       "source": {
         "path": "abilities/mcp/deed-page"
-      }
-    },
-    {
-      "type": "bundle",
-      "slug": "zhihu-research",
-      "name": "Zhihu Research",
-      "description": "Ask Vetta to research Zhihu experiences and current discussions, compare viewpoints and return source links.",
-      "version": "1.0.0",
-      "configVersion": 1,
-      "author": "Vetta / Klarkxy",
-      "category": "Social",
-      "categoryI18n": {
-        "zh": "社交",
-        "en": "Social"
-      },
-      "tags": [
-        "zhihu",
-        "research",
-        "search",
-        "chinese-community"
-      ],
-      "detail": {
-        "i18n": {
-          "zh": {
-            "name": "知乎调研",
-            "description": "让 Vetta 帮你调研知乎口碑与热点讨论，整理不同观点，并附上可核查的来源链接。",
-            "tags": [
-              "知乎",
-              "调研",
-              "搜索",
-              "中文社区"
-            ]
-          }
-        }
-      },
-      "source": {
-        "path": "abilities/bundles/zhihu-research"
-      },
-      "config": {
-        "members": [
-          {
-            "type": "skill",
-            "slug": "zhihu-search",
-            "source": {
-              "path": "abilities/skills/zhihu-search"
-            }
-          },
-          {
-            "type": "mcp",
-            "slug": "zhihu-search-mcp",
-            "source": {
-              "path": "abilities/mcp/zhihu-search-mcp"
-            }
-          }
-        ]
       }
     },
     {
