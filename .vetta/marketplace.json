@@ -2070,7 +2070,7 @@
       "slug": "seo-geo-observatory",
       "name": "SEO & GEO Observatory",
       "description": "Multi-brand, multi-site SEO & GEO observatory: zero-config deterministic audits, background scheduled checks, Google/GSC OAuth, Bing, Baidu and Cloudflare telemetry, URL push center, AI visibility probes, entity discoverability and verified Agent fix handoff.",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "configVersion": 1,
       "license": "MIT",
       "author": "Vetta",
@@ -2196,9 +2196,50 @@
             "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-seo-geo-observatory/seo-geo-observatory-0.1.1.vettapkg",
             "sha256": "0f3ba7d03bd418503cb79e40301e3e2e02fc6c83485db43e04b0f089892e372a"
           }
+        },
+        {
+          "version": "0.1.2",
+          "minAppVersion": "0.6.75",
+          "pluginApiVersion": "^2.23.0",
+          "permissions": [
+            "ui.slot.workspace-view",
+            "ui.slot.activity-tab",
+            "ui.slot.ability-detail",
+            "ui.file-explorer.context-menu",
+            "workspace.read",
+            "projects.read",
+            "abilities.read",
+            "connections.manage",
+            "schedule.register",
+            "notifications.system",
+            "agent.tools.register",
+            "agent.toolHandler.execute",
+            "agent.skills.control",
+            "agent.session.read",
+            "agent.session.write",
+            "storage.read",
+            "storage.write",
+            "secrets.read",
+            "secrets.write",
+            "network.fetch",
+            "ai.models.list",
+            "ai.complete",
+            "fs.read",
+            "agent.command.run",
+            "shell.openExternal"
+          ],
+          "commands": [
+            "gcloud",
+            "curl",
+            "npx"
+          ],
+          "artifact": {
+            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-seo-geo-observatory/seo-geo-observatory-0.1.2.vettapkg",
+            "sha256": "4f3f9abf65e0890f709c0f34594e4f87981d1d5c6468793d24dba18894403320"
+          }
         }
       ]
     }
   ],
-  "marketplaceVersion": "2026.12.29-2"
+  "marketplaceVersion": "2026.12.29-3"
 }
