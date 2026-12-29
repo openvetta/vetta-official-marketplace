@@ -1,0 +1,59 @@
+{
+  "id": "google-drive",
+  "name": "%plugin.name%",
+  "version": "0.1.0",
+  "pluginApiVersion": "^2.23.0",
+  "entry": "dist/mf-manifest.json",
+  "moduleFederation": {
+    "remoteName": "google_drive",
+    "expose": "./plugin"
+  },
+  "styles": [
+    "dist/style.css"
+  ],
+  "permissions": [
+    "agent.tools.register",
+    "agent.toolHandler.execute",
+    "connections.manage",
+    "fs.read",
+    "fs.write",
+    "network.fetch",
+    "shell.openExternal",
+    "ui.slot.workspace-view"
+  ],
+  "providers": {
+    "oauth": [
+      {
+        "id": "google",
+        "label": "Google Drive",
+        "authorizationUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+        "tokenUrl": "https://oauth2.googleapis.com/token",
+        "revocationUrl": "https://oauth2.googleapis.com/revoke",
+        "scopes": [
+          "https://www.googleapis.com/auth/drive.readonly",
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        "extraParams": {
+          "access_type": "offline",
+          "prompt": "consent"
+        }
+      }
+    ]
+  },
+  "network": {
+    "allowedHosts": [
+      "www.googleapis.com",
+      "sheets.googleapis.com",
+      "*.googleusercontent.com"
+    ]
+  },
+  "guidingWords": [
+    "%guidingWords.summarize%",
+    "%guidingWords.sheet%",
+    "%guidingWords.save%"
+  ],
+  "description": "%plugin.description%",
+  "author": "Vetta",
+  "icon": "assets/icon.png",
+  "defaultLocale": "en"
+}

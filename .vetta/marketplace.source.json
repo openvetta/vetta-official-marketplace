@@ -1191,6 +1191,48 @@
         "path": "abilities/plugins/seo-geo-observatory"
       },
       "minAppVersion": "0.6.75"
+    },
+    {
+      "type": "plugin",
+      "slug": "google-drive",
+      "name": "Google Drive",
+      "description": "Search and read your Google Drive in conversation, and save new documents and sheets there. Uses your own Google credentials.",
+      "version": "0.1.0",
+      "configVersion": 1,
+      "license": "MIT",
+      "author": "Vetta",
+      "category": "Productivity",
+      "categoryI18n": {
+        "zh": "效率",
+        "en": "Productivity"
+      },
+      "tags": [
+        "google-drive",
+        "google-docs",
+        "google-sheets",
+        "documents",
+        "cloud-storage"
+      ],
+      "detail": {
+        "i18n": {
+          "zh": {
+            "name": "Google Drive",
+            "description": "在对话里搜索、读取你的 Google Drive，并把内容存成新的文档或表格。使用你自己的 Google 凭据。",
+            "tags": [
+              "谷歌硬盘",
+              "云端硬盘",
+              "Google 文档",
+              "Google 表格",
+              "文档",
+              "网盘"
+            ]
+          }
+        }
+      },
+      "source": {
+        "path": "abilities/plugins/google-drive"
+      },
+      "minAppVersion": "0.6.75"
     }
   ]
 }
