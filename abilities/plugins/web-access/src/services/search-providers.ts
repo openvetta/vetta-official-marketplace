@@ -12,6 +12,7 @@ import { deepseekSearch } from "./deepseek-client";
 import { exaMcpSearch } from "./exa-mcp-client";
 import { keenableSearch } from "./keenable-client";
 import { expectOk, parseBody, type NetworkRequest } from "./network";
+import { clearCooldown, cooldownReason, startCooldown } from "./provider-cooldown";
 
 export interface SearchDependencies {
   call: NetworkRequest;
@@ -173,7 +174,8 @@ async function runProvider(
 }
 
 /**
- * Auto order: the user's own instances and keys first, the keyless endpoint last.
+ * Auto order: the user's own instances and keys first, then the keyless endpoints.
+ * Keenable logs queries, so without a key it comes after everything else.
  * A provider that answers with nothing is not an answer — the chain keeps going,
  * which is what makes a misconfigured key recoverable without user action.
  */
@@ -184,43 +186,95 @@ export async function resolveAutoOrder(deps: SearchDependencies): Promise<Search
     const secretKey = PROVIDER_SECRET_KEYS[provider];
     if (secretKey && (await deps.secret(secretKey))?.trim()) order.push(provider);
   }
-  order.push("exa-mcp");
+  const keenableKey = (await deps.secret(KEENABLE_SECRET_KEY))?.trim();
+  order.push(...(keenableKey ? (["keenable", "exa-mcp"] as const) : (["exa-mcp", "keenable"] as const)));
   return order;
 }
 
-export async function searchWeb(deps: SearchDependencies, request: SearchRequest): Promise<SearchOutcome> {
+/** Stays under the tool's own 90 s timeout, so the last provider still gets its turn. */
+const AUTO_BUDGET_MS = 80_000;
+
+/** Caps every request of one attempt so that together they end by `deadline`. */
+function withDeadline(call: NetworkRequest, deadline: number): NetworkRequest {
+  return (request) =>
+    call({ ...request, timeoutMs: Math.max(1_000, Math.min(request.timeoutMs ?? 30_000, deadline - Date.now())) });
+}
+
+async function credentialOf(deps: SearchDependencies, provider: SearchProviderId): Promise<string> {
+  if (provider === "searxng") return deps.settings.searxngUrl.trim();
+  const key = PROVIDER_SECRET_KEYS[provider];
+  return key ? ((await deps.secret(key))?.trim() ?? "") : "";
+}
+
+/**
+ * Walks the automatic order. Providers that failed recently go to the back rather
+ * than out, so they are still tried when nothing else answers.
+ */
+async function searchAuto(deps: SearchDependencies, request: SearchRequest, ignoreCooldowns: boolean): Promise<SearchOutcome> {
+  const candidates = await Promise.all(
+    (await resolveAutoOrder(deps)).map(async (provider) => {
+      const credential = await credentialOf(deps, provider);
+      return { provider, credential, paused: ignoreCooldowns ? undefined : cooldownReason(provider, credential) };
+    })
+  );
+  const order = [...candidates.filter((item) => !item.paused), ...candidates.filter((item) => item.paused)];
+  const skipped: SearchOutcome["skipped"] = [];
+  const deadline = Date.now() + AUTO_BUDGET_MS;
+
+  for (const [index, { provider, credential }] of order.entries()) {
+    const now = Date.now();
+    const attemptDeadline = now + Math.floor((deadline - now) / (order.length - index));
+    try {
+      const { hits, raw } = await runProvider(provider, { ...deps, call: withDeadline(deps.call, attemptDeadline) }, request);
+      clearCooldown(provider);
+      if (hits.length > 0 || raw) {
+        for (const later of order.slice(index + 1)) {
+          if (later.paused) skipped.push({ provider: later.provider, reason: `paused after a recent failure: ${later.paused}` });
+        }
+        return {
+          provider,
+          query: request.query,
+          results: hits.slice(0, request.count),
+          skipped,
+          raw: hits.length > 0 ? undefined : raw
+        };
+      }
+      skipped.push({ provider, reason: "no results" });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      startCooldown(provider, credential, error, reason);
+      skipped.push({ provider, reason });
+    }
+  }
+
+  const detail = skipped.map((item) => `${providerLabel(item.provider)}: ${item.reason}`).join("; ");
+  throw new Error(`No search provider could answer "${request.query}". ${detail}`);
+}
+
+export async function searchWeb(
+  deps: SearchDependencies,
+  request: SearchRequest,
+  options: { ignoreCooldowns?: boolean } = {}
+): Promise<SearchOutcome> {
   const query = request.query.trim();
   if (!query) throw new Error("A search query is required.");
   const count = Math.min(Math.max(1, Math.floor(request.count)), 10);
   const effective: SearchRequest = { ...request, query, count };
 
   const choice = deps.settings.searchProvider;
-  const order = choice === "auto" ? await resolveAutoOrder(deps) : [choice];
-  const skipped: SearchOutcome["skipped"] = [];
+  if (choice === "auto") return searchAuto(deps, effective, options.ignoreCooldowns === true);
 
-  for (const provider of order) {
-    try {
-      const { hits, raw } = await runProvider(provider, deps, effective);
-      if (hits.length > 0 || raw) {
-        return { provider, query, results: hits.slice(0, count), skipped, raw: hits.length > 0 ? undefined : raw };
-      }
-      skipped.push({ provider, reason: "no results" });
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
-      skipped.push({ provider, reason });
-      if (choice !== "auto") throw error;
-    }
-  }
-
-  const detail = skipped.map((item) => `${providerLabel(item.provider)}: ${item.reason}`).join("; ");
-  if (choice !== "auto") {
-    throw new Error(`${providerLabel(choice)} returned no results for "${query}". ${detail}`);
-  }
-  throw new Error(`No search provider could answer "${query}". ${detail || "No provider is configured."}`);
+  const { hits, raw } = await runProvider(choice, deps, effective);
+  clearCooldown(choice);
+  if (hits.length === 0 && !raw) throw new Error(`${providerLabel(choice)} returned no results for "${query}".`);
+  return { provider: choice, query, results: hits.slice(0, count), skipped: [], raw: hits.length > 0 ? undefined : raw };
 }
 
-/** Used by the settings page so a bad key reports the provider's own words. */
+/**
+ * Used by the settings page so a bad key reports the provider's own words. It tries
+ * the normal order even during a cooldown: the user may have just fixed the cause.
+ */
 export async function testSearch(deps: SearchDependencies, query: string): Promise<SearchOutcome> {
-  return searchWeb(deps, { query, count: 3 });
+  return searchWeb(deps, { query, count: 3 }, { ignoreCooldowns: true });
 }
 
