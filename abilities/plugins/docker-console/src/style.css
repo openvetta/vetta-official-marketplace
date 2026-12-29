@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@plugin "@iconify/tailwind4";
+
+/* Follow the host theme switch, not the OS preference. */
+@custom-variant dark (&:is([data-mode="dark"] *));
