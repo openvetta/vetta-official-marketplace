@@ -5,7 +5,7 @@
       "type": "hero",
       "eyebrow": "Appearance",
       "title": "Twelve palettes, one click away",
-      "description": "GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro, Monokai, Gruvbox, High Contrast, Zed and OpenCode, plus a Winter Christmas palette with its own scenery — each with a light and a dark side.",
+      "description": "GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro, Monokai, Gruvbox, High Contrast, Zed and OpenCode, plus a Winter palette with its own scenery and app icon — each with a light and a dark side.",
       "badges": [
         "Twelve palettes",
         "Light and dark",
@@ -20,9 +20,9 @@
     },
     {
       "type": "image",
-      "src": "images/christmas-eve-dark.webp",
-      "alt": "A lit Christmas tree and a cabin in the snow under a full moon",
-      "caption": "Christmas Eve, the new-session background that goes with Winter Christmas. The chat page gets the knitted Christmas Sweater texture; both have light and dark versions."
+      "src": "images/winter-cabin-dark.webp",
+      "alt": "A snow-laden fir and a cabin with lit windows under a full moon",
+      "caption": "Snowy Cabin, the new-session background that goes with Winter. The chat page gets the knitted Winter Sweater texture; both have light and dark versions."
     },
     {
       "type": "feature-grid",
@@ -61,15 +61,15 @@
           "description": "Settings → Appearance → Color theme, next to the built-in themes."
         },
         {
-          "title": "Dress it up for Christmas",
-          "description": "Pick Winter Christmas and the new-session page gets Christmas Eve, the chat page gets the knitted Christmas Sweater texture, and the Snow Globe appears above the composer."
+          "title": "Dress it up for winter",
+          "description": "Pick Winter and the new-session page gets Snowy Cabin, the chat page gets the knitted Winter Sweater texture, the Snow Globe appears above the composer, and the app icon turns into a knitted one with snow on top."
         }
       ]
     },
     {
       "type": "callout",
       "tone": "info",
-      "content": "You can still change the bubble color, either background and the snow globe on their own, and restore the default look in one click. If you were already using one of these palettes before updating, choose Restore default look under Color theme to get its bubble color. When you switch palettes, anything you left alone goes back to your earlier choice."
+      "content": "You can still change the bubble color, either background, the snow globe and the app icon on their own, and restore the default look in one click. If you were already using one of these palettes before updating, choose Restore default look under Color theme to get everything that goes with it now. When you switch palettes, anything you left alone goes back to your earlier choice."
     },
     {
       "type": "links",

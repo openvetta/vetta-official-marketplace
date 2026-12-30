@@ -1,51 +1,30 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>Christmas sweater tile (open with #dark or #light)</title>
+<title>Winter sweater tile (open with #dark or #light)</title>
 <style>html,body{margin:0;background:transparent}canvas{display:block}</style>
 <canvas id="c"></canvas>
 <script>
-// Source of images/christmas-sweater-{dark,light}.webp. Rendered by art/build.mjs.
+// Source of images/winter-sweater-{dark,light}.webp. Rendered by art/build.mjs.
 // A Fair Isle chart: one character is one stitch. Every band repeats within COLS, so the tile is seamless.
 const COLS = 56, SW = 12, SH = 10; // stitch size in image px; the manifest shows it at half size
 const night = location.hash !== "#light";
 const YARN = night
-	? { r: "#4a0f1b", g: "#0f3a29", c: "#b98a80", y: "#a8752c", e: "#1f6d4b", w: "#8f2233", n: "#d8283f" }
-	: { r: "#fbe9e6", g: "#e6f1ea", c: "#d9707a", y: "#dfb262", e: "#7db699", w: "#eaa9a8", n: "#c4142c" };
+	? { r: "#10244a", g: "#0b1830", c: "#8fb2e6", y: "#c9dcf7", e: "#3f74b8", w: "#5f93d6" }
+	: { r: "#e3edfa", g: "#f1f5fb", c: "#7fa6dc", y: "#5b8fd4", e: "#93b6e2", w: "#b3cdee" };
 
-const DEER = [
-	"..........c..c..c..c",
-	"..........c..c..c..c",
-	"...........cc....cc.",
-	"............cc..cc..",
-	".............cccc...",
-	".............ccccc..",
-	".............cccccnn",
-	"............cccccccc",
-	"............ccccc...",
-	"c..........ccccc....",
-	"cc........cccccc....",
-	".cccccccccccwwcc....",
-	".cccccccccccwwcc....",
-	".ccccccccccccccc....",
-	".cccccccccccccc.....",
-	".cccc......cccc.....",
-	".ccc........ccc.....",
-	".c.c........c.c.....",
-	".c.c........c.c.....",
-	".c.c........c.c.....",
-	"cc.cc......cc.cc....",
+const TREE = [ // a fir with snow on its boughs
+	".....y.....", "....yyy....", "....eee....", "...yyeyy...", "...eeeee...", "..yyeeeyy..", "...eeeee...",
+	"..yyeeeyy..", "..eeeeeee..", ".yyeeeeeyy.", "..eeeeeee..", ".yyeeeeeyy.", ".eeeeeeeee.", "yyeeeeeeeyy",
+	".....w.....", ".....w.....",
 ];
-const TREE = [
-	"....y....", "...yyy...", "....e....", "...eee...", "..eeyee..", "...eee...", "..eeeee..",
-	".eyeeeye.", "..eeeee..", ".eeeeeee.", "eeyeeeyee", "....w....", "....w....",
-];
-const HEART = [".ww.ww.", "wwwwwww", "wwwwwww", ".wwwww.", "..www..", "...w..."];
+const FLAKE = ["...c...", ".c.c.c.", "..ccc..", "ccc.ccc", "..ccc..", ".c.c.c.", "...c..."];
+const DIAMOND = ["..w..", ".www.", "wwyww", ".www.", "..w.."];
+const DOT = [".c.", "ccc", ".c."];
 const STAR = Array.from({ length: 17 }, (_, y) => Array.from({ length: 17 }, (_, x) => {
 	const u = Math.abs(x - 8), v = Math.abs(y - 8), m = Math.max(u, v), n = Math.min(u, v);
 	if (m === 0) return "y";
 	return n >= 1 && n < m && n <= 4 && m <= n + 4 ? "c" : ".";
 }).join(""));
-const mirror = (rows) => rows.map((row) => [...row].reverse().join(""));
 
 const chart = [];
 const band = (ground, height, ...stamps) => {
@@ -67,16 +46,16 @@ const border = (ground, a, b, next) => {
 	line((x) => (x % 2 ? next : a));
 	line(() => next);
 };
-band("r", 23, [DEER, 2, 1], [TREE, 24, 9], [mirror(DEER), 35, 1]);
+band("r", 23, [TREE, 3, 4], [FLAKE, 18, 8], [TREE, 31, 4], [FLAKE, 46, 8], [DOT, 15, 2], [DOT, 26, 17], [DOT, 43, 2], [DOT, 54, 17]);
 border("r", "c", "y", "g");
-band("g", 19, [STAR, 1, 1], [HEART, 20, 6], [STAR, 29, 1], [HEART, 48, 6]);
+band("g", 19, [STAR, 1, 1], [DIAMOND, 21, 7], [STAR, 29, 1], [DIAMOND, 49, 7]);
 border("g", "c", "y", "r");
 
 const canvas = document.getElementById("c");
 canvas.width = COLS * SW;
 canvas.height = chart.length * SH;
 const ctx = canvas.getContext("2d");
-ctx.fillStyle = night ? "#22070c" : "#efd6d2";
+ctx.fillStyle = night ? "#060e1f" : "#cfdff3";
 ctx.fillRect(0, 0, canvas.width, canvas.height);
 const leaf = (x, y, side) => { // one leg of the V
 	ctx.beginPath();

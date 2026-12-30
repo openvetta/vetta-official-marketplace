@@ -1,7 +1,7 @@
 {
   "id": "vetta-theme-pack",
   "name": "%plugin.name%",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "pluginApiVersion": "^2.25.0",
   "description": "%plugin.description%",
   "author": "Vetta",
@@ -130,35 +130,36 @@
     },
     {
       "id": "christmas",
-      "label": "%theme.christmas%",
-      "path": "themes/christmas.json",
+      "label": "%theme.winter%",
+      "path": "themes/winter.json",
       "pairing": {
         "newSession": "christmas-eve",
         "chat": "christmas-sweater",
         "ornament": "snow-globe",
         "bubble": {
-          "background": "#b8142c",
+          "background": "#2c62c4",
           "foreground": "#ffffff"
-        }
+        },
+        "appIcon": "winter-knit"
       }
     }
   ],
   "backgrounds": [
     {
       "id": "christmas-eve",
-      "label": "%background.christmasEve%",
+      "label": "%background.winterCabin%",
       "image": {
-        "light": "images/christmas-eve-light.webp",
-        "dark": "images/christmas-eve-dark.webp"
+        "light": "images/winter-cabin-light.webp",
+        "dark": "images/winter-cabin-dark.webp"
       },
       "fit": "cover"
     },
     {
       "id": "christmas-sweater",
-      "label": "%background.christmasSweater%",
+      "label": "%background.winterSweater%",
       "image": {
-        "light": "images/christmas-sweater-light.webp",
-        "dark": "images/christmas-sweater-dark.webp"
+        "light": "images/winter-sweater-light.webp",
+        "dark": "images/winter-sweater-dark.webp"
       },
       "fit": "tile",
       "tileSize": 336,
@@ -172,6 +173,13 @@
       "image": "images/snow-globe.svg",
       "width": 104,
       "overlap": 5
+    }
+  ],
+  "appIcons": [
+    {
+      "id": "winter-knit",
+      "label": "%appIcon.winterKnit%",
+      "image": "icons/winter-knit.png"
     }
   ],
   "icon": "assets/icon.png"
