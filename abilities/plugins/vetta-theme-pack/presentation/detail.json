@@ -4,10 +4,10 @@
     {
       "type": "hero",
       "eyebrow": "Appearance",
-      "title": "Eleven palettes, one click away",
-      "description": "GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro, Monokai, Gruvbox, High Contrast and Zed, plus a Winter Christmas palette with its own scenery — each with a light and a dark side.",
+      "title": "Twelve palettes, one click away",
+      "description": "GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro, Monokai, Gruvbox, High Contrast, Zed and OpenCode, plus a Winter Christmas palette with its own scenery — each with a light and a dark side.",
       "badges": [
-        "Eleven palettes",
+        "Twelve palettes",
         "Light and dark",
         "No setup"
       ]
@@ -15,7 +15,7 @@
     {
       "type": "image",
       "src": "presentation/assets/hero.svg",
-      "alt": "Eleven palettes",
+      "alt": "Twelve palettes",
       "caption": "Pick one in Settings → Appearance → Color theme."
     },
     {
@@ -31,6 +31,11 @@
           "title": "Both sides",
           "description": "Every palette follows your light/dark mode instead of forcing one.",
           "icon": "solar:sun-2-linear"
+        },
+        {
+          "title": "Matching chat bubbles",
+          "description": "Your messages take on the palette's signature color: green for GitHub, slate for Zed.",
+          "icon": "solar:chat-round-line-linear"
         },
         {
           "title": "Fonts and layout untouched",
@@ -64,7 +69,7 @@
     {
       "type": "callout",
       "tone": "info",
-      "content": "You can still change either background and the snow globe on their own, and restore the default look in one click. When you switch palettes, anything you left alone goes back to your earlier choice."
+      "content": "You can still change the bubble color, either background and the snow globe on their own, and restore the default look in one click. If you were already using one of these palettes before updating, choose Restore default look under Color theme to get its bubble color. When you switch palettes, anything you left alone goes back to your earlier choice."
     },
     {
       "type": "links",
