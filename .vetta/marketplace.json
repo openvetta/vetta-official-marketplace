@@ -2073,88 +2073,6 @@
     },
     {
       "type": "plugin",
-      "slug": "dbx-observatory",
-      "name": "DBX Database",
-      "description": "Query and change your DBX databases by talking to the Agent, with sortable tables, charts and a confirmation card right in the conversation.",
-      "version": "0.2.0",
-      "configVersion": 2,
-      "license": "MIT",
-      "author": "Vetta",
-      "category": "Development",
-      "categoryI18n": {
-        "zh": "开发",
-        "en": "Development"
-      },
-      "tags": [
-        "dbx",
-        "database",
-        "sql",
-        "mysql",
-        "postgresql",
-        "query",
-        "chart"
-      ],
-      "detail": {
-        "i18n": {
-          "zh": {
-            "name": "DBX 数据库",
-            "description": "让 Agent 查询和修改你在 DBX 里的数据库，在会话里直接排序、拖列、看图表，写入前先由你确认。",
-            "tags": [
-              "DBX",
-              "数据库",
-              "SQL",
-              "MySQL",
-              "PostgreSQL",
-              "查询",
-              "图表"
-            ]
-          }
-        }
-      },
-      "source": {
-        "path": "abilities/plugins/dbx-observatory"
-      },
-      "releases": [
-        {
-          "version": "0.1.0",
-          "minAppVersion": "0.6.75",
-          "pluginApiVersion": "^2.23.0",
-          "permissions": [
-            "ui.slot.workspace-view",
-            "notifications.system",
-            "agent.tools.register",
-            "agent.toolHandler.execute",
-            "agent.skills.control"
-          ],
-          "commands": [],
-          "artifact": {
-            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-dbx-observatory/dbx-observatory-0.1.0.vettapkg",
-            "sha256": "23da537872ed5134961a53639b374b5eae5b4f76c40c555f68757387665da434"
-          }
-        },
-        {
-          "version": "0.2.0",
-          "minAppVersion": "0.6.75",
-          "pluginApiVersion": "^2.23.0",
-          "permissions": [
-            "ui.slot.workspace-view",
-            "ui.slot.tool-call",
-            "notifications.system",
-            "agent.session.write",
-            "agent.tools.register",
-            "agent.toolHandler.execute",
-            "agent.skills.control"
-          ],
-          "commands": [],
-          "artifact": {
-            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-dbx-observatory/dbx-observatory-0.2.0.vettapkg",
-            "sha256": "e4e4651bfc0367a99741b45d4ffccfd36a368f401a0f27581d5da8b6f19d23f0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "plugin",
       "slug": "google-drive",
       "name": "Google Drive",
       "description": "Search and read your Google Drive in conversation, and save new documents and sheets there. Uses your own Google credentials.",
@@ -2287,5 +2205,5 @@
       ]
     }
   ],
-  "marketplaceVersion": "2026.12.30-3"
+  "marketplaceVersion": "2026.12.30-4"
 }
