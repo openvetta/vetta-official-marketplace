@@ -4,10 +4,10 @@
     {
       "type": "hero",
       "eyebrow": "外观",
-      "title": "十一套配色，选中即用",
-      "description": "GitHub、Nord、Ayu、Tokyo Night、德古拉、One Dark Pro、Monokai、Gruvbox、高对比与 Zed，再加一套自带场景的冬季圣诞，每套都带浅色与深色。",
+      "title": "十二套配色，选中即用",
+      "description": "GitHub、Nord、Ayu、Tokyo Night、德古拉、One Dark Pro、Monokai、Gruvbox、高对比、Zed 与 OpenCode，再加一套自带场景的冬季圣诞，每套都带浅色与深色。",
       "badges": [
-        "十一套配色",
+        "十二套配色",
         "浅色与深色",
         "零配置"
       ]
@@ -15,7 +15,7 @@
     {
       "type": "image",
       "src": "presentation/assets/hero.svg",
-      "alt": "十一套配色",
+      "alt": "十二套配色",
       "caption": "在「设置 → 外观 → 配色主题」里挑选。"
     },
     {

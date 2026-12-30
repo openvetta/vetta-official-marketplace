@@ -118,6 +118,17 @@
       }
     },
     {
+      "id": "opencode",
+      "label": "%theme.opencode%",
+      "path": "themes/opencode.json",
+      "pairing": {
+        "bubble": {
+          "background": "#2e2e2e",
+          "foreground": "#fafafa"
+        }
+      }
+    },
+    {
       "id": "christmas",
       "label": "%theme.christmas%",
       "path": "themes/christmas.json",
