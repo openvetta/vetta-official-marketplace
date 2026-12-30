@@ -33,6 +33,11 @@
           "icon": "solar:sun-2-linear"
         },
         {
+          "title": "Matching chat bubbles",
+          "description": "Your messages take on the palette's signature color: green for GitHub, blue for Zed.",
+          "icon": "solar:chat-round-line-linear"
+        },
+        {
           "title": "Fonts and layout untouched",
           "description": "Terminal colors, syntax highlighting and layout stay as they are.",
           "icon": "solar:palette-linear"
@@ -64,7 +69,7 @@
     {
       "type": "callout",
       "tone": "info",
-      "content": "You can still change either background and the snow globe on their own, and restore the default look in one click. When you switch palettes, anything you left alone goes back to your earlier choice."
+      "content": "You can still change the bubble color, either background and the snow globe on their own, and restore the default look in one click. If you were already using one of these palettes before updating, choose Restore default look under Color theme to get its bubble color. When you switch palettes, anything you left alone goes back to your earlier choice."
     },
     {
       "type": "links",

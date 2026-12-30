@@ -5,19 +5,24 @@ code: the host reads what `plugin.json` declares directly, and nothing goes thro
 
 Included palettes:
 
-| Theme id | Label | Sides |
-| --- | --- | --- |
-| `github` | GitHub | light + dark |
-| `nord` | Nord | light + dark |
-| `ayu` | Ayu | light + dark |
-| `tokyo-night` | Tokyo Night | light + dark |
-| `dracula` | Dracula | light + dark |
-| `one-dark-pro` | One Dark Pro | light + dark |
-| `monokai` | Monokai | light + dark |
-| `gruvbox` | Gruvbox | light + dark |
-| `high-contrast` | High Contrast | light + dark |
-| `zed` | Zed | light + dark |
-| `christmas` | Winter Christmas | light + dark |
+| Theme id | Label | Sides | Bubble |
+| --- | --- | --- | --- |
+| `github` | GitHub | light + dark | `#238636` |
+| `nord` | Nord | light + dark | `#88c0d0` |
+| `ayu` | Ayu | light + dark | `#e6b450` |
+| `tokyo-night` | Tokyo Night | light + dark | `#3d59a1` |
+| `dracula` | Dracula | light + dark | `#bd93f9` |
+| `one-dark-pro` | One Dark Pro | light + dark | `#61afef` |
+| `monokai` | Monokai | light + dark | `#a6e22e` |
+| `gruvbox` | Gruvbox | light + dark | `#fb4934` |
+| `high-contrast` | High Contrast | light + dark | `#595959` |
+| `zed` | Zed | light + dark | `#74ade8` |
+| `christmas` | Winter Christmas | light + dark | `#b8142c` |
+
+Selecting a theme also colors the user's chat bubbles through `pairing.bubble`. One color serves both light
+and dark, so each theme uses its dark-side `primary` and `primaryForeground`, with two exceptions: `christmas`
+takes the deeper light-side red because white on the bright red is below 4.5:1, and `high-contrast` uses a gray
+that keeps 7:1 text and stays visible on both a white and a black page.
 
 Winter Christmas comes with scenery. Selecting the theme also applies Christmas Eve to the new-session
 page, Christmas Sweater to the chat page, and the Snow Globe through `pairing`; users can still pick each
@@ -76,4 +81,5 @@ Fonts, terminal 16 colors, syntax highlighting, animated images and any componen
 part of this format. Those live in `theme-sdk` UI themes, which load from `~/.vetta/themes` and are not
 distributed through the marketplace.
 
-`pairing` needs Plugin API 2.22.0, so this version installs on Vetta 0.6.70 and later. Older hosts stay on 1.2.0.
+`pairing.bubble` needs Plugin API 2.25.0, so this version installs on Vetta 0.6.78 and later. Vetta 0.6.70 to
+0.6.77 stay on 1.4.0, and older hosts on 1.2.0.

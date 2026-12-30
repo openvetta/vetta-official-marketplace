@@ -33,6 +33,11 @@
           "icon": "solar:sun-2-linear"
         },
         {
+          "title": "气泡同色",
+          "description": "你发出的消息会换成配色的标志色，比如 GitHub 的绿、Zed 的蓝。",
+          "icon": "solar:chat-round-line-linear"
+        },
+        {
           "title": "不动字体和布局",
           "description": "终端配色、代码高亮与布局都保持原样。",
           "icon": "solar:palette-linear"
@@ -64,7 +69,7 @@
     {
       "type": "callout",
       "tone": "info",
-      "content": "两处背景和雪景球都能单独更换，改过后可以一键恢复默认搭配。换到别的配色时，没改过的会回到你原来的选择。"
+      "content": "气泡颜色、两处背景和雪景球都能单独更换，改过后可以一键恢复默认搭配。更新前就在用某套配色的话，在主题颜色下方点「恢复默认搭配」即可换上它的气泡颜色。换到别的配色时，没改过的会回到你原来的选择。"
     },
     {
       "type": "links",

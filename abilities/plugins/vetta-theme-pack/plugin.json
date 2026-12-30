@@ -1,8 +1,8 @@
 {
   "id": "vetta-theme-pack",
   "name": "%plugin.name%",
-  "version": "1.4.0",
-  "pluginApiVersion": "^2.22.0",
+  "version": "1.5.0",
+  "pluginApiVersion": "^2.25.0",
   "description": "%plugin.description%",
   "author": "Vetta",
   "defaultLocale": "en",
@@ -10,52 +10,112 @@
     {
       "id": "github",
       "label": "%theme.github%",
-      "path": "themes/github.json"
+      "path": "themes/github.json",
+      "pairing": {
+        "bubble": {
+          "background": "#238636",
+          "foreground": "#ffffff"
+        }
+      }
     },
     {
       "id": "nord",
       "label": "%theme.nord%",
-      "path": "themes/nord.json"
+      "path": "themes/nord.json",
+      "pairing": {
+        "bubble": {
+          "background": "#88c0d0",
+          "foreground": "#2e3440"
+        }
+      }
     },
     {
       "id": "ayu",
       "label": "%theme.ayu%",
-      "path": "themes/ayu.json"
+      "path": "themes/ayu.json",
+      "pairing": {
+        "bubble": {
+          "background": "#e6b450",
+          "foreground": "#0b0e14"
+        }
+      }
     },
     {
       "id": "tokyo-night",
       "label": "%theme.tokyoNight%",
-      "path": "themes/tokyo-night.json"
+      "path": "themes/tokyo-night.json",
+      "pairing": {
+        "bubble": {
+          "background": "#3d59a1",
+          "foreground": "#ffffff"
+        }
+      }
     },
     {
       "id": "dracula",
       "label": "%theme.dracula%",
-      "path": "themes/dracula.json"
+      "path": "themes/dracula.json",
+      "pairing": {
+        "bubble": {
+          "background": "#bd93f9",
+          "foreground": "#282a36"
+        }
+      }
     },
     {
       "id": "one-dark-pro",
       "label": "%theme.oneDarkPro%",
-      "path": "themes/one-dark-pro.json"
+      "path": "themes/one-dark-pro.json",
+      "pairing": {
+        "bubble": {
+          "background": "#61afef",
+          "foreground": "#282c34"
+        }
+      }
     },
     {
       "id": "monokai",
       "label": "%theme.monokai%",
-      "path": "themes/monokai.json"
+      "path": "themes/monokai.json",
+      "pairing": {
+        "bubble": {
+          "background": "#a6e22e",
+          "foreground": "#272822"
+        }
+      }
     },
     {
       "id": "gruvbox",
       "label": "%theme.gruvbox%",
-      "path": "themes/gruvbox.json"
+      "path": "themes/gruvbox.json",
+      "pairing": {
+        "bubble": {
+          "background": "#fb4934",
+          "foreground": "#1d2021"
+        }
+      }
     },
     {
       "id": "high-contrast",
       "label": "%theme.highContrast%",
-      "path": "themes/high-contrast.json"
+      "path": "themes/high-contrast.json",
+      "pairing": {
+        "bubble": {
+          "background": "#595959",
+          "foreground": "#ffffff"
+        }
+      }
     },
     {
       "id": "zed",
       "label": "%theme.zed%",
-      "path": "themes/zed.json"
+      "path": "themes/zed.json",
+      "pairing": {
+        "bubble": {
+          "background": "#74ade8",
+          "foreground": "#1c2026"
+        }
+      }
     },
     {
       "id": "christmas",
@@ -64,7 +124,11 @@
       "pairing": {
         "newSession": "christmas-eve",
         "chat": "christmas-sweater",
-        "ornament": "snow-globe"
+        "ornament": "snow-globe",
+        "bubble": {
+          "background": "#b8142c",
+          "foreground": "#ffffff"
+        }
       }
     }
   ],
