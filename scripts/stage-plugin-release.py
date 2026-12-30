@@ -15,7 +15,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 RUNTIME_FILES = {"plugin.json", "package.json", "README.md", "LICENSE", "runtime-lock.json", "upstream.json"}
 RUNTIME_DIRS = {"dist", "locales", "agent", "assets", "service"}
-APPEARANCE_FIELDS = ("themes", "backgrounds", "ornaments")
+APPEARANCE_FIELDS = ("themes", "backgrounds", "ornaments", "appIcons")
 SKIP_DIRS = {"node_modules", "src", "test", "tests", "release", ".git", ".vite"}
 MAX_BYTES = 50 * 1024 * 1024
 
@@ -49,7 +49,7 @@ def plugin_entry(catalog: dict, slug: str) -> dict:
 
 
 def appearance_files(plugin: dict) -> list[str]:
-    """Theme files plus the images declared for backgrounds and ornaments."""
+    """Theme files plus the images declared for backgrounds, ornaments and app icons."""
     declared = []
     for item in [entry for field in APPEARANCE_FIELDS for entry in plugin.get(field) or []]:
         image = item.get("image")

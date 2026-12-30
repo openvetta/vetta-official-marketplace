@@ -1,6 +1,6 @@
 # Vetta Theme Pack
 
-Color themes, backgrounds and an ornament for Vetta, shipped as manifest data. The package carries no
+Color themes, backgrounds, an ornament and an app icon for Vetta, shipped as manifest data. The package carries no
 code: the host reads what `plugin.json` declares directly, and nothing goes through `activate`.
 
 Included palettes:
@@ -18,11 +18,11 @@ Included palettes:
 | `high-contrast` | High Contrast | light + dark | `#595959` |
 | `zed` | Zed | light + dark | `#373c46` |
 | `opencode` | OpenCode | light + dark | `#2e2e2e` |
-| `christmas` | Winter Christmas | light + dark | `#b8142c` |
+| `christmas` | Winter | light + dark | `#2c62c4` |
 
 Selecting a theme also colors the user's chat bubbles through `pairing.bubble`. One color serves both light
 and dark, so each theme uses its dark-side `primary` and `primaryForeground`, with four exceptions: `christmas`
-takes the deeper light-side red because white on the bright red is below 4.5:1, `high-contrast` uses a gray
+(Winter) takes the deeper light-side blue so the bubble matches the cord on its app icon, `high-contrast` uses a gray
 that keeps 7:1 text and stays visible on both a white and a black page, `zed` uses a quiet
 slate (`#373c46`) from its dark surfaces, and `opencode` uses the gray that the
 OpenCode desktop app puts behind user messages in dark mode.
@@ -30,23 +30,28 @@ OpenCode desktop app puts behind user messages in dark mode.
 `opencode` follows the v2 tokens of the OpenCode desktop app (`packages/desktop/apps/desktop/assets/theme.json`
 in anomalyco/opencode, MIT, read at commit 4884744). Translucent borders are flattened to hex.
 
-Winter Christmas comes with scenery. Selecting the theme also applies Christmas Eve to the new-session
-page, Christmas Sweater to the chat page, and the Snow Globe through `pairing`; users can still pick each
-one separately in Settings → Appearance:
+Winter comes with scenery. Selecting the theme also applies Snowy Cabin to the new-session page, Winter
+Sweater to the chat page, the Snow Globe and the Winter Knit app icon through `pairing`; users can still pick
+each one separately in Settings → Appearance:
 
 | Id | Label | Kind |
 | --- | --- | --- |
-| `christmas-eve` | Christmas Eve | cover background, light + dark |
-| `christmas-sweater` | Christmas Sweater | tiled texture, light + dark |
+| `christmas-eve` | Snowy Cabin | cover background, light + dark |
+| `christmas-sweater` | Winter Sweater | tiled texture, light + dark |
 | `snow-globe` | Snow Globe | ornament |
+| `winter-knit` | Winter Knit | app icon |
+
+Up to 1.5.0 this theme was Winter Christmas. It keeps the `christmas*` ids, because a selection is stored by id
+and a renamed one would drop its users back to the default look; only the labels, files and art changed.
 
 ## Layout
 
 ```text
-plugin.json      # identity + themes[] / backgrounds[] / ornaments[] (no entry, no moduleFederation)
+plugin.json      # identity + themes[] / backgrounds[] / ornaments[] / appIcons[] (no entry, no moduleFederation)
 themes/*.json    # light / dark token subsets
 images/          # background and ornament images
-art/             # sources that render images/*.webp (not packed), see art/build.mjs
+icons/           # app icons: full-bleed 1024 px PNG, the host cuts the outline
+art/             # sources that render images/*.webp (build.mjs) and icons/*.png (winter-knit-icon.py), not packed
 locales/         # %plugin.name%, %plugin.description% and theme labels
 ability.json     # marketplace card and detail entry
 presentation/    # detail page (English + zh) and its banner image
@@ -77,7 +82,6 @@ Installing a local build: `npx vetta-plugin pack && npx vetta-plugin-cli add .`.
 - Colors must be hex or comma-form `rgb()` / `rgba()`. `oklch()`, `hsl()` and color names are rejected —
   the terminal and the charts parse these values themselves.
 - A theme that sets `background` but skips `panel` / `inputBarBg` leaves two visibly unchanged regions.
-- In `christmas`, `primary` is red, so `destructive` is orange to keep the two apart.
 - `id` is recorded as `<plugin id>/<theme id>` in the user's selection. Renaming an existing id drops
   that user back to the default theme, so ids are stable contract.
 
@@ -87,5 +91,5 @@ Fonts, terminal 16 colors, syntax highlighting, animated images and any componen
 part of this format. Those live in `theme-sdk` UI themes, which load from `~/.vetta/themes` and are not
 distributed through the marketplace.
 
-`pairing.bubble` needs Plugin API 2.25.0, so this version installs on Vetta 0.6.78 and later. Vetta 0.6.70 to
+`pairing.bubble`, `pairing.appIcon` and `appIcons` need Plugin API 2.25.0, so this version installs on Vetta 0.6.78 and later. Vetta 0.6.70 to
 0.6.77 stay on 1.4.0, and older hosts on 1.2.0.

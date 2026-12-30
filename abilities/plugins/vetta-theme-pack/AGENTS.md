@@ -20,7 +20,7 @@ npx vetta-plugin-cli docs --check-latest
 
 | 顺序 | 文件 | 为什么 |
 | --- | --- | --- |
-| 1 | `themes.md` | 本工程唯一的能力：`themes` / `backgrounds` / `ornaments` 的字段与取值规则 |
+| 1 | `themes.md` | 本工程唯一的能力：`themes` / `backgrounds` / `ornaments` / `appIcons` 的字段与取值规则 |
 | 2 | `manifest.md` | `plugin.json` 的身份、i18n `%key%`、以及「只带外观可以省略 `entry`」 |
 
 改配色前先确认令牌名与颜色格式，`vetta-plugin validate` 会拒绝拼错的字段和不支持的颜色写法。
@@ -35,8 +35,10 @@ npm run build      # 与 validate 相同；本工程没有 dist/
 
 ## 边界
 
-- 只含配色、背景与装饰件。字体、终端 16 色、代码高亮、动图、自定义 CSS 都不在格式内。
-- `themes` / `backgrounds` / `ornaments` 的 `id` 发布后不要改：用户的选择按 `<插件 id>/<id>` 记录。
-- `images/*.webp` 由 `art/` 渲染得到，改画面先改源文件再跑 `art/build.mjs`。
+- 只含配色、背景、装饰件与应用图标。字体、终端 16 色、代码高亮、动图、自定义 CSS 都不在格式内。
+- `themes` / `backgrounds` / `ornaments` / `appIcons` 的 `id` 发布后不要改：用户的选择按 `<插件 id>/<id>` 记录。
+  「冬季主题」因此仍沿用 `christmas*` 的 id。
+- `images/*.webp` 由 `art/` 渲染得到，改画面先改源文件再跑 `art/build.mjs`；
+  `icons/winter-knit.png` 由 `art/winter-knit-icon.py` 渲染，命令写在文件开头。
 - 新增主题时同步提升 `plugin.json`、`ability.json` 与 `package.json` 的 `version`，并更新
   `locales/*.json` 的标签键与市场条目里的简介。
