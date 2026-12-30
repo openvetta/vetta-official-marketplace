@@ -1121,51 +1121,6 @@
     },
     {
       "type": "plugin",
-      "slug": "dbx-observatory",
-      "name": "DBX Database",
-      "description": "Query and change your DBX databases by talking to the Agent, with sortable tables, charts and a confirmation card right in the conversation.",
-      "version": "0.2.0",
-      "configVersion": 2,
-      "license": "MIT",
-      "author": "Vetta",
-      "category": "Development",
-      "categoryI18n": {
-        "zh": "开发",
-        "en": "Development"
-      },
-      "tags": [
-        "dbx",
-        "database",
-        "sql",
-        "mysql",
-        "postgresql",
-        "query",
-        "chart"
-      ],
-      "detail": {
-        "i18n": {
-          "zh": {
-            "name": "DBX 数据库",
-            "description": "让 Agent 查询和修改你在 DBX 里的数据库，在会话里直接排序、拖列、看图表，写入前先由你确认。",
-            "tags": [
-              "DBX",
-              "数据库",
-              "SQL",
-              "MySQL",
-              "PostgreSQL",
-              "查询",
-              "图表"
-            ]
-          }
-        }
-      },
-      "source": {
-        "path": "abilities/plugins/dbx-observatory"
-      },
-      "minAppVersion": "0.6.75"
-    },
-    {
-      "type": "plugin",
       "slug": "google-drive",
       "name": "Google Drive",
       "description": "Search and read your Google Drive in conversation, and save new documents and sheets there. Uses your own Google credentials.",
