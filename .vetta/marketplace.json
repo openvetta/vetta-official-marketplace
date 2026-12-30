@@ -1996,83 +1996,6 @@
     },
     {
       "type": "plugin",
-      "slug": "docker-console",
-      "name": "Docker",
-      "description": "See every container live, find out why one crashed or ran out of memory, and let the agent start, restart or clean up Docker — as far as you allow. Deletions always ask.",
-      "version": "0.1.0",
-      "configVersion": 1,
-      "license": "MIT",
-      "author": "Vetta",
-      "category": "Development",
-      "categoryI18n": {
-        "zh": "开发",
-        "en": "Development"
-      },
-      "tags": [
-        "docker",
-        "containers",
-        "logs",
-        "topology",
-        "disk space",
-        "on-call",
-        "cleanup"
-      ],
-      "detail": {
-        "i18n": {
-          "zh": {
-            "name": "Docker",
-            "description": "实时看清每个容器，查出它为什么崩溃或内存不足，并在你划定的范围内让 Agent 启停、重启或清理 Docker；删除每次都要你同意。",
-            "tags": [
-              "Docker",
-              "容器",
-              "日志",
-              "拓扑",
-              "磁盘空间",
-              "值班",
-              "清理"
-            ]
-          }
-        }
-      },
-      "source": {
-        "path": "abilities/plugins/docker-console"
-      },
-      "releases": [
-        {
-          "version": "0.1.0",
-          "minAppVersion": "0.6.75",
-          "pluginApiVersion": "^2.23.0",
-          "permissions": [
-            "ui.slot.workspace-view",
-            "ui.slot.activity-tab",
-            "ui.slot.message",
-            "agent.command.run",
-            "agent.command.spawn",
-            "agent.session.read",
-            "agent.session.write",
-            "agent.tools.register",
-            "agent.toolHandler.execute",
-            "agent.hooks.register",
-            "agent.hookHandler.execute",
-            "agent.skills.control",
-            "ai.complete",
-            "storage.read",
-            "storage.write",
-            "notifications.system",
-            "shell.openExternal"
-          ],
-          "commands": [
-            "docker"
-          ],
-          "artifact": {
-            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-docker-console/docker-console-0.1.0.vettapkg",
-            "sha256": "0b36c21fb107be852e87096683913bcbe372e1ee92c25c43e44c0ff2e0a6d0d8"
-          }
-        }
-      ]
-    },
-    {
-      "type": "plugin",
       "slug": "google-drive",
       "name": "Google Drive",
       "description": "Search and read your Google Drive in conversation, and save new documents and sheets there. Uses your own Google credentials.",
@@ -2205,5 +2128,5 @@
       ]
     }
   ],
-  "marketplaceVersion": "2026.12.30-4"
+  "marketplaceVersion": "2026.12.30-5"
 }
