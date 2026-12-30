@@ -5,3 +5,5 @@
 .tooling/
 abilities/plugins/*/dist/
 abilities/plugins/*/release/
+# 依赖在各插件目录自行忽略；插件被移除或迁移后残留的依赖目录不应出现在未跟踪列表里。
+node_modules

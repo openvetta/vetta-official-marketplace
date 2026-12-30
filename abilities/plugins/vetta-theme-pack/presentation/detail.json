@@ -4,10 +4,10 @@
     {
       "type": "hero",
       "eyebrow": "Appearance",
-      "title": "Ten palettes, one click away",
-      "description": "GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro, Monokai, Gruvbox and High Contrast, plus a Winter Christmas palette with its own scenery — each with a light and a dark side.",
+      "title": "Eleven palettes, one click away",
+      "description": "GitHub, Nord, Ayu, Tokyo Night, Dracula, One Dark Pro, Monokai, Gruvbox, High Contrast and Zed, plus a Winter Christmas palette with its own scenery — each with a light and a dark side.",
       "badges": [
-        "Ten palettes",
+        "Eleven palettes",
         "Light and dark",
         "No setup"
       ]
@@ -15,7 +15,7 @@
     {
       "type": "image",
       "src": "presentation/assets/hero.svg",
-      "alt": "Ten palettes",
+      "alt": "Eleven palettes",
       "caption": "Pick one in Settings → Appearance → Color theme."
     },
     {
