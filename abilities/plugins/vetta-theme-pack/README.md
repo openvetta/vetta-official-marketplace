@@ -16,14 +16,15 @@ Included palettes:
 | `monokai` | Monokai | light + dark | `#a6e22e` |
 | `gruvbox` | Gruvbox | light + dark | `#fb4934` |
 | `high-contrast` | High Contrast | light + dark | `#595959` |
-| `zed` | Zed | light + dark | `#74ade8` |
+| `zed` | Zed | light + dark | `#373c46` |
 | `opencode` | OpenCode | light + dark | `#2e2e2e` |
 | `christmas` | Winter Christmas | light + dark | `#b8142c` |
 
 Selecting a theme also colors the user's chat bubbles through `pairing.bubble`. One color serves both light
-and dark, so each theme uses its dark-side `primary` and `primaryForeground`, with three exceptions: `christmas`
+and dark, so each theme uses its dark-side `primary` and `primaryForeground`, with four exceptions: `christmas`
 takes the deeper light-side red because white on the bright red is below 4.5:1, `high-contrast` uses a gray
-that keeps 7:1 text and stays visible on both a white and a black page, and `opencode` uses the gray that the
+that keeps 7:1 text and stays visible on both a white and a black page, `zed` uses a quiet
+slate (`#373c46`) from its dark surfaces, and `opencode` uses the gray that the
 OpenCode desktop app puts behind user messages in dark mode.
 
 `opencode` follows the v2 tokens of the OpenCode desktop app (`packages/desktop/apps/desktop/assets/theme.json`

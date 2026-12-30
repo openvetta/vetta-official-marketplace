@@ -34,7 +34,7 @@
         },
         {
           "title": "Matching chat bubbles",
-          "description": "Your messages take on the palette's signature color: green for GitHub, blue for Zed.",
+          "description": "Your messages take on the palette's signature color: green for GitHub, slate for Zed.",
           "icon": "solar:chat-round-line-linear"
         },
         {

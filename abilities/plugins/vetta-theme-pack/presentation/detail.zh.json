@@ -34,7 +34,7 @@
         },
         {
           "title": "气泡同色",
-          "description": "你发出的消息会换成配色的标志色，比如 GitHub 的绿、Zed 的蓝。",
+          "description": "你发出的消息会换成配色的标志色，比如 GitHub 的绿、Zed 的石板灰。",
           "icon": "solar:chat-round-line-linear"
         },
         {

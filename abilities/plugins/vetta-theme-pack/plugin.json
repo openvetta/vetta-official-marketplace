@@ -112,8 +112,8 @@
       "path": "themes/zed.json",
       "pairing": {
         "bubble": {
-          "background": "#74ade8",
-          "foreground": "#1c2026"
+          "background": "#373c46",
+          "foreground": "#dce0e5"
         }
       }
     },
