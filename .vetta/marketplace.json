@@ -706,7 +706,7 @@
       "slug": "gh-workbench",
       "name": "GitHub Workbench",
       "description": "See every PR and issue waiting on you across your GitHub repos, then hand one to the AI with full context in one click: review, fix CI, diagnose, draft a reply or resolve an issue.",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "configVersion": 1,
       "license": "MIT",
       "author": "Vetta",
@@ -819,6 +819,32 @@
           "artifact": {
             "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-gh-workbench/gh-workbench-0.3.0.vettapkg",
             "sha256": "1d6477483e1b97ee768d4d2782b228f45d30b49ddef0f0bedee81dd34f22915e"
+          }
+        },
+        {
+          "version": "0.4.0",
+          "minAppVersion": "0.6.32",
+          "pluginApiVersion": "^2.12.0",
+          "permissions": [
+            "ui.slot.workspace-view",
+            "ui.slot.activity-tab",
+            "ui.slot.global",
+            "agent.command.run",
+            "agent.session.write",
+            "agent.tools.register",
+            "agent.toolHandler.execute",
+            "storage.read",
+            "storage.write",
+            "shell.openExternal"
+          ],
+          "commands": [
+            "gh",
+            "git",
+            "find"
+          ],
+          "artifact": {
+            "url": "https://github.com/openvetta/vetta-official-marketplace/releases/download/plugin-gh-workbench/gh-workbench-0.4.0.vettapkg",
+            "sha256": "68fa8b42f97733caeb4253b504bd982f0583a199c92aeb64d49856f67ce05113"
           }
         }
       ]
@@ -2128,5 +2154,5 @@
       ]
     }
   ],
-  "marketplaceVersion": "2026.12.30-5"
+  "marketplaceVersion": "2026.12.31-1"
 }
