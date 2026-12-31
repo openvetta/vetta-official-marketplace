@@ -14,7 +14,16 @@ interface Metric {
 }
 
 /** The repository at a glance: description, six headline numbers and a line of facts. */
-export function RepoStatsCard({ stats, onOpen }: { stats: RepoStats; onOpen: (url: string) => void }): ReactElement {
+export function RepoStatsCard({
+    stats,
+    hideDescription = false,
+    onOpen,
+}: {
+    stats: RepoStats;
+    /** When the description is already shown next to the repository name. */
+    hideDescription?: boolean;
+    onOpen: (url: string) => void;
+}): ReactElement {
     const { t, locale } = useTranslation();
     const metrics: Metric[] = [
         { key: "stars", icon: "star", value: stats.stars, label: t("stats.stars"), href: `${stats.url}/stargazers`, tone: stats.viewerHasStarred ? "text-amber-500" : undefined },
@@ -27,7 +36,7 @@ export function RepoStatsCard({ stats, onOpen }: { stats: RepoStats; onOpen: (ur
 
     return (
         <section aria-label={t("stats.label")} className="flex flex-col gap-3 rounded-2xl bg-muted/50 p-3">
-            {stats.description ? <p className="m-0 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{stats.description}</p> : null}
+            {stats.description && !hideDescription ? <p className="m-0 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{stats.description}</p> : null}
             <div className="grid grid-cols-3 gap-1.5">
                 {metrics.map((metric) => (
                     <button

@@ -14,7 +14,8 @@ import { RepoItemList } from "./repo-item-list";
 
 /**
  * Every issue and pull request of one repository — open, closed or all — with search, filters
- * and paging. `compact` is the side-panel layout (advanced filters in a popover).
+ * and paging. Layouts: `compact` for the side panel (advanced filters in a popover), `stacked`
+ * for the workbench column, `wide` for a full page (state switch and search share one row).
  */
 export function RepoBrowser({
     deps,
@@ -22,7 +23,7 @@ export function RepoBrowser({
     stats,
     labels,
     active,
-    compact = false,
+    layout = "stacked",
     pollMs,
     selectedKey,
     refreshKey = 0,
@@ -33,7 +34,7 @@ export function RepoBrowser({
     stats: RepoStats | null;
     labels: readonly Label[];
     active: boolean;
-    compact?: boolean;
+    layout?: "compact" | "stacked" | "wide";
     pollMs?: number;
     selectedKey: string | null;
     /** Bump to re-fetch the list (e.g. the parent's refresh button). */
@@ -41,6 +42,8 @@ export function RepoBrowser({
     onSelect: (item: WorkItem) => void;
 }): ReactElement {
     const { t, locale } = useTranslation();
+    const compact = layout === "compact";
+    const wide = layout === "wide";
     const [filter, setFilter] = useState<RepoFilter>(DEFAULT_REPO_FILTER);
     const search = useRepoSearch(deps.store.gh, deps.repoCache, repo, filter, { active, pollMs });
     const change = useCallback((patch: Partial<RepoFilter>) => setFilter((current) => ({ ...current, ...patch })), []);
@@ -58,17 +61,36 @@ export function RepoBrowser({
     const format = (value: number | undefined) => (value === undefined ? undefined : value.toLocaleString(locale));
     const states: StateFilter[] = ["open", "closed", "all"];
 
+    const busy = search.refreshing || (search.loading && search.result) ? <Spin size="sm" className="text-muted-foreground" label={t("common.loading")} /> : null;
+    const stateSwitch = (
+        <div className="flex items-center gap-2">
+            <SegmentedControl
+                label={t("filter.state")}
+                value={filter.state}
+                onChange={(state) => change({ state })}
+                options={states.map((state) => ({
+                    value: state,
+                    label: t(`filter.state.${state}`),
+                    hint: counts ? format(counts[state]) : state === filter.state && search.result ? format(search.result.total) : undefined,
+                }))}
+            />
+            {/* Beside the search box it would resize the box on every keystroke; `wide` shows it with the filters. */}
+            {wide ? null : busy}
+        </div>
+    );
+
     return (
-        <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-1.5">
-                <div className="relative min-w-0 flex-1">
+        <div className={cn("flex flex-col", wide ? "gap-3" : "gap-2")}>
+            <div className={wide ? "flex flex-wrap items-center gap-3" : "flex items-center gap-1.5"}>
+                {wide ? stateSwitch : null}
+                <div className={cn("relative flex-1", wide ? "min-w-48" : "min-w-0")}>
                     <Octicon name="search" className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
                     <Input
                         aria-label={t("filter.search")}
-                        placeholder={t(compact ? "filter.search.short" : "filter.search")}
+                        placeholder={t(layout === "stacked" ? "filter.search" : "filter.search.short")}
                         value={filter.text}
                         onChange={(event) => change({ text: event.target.value })}
-                        className={cn(INPUT_FILL_CLASS, "h-7 pl-8 text-xs")}
+                        className={cn(INPUT_FILL_CLASS, wide ? "h-8" : "h-7", "pl-8 text-xs")}
                     />
                     {filter.text ? (
                         <button
@@ -92,21 +114,10 @@ export function RepoBrowser({
                             {t("filter.reset")}
                         </Button>
                     ) : null}
+                    {wide ? busy : null}
                 </div>
             )}
-            <div className="flex items-center gap-2">
-                <SegmentedControl
-                    label={t("filter.state")}
-                    value={filter.state}
-                    onChange={(state) => change({ state })}
-                    options={states.map((state) => ({
-                        value: state,
-                        label: t(`filter.state.${state}`),
-                        hint: counts ? format(counts[state]) : state === filter.state && search.result ? format(search.result.total) : undefined,
-                    }))}
-                />
-                {search.refreshing || (search.loading && search.result) ? <Spin size="sm" className="text-muted-foreground" label={t("common.loading")} /> : null}
-            </div>
+            {wide ? null : stateSwitch}
             <RepoItemList
                 search={search}
                 state={filter.state}

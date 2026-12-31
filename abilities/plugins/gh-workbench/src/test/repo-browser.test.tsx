@@ -1,5 +1,6 @@
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ActivityTabLayout } from "@vetta-org/plugin-sdk";
 import type { ReactNode } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import en from "../../locales/en.json";
@@ -20,6 +21,9 @@ beforeAll(() => {
     Element.prototype.releasePointerCapture ??= () => {};
 });
 
+// `undefined` is what hosts before Plugin API 2.26 report.
+const tab = vi.hoisted(() => ({ layout: undefined as ActivityTabLayout | undefined }));
+
 vi.mock("@vetta-org/plugin-sdk", () => ({
     useTranslation: () => ({
         locale: "en",
@@ -29,10 +33,13 @@ vi.mock("@vetta-org/plugin-sdk", () => ({
             return text.replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(params?.[name] ?? ""));
         },
     }),
-    useActivityTab: () => ({ cwd: "/code/app", active: true }),
+    useActivityTab: () => ({ cwd: "/code/app", active: true, layout: tab.layout }),
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    tab.layout = undefined;
+});
 
 const closedIssue = (number: number, title: string) => issueNode({ number, title, state: "CLOSED", stateReason: "COMPLETED", closedAt: "2026-11-20T00:00:00Z" });
 
@@ -57,8 +64,12 @@ function sidePanel(configure: (fake: FakeGithub) => void) {
     fake.clones["/code/app"] = "acme/app";
     configure(fake);
     const deps = makeDeps(fake);
-    render(<CurrentRepoPanel deps={deps} />);
-    return { fake, deps, user: userEvent.setup() };
+    const { rerender } = render(<CurrentRepoPanel deps={deps} />);
+    const switchLayout = (layout: ActivityTabLayout) => {
+        tab.layout = layout;
+        rerender(<CurrentRepoPanel deps={deps} />);
+    };
+    return { fake, deps, switchLayout, user: userEvent.setup() };
 }
 
 describe("side panel: every issue and PR of the repository", () => {
@@ -129,6 +140,44 @@ describe("side panel: every issue and PR of the repository", () => {
         await user.click(await screen.findByRole("button", { name: en["repo.browseInWorkbench"] }));
         expect(deps.store.getState().focusRepo).toBe("acme/app");
         expect(deps.openWorkbench).toHaveBeenCalled();
+    });
+});
+
+describe("standalone mode", () => {
+    it("lays filters out on the page and keeps every action of the side panel", async () => {
+        tab.layout = "standalone";
+        const { fake, deps, user } = sidePanel((fake) => {
+            fake.repoItems = [issueNode({ number: 1, title: "Nobody owns this" })];
+        });
+        await user.click(await screen.findByRole("button", { name: /Nobody owns this/ }));
+        expect(deps.store.getState().preview?.item.number).toBe(1);
+
+        expect(screen.queryByRole("button", { name: en["filter.more"] })).toBeNull();
+        await user.click(screen.getByLabelText(en["filter.assignee"]));
+        await user.click(await screen.findByRole("option", { name: en["filter.assignee.none"] }));
+        await waitFor(() => expect(fake.searches.at(-1)).toBe("repo:acme/app is:open no:assignee sort:updated-desc"));
+
+        expect(screen.getByRole("heading", { name: "acme/app" })).toBeTruthy();
+        expect(await screen.findByRole("region", { name: en["branch.label"] })).toBeTruthy();
+        expect(screen.getByRole("region", { name: en["stats.label"] })).toBeTruthy();
+        expect(screen.getByRole("button", { name: en["view.refresh"] })).toBeTruthy();
+        await user.click(screen.getByRole("button", { name: en["repo.browseInWorkbench"] }));
+        expect(deps.openWorkbench).toHaveBeenCalled();
+    });
+
+    it("keeps the search and filters when switching to and from the side panel", async () => {
+        const { switchLayout, user } = sidePanel((fake) => {
+            fake.repoItems = [issueNode({ number: 1, title: "Still broken" }), closedIssue(2, "Fixed crash")];
+        });
+        await user.click(await screen.findByRole("button", { name: /^Closed\s*1$/ }));
+        await user.type(screen.getByLabelText(en["filter.search"]), "crash");
+        for (const layout of ["standalone", "floating", "standalone", "docked"] as const) {
+            switchLayout(layout);
+            expect((screen.getByLabelText(en["filter.search"]) as HTMLInputElement).value).toBe("crash");
+            const states = within(screen.getByLabelText(en["filter.state"]));
+            expect(states.getByRole("button", { name: /^Closed/ }).getAttribute("aria-pressed")).toBe("true");
+            expect(Boolean(screen.queryByRole("button", { name: en["filter.more"] }))).toBe(layout !== "standalone");
+        }
     });
 });
 
